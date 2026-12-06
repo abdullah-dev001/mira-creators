@@ -7,8 +7,8 @@ import { CampaignPreview } from "./CampaignPreview";
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title">
-      <Container className="grid items-center gap-10 pt-9 pb-14 sm:pt-[88px] sm:pb-[72px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
+    <section aria-labelledby="hero-title" className="flex min-h-svh items-center">
+      <Container className="grid w-full items-center gap-10 pt-9 pb-14 sm:pt-[88px] sm:pb-[72px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
         <div className="min-w-0">
           <Reveal className="w-fit">
             <Chip>Lawn, pret &amp; skincare brands in Pakistan</Chip>

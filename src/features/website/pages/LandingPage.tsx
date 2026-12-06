@@ -1,5 +1,4 @@
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
-import { BrandShowcase } from "../components/BrandShowcase";
 import { Creators } from "../components/Creators";
 import { CtaBand } from "../components/CtaBand";
 import { Hero } from "../components/Hero";
@@ -14,7 +13,7 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
-      <BrandShowcase />
+      {/* Brands row hidden for now — re-add <BrandShowcase /> from ../components/BrandShowcase */}
       <Services />
       <HowItWorks />
       <Creators />

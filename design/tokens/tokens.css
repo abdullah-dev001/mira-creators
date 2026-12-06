@@ -1,0 +1,130 @@
+/* Mira Creators design tokens — Tailwind CSS v4.
+   Import once in src/styles/index.css after `@import "tailwindcss";`
+   App theme: dark by default. Put data-theme="light" on <html> for light.
+   Website pages always use the brand (cream) palette: classes like bg-cream text-aubergine. */
+
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161015;
+  --topbar: #1B1319;
+  --surface: #221A23;
+  --inset: #2A2029;
+  --border: #342837;
+  --text: #F3EAEE;
+  --muted: #B3A1AE;
+  --accent: #F4D3DC;
+  --chip: #3B2338;
+  --chip-fg: #F4D3DC;
+  --primary: #EBC3D0;
+  --primary-fg: #1A0E19;
+  --track: #3A2D3B;
+  --fill: #E6B4C6;
+  --success: #7FD1A8;
+  --warning: #F2C46D;
+  --danger: #F08A8A;
+  --rail: #120A11;
+  --sidebar: #24121F;
+  --sidebar-fg: #EADCE5;
+  --sidebar-muted: #BFA9B9;
+  --sidebar-active: #4A2A48;
+  --sidebar-input: #351C30;
+  --badge: #E8A9BE;
+  --badge-fg: #24121F;
+  --logo-tile: #F2CFDA;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FBF6F1;
+  --topbar: #FFFFFF;
+  --surface: #FFFFFF;
+  --inset: #F6EEEA;
+  --border: #EADFD8;
+  --text: #1E1A1D;
+  --muted: #5E5560;
+  --accent: #7A3F6B;
+  --chip: #F4D3DC;
+  --chip-fg: #3B1F3A;
+  --primary: #3B1F3A;
+  --primary-fg: #FBF6F1;
+  --track: #EADFD8;
+  --fill: #7A3F6B;
+  --success: #1F8A5B;
+  --warning: #A86A00;
+  --danger: #B3261E;
+  --rail: #2A1529;
+  --sidebar: #3B1F3A;
+  --sidebar-fg: #F3E6EE;
+  --sidebar-muted: #CDB6C6;
+  --sidebar-active: #5A3457;
+  --sidebar-input: #4A2A48;
+  --badge: #E8A9BE;
+  --badge-fg: #24121F;
+  --logo-tile: #F2CFDA;
+}
+
+@theme inline {
+  /* semantic app colours -> bg-surface, text-muted, border-border ... */
+  --color-bg: var(--bg);
+  --color-topbar: var(--topbar);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-chip: var(--chip);
+  --color-chip-fg: var(--chip-fg);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-track: var(--track);
+  --color-fill: var(--fill);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-rail: var(--rail);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-input: var(--sidebar-input);
+  --color-badge: var(--badge);
+  --color-badge-fg: var(--badge-fg);
+  --color-logo-tile: var(--logo-tile);
+}
+
+@theme {
+  /* fixed brand colours -> bg-aubergine, text-plum ... */
+  --color-aubergine: #3B1F3A;
+  --color-cream: #FBF6F1;
+  --color-blush: #F4D3DC;
+  --color-charcoal: #1E1A1D;
+  --color-plum: #7A3F6B;
+  --color-line: #EADFD8;
+  --color-ink-muted: #5E5560;
+  --color-ink-body: #4A424B;
+  --color-footer: #2A1529;
+
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+
+  --tracking-display: -0.04em;  /* hero, 44px+ */
+  --tracking-heading: -0.035em; /* h1-h3, logo */
+  --tracking-body: -0.01em;     /* all body text */
+  --tracking-label: 0.06em;     /* small uppercase labels */
+  --tracking-logo-label: 0.34em; /* CREATORS */
+
+  --text-display: 4.5rem;  --text-display--line-height: 1.02;
+  --text-h1: 3rem;         --text-h1--line-height: 1.08;
+  --text-h2: 2.125rem;     --text-h2--line-height: 1.1;
+  --text-h3: 1.625rem;     --text-h3--line-height: 1.15;
+  --text-title: 1.375rem;  --text-title--line-height: 1.2;
+
+  --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 16px; --radius-2xl: 20px;
+  --shadow-pop: 0 12px 32px rgb(59 31 58 / 0.14);
+}
+
+@layer base {
+  html { font-family: var(--font-sans); letter-spacing: var(--tracking-body); }
+  h1, h2, h3, .font-serif { font-family: var(--font-serif); letter-spacing: var(--tracking-heading); font-weight: 600; }
+  body { background: var(--bg); color: var(--text); }
+}

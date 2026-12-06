@@ -1,0 +1,27 @@
+# Decisions log
+
+Every decision made while planning. Newest decisions go at the bottom. If a later chat changes something, add a new line rather than editing an old one.
+
+| ID | Date | Decision |
+|---|---|---|
+| D-01 | Nov 2026 | Business: influencer-marketing-led agency, solo founder, Lahore, calls/messages only, unregistered for now, local Pakistan market first. |
+| D-02 | Nov 2026 | Services: core = Influencer Marketing, SMM, UGC; secondary/upsell = AI Automation, Shopify, Web Dev, App Dev. |
+| D-03 | Nov 2026 | Niche: lawn/pret/fashion + local skincare/makeup brands. |
+| D-04 | Nov 2026 | Pricing model: hybrid, transparent. 20% management fee, min PKR 20,000; creators get full fee; creator and agency fees shown separately; later optional 10% managed-creator commission. |
+| D-05 | Nov 2026 | Name "Mira Creators"; logo "Mira." with small "CREATORS"; palette Aubergine #3B1F3A, Cream #FBF6F1, Blush #F4D3DC, Charcoal #1E1A1D; Fraunces + DM Sans, tight tracking. |
+| D-06 | Nov 2026 | Anti-bypass: brands see anonymized creator codes and follower ranges only; no brand↔creator messaging; message masking; watermarked samples; 12-month non-circumvention in both contracts. Brand self-request of creators / "pilot" with a creator is rejected. |
+| D-07 | Nov 2026 | Product: PWA with roles admin, brand, creator. Reports, invoices and records visible in the app. Locked services as upsell cards with lead capture. |
+| D-08 | Nov 2026 | Reports are entered/uploaded manually — no Instagram/Facebook/TikTok API dependency in v1. |
+| D-09 | Dec 2026 | Stack: Vite + React + TypeScript + Tailwind v4 + React Router + TanStack Query v5 (server cache) + Zustand (small UI state) + react-hook-form/zod + Supabase. Redux Toolkit not used. |
+| D-10 | Dec 2026 | No realtime. Freshness = query invalidation + refetch on window focus + polling only for an open message thread (15s) and badges/notifications (60s). |
+| D-11 | Dec 2026 | Auth: email + password. Admin-created users get a temp password (shared on WhatsApp) and must change it on first login. Self-signup accounts wait for admin approval. Email confirmation and forgot-password come later with custom SMTP (Resend). |
+| D-12 | Dec 2026 | Every DB change = a Supabase CLI migration in `supabase/migrations/`; RLS on every table; publishable key in the frontend, secret key only in Edge Functions. |
+| D-13 | Dec 2026 | App UI: Slack-like layout, dark theme default, light theme optional; mobile bottom tabs; website in cream brand theme. |
+| D-14 | 6 Dec 2026 | **Video storage: videos are uploaded to Google Drive with "Anyone with the link can view" and only the link is stored** (`external_url`). Supabase Storage holds images/PDFs ≤ 10 MB. Because Drive shows the owner's name, brands only ever receive links from **Mira's own Drive account** — admin copies creator videos into Mira's Drive before sending to a brand. |
+| D-15 | Dec 2026 | Website shows no prices or packages anywhere. |
+| D-16 | Dec 2026 | Positioning: transparent niche creator agency for lawn & skincare; do not compete with Walee/GroupM for big corporates; no self-serve marketplace. |
+| D-17 | Dec 2026 | Pricing set: SMM Starter PKR 60k / Growth 90k per month; UGC PKR 15k per video, 5-pack 65k; launch offer (min fee only) for first 3 brands. |
+| D-18 | Dec 2026 | Payment terms: ≥ 50% advance from brand before confirming creators; creators paid after brand payment. |
+| D-19 | 6 Dec 2026 | **Build order: the public website landing page is built first, before anything else.** Everything after it is decided later. See `docs/plan/phases/W1-landing-page.md`. |
+| D-20 | 6 Dec 2026 | Until real brands/creators give permission, the landing page shows no fake brand logos or creator names: brand strip becomes a category strip; creator showcase uses anonymized cards (code, niche, city, follower range) — same style as the app. |
+| D-21 | 6 Dec 2026 | W1 landing page: all brand CTAs open WhatsApp with a prefilled brief (brand, product, launch date, budget range); creators get a prefilled WhatsApp join message. No "Log in" link and no Mira fee % shown on the site until the app exists. |

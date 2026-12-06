@@ -3,6 +3,9 @@ import { cn } from "@/lib/cn";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-xl border border-line bg-white p-[22px]", className)} {...props} />
+    <div
+      className={cn("hover-lift rounded-xl border border-line bg-white p-[22px]", className)}
+      {...props}
+    />
   );
 }

@@ -1,5 +1,6 @@
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/ui/Container";
+import { CORE_SERVICES, MORE_SERVICES } from "../content";
 import { CONTACT_EMAIL, GENERAL_WHATSAPP_URL, INSTAGRAM_URL, MAILTO_URL } from "@/lib/constants";
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -7,11 +8,10 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 const COLUMNS = [
   {
     title: "Services",
-    links: [
-      { label: "Influencer Marketing", href: "#services" },
-      { label: "Social Media", href: "#services" },
-      { label: "UGC Videos", href: "#services" },
-    ],
+    links: [...CORE_SERVICES, ...MORE_SERVICES].map((s) => ({
+      label: s.title,
+      href: "#services",
+    })),
   },
   {
     title: "Company",

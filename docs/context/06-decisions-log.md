@@ -25,3 +25,4 @@ Every decision made while planning. Newest decisions go at the bottom. If a late
 | D-19 | 6 Dec 2026 | **Build order: the public website landing page is built first, before anything else.** Everything after it is decided later. See `docs/plan/phases/W1-landing-page.md`. |
 | D-20 | 6 Dec 2026 | Until real brands/creators give permission, the landing page shows no fake brand logos or creator names: brand strip becomes a category strip; creator showcase uses anonymized cards (code, niche, city, follower range) — same style as the app. |
 | D-21 | 6 Dec 2026 | W1 landing page: all brand CTAs open WhatsApp with a prefilled brief (brand, product, launch date, budget range); creators get a prefilled WhatsApp join message. No "Log in" link and no Mira fee % shown on the site until the app exists. |
+| D-22 | 6 Dec 2026 | Official Mira WhatsApp number is +92 318 4840738 (wa.me format `923184840738`), used for every website WhatsApp link. |

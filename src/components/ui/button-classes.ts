@@ -21,7 +21,7 @@ export type CommonProps = { variant?: Variant; size?: Size; className?: string }
 
 export function buttonClasses({ variant = "primary", size = "md", className }: CommonProps = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors",
+    "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-pop active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
     variants[variant],
     sizes[size],
     className,

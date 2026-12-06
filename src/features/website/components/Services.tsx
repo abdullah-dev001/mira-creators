@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
 import { CORE_SERVICES, MORE_SERVICES, type Service } from "../content";
 
@@ -24,7 +25,11 @@ function CoreCard({ service, index }: { service: Service; index: number }) {
   const s = coreStyles[index];
   const Icon = service.icon;
   return (
-    <li className={cn("flex flex-col gap-3.5 rounded-2xl p-[26px] sm:p-8", s.card)}>
+    <Reveal
+      as="li"
+      delay={index * 80}
+      className={cn("hover-lift flex flex-col gap-3.5 rounded-2xl p-[26px] sm:p-8", s.card)}
+    >
       <Icon size={34} strokeWidth={1.6} aria-hidden className={s.icon} />
       <h3 className={cn("mt-2 text-[26px] leading-[1.15] sm:text-[30px]", s.title)}>
         {service.title}
@@ -38,14 +43,18 @@ function CoreCard({ service, index }: { service: Service; index: number }) {
           </li>
         ))}
       </ul>
-    </li>
+    </Reveal>
   );
 }
 
-function MoreCard({ service }: { service: Service }) {
+function MoreCard({ service, index }: { service: Service; index: number }) {
   const Icon = service.icon;
   return (
-    <li className="flex flex-col gap-1.5 rounded-xl border border-line bg-white p-[22px]">
+    <Reveal
+      as="li"
+      delay={index * 70}
+      className="hover-lift flex flex-col gap-1.5 rounded-xl border border-line bg-white p-[22px]"
+    >
       <Icon size={22} strokeWidth={1.7} aria-hidden className="mb-2 text-plum" />
       <h4 className="text-[17px] font-semibold text-aubergine">{service.title}</h4>
       <p className="text-sm leading-normal text-ink-muted">{service.description}</p>
@@ -57,7 +66,7 @@ function MoreCard({ service }: { service: Service }) {
           </li>
         ))}
       </ul>
-    </li>
+    </Reveal>
   );
 }
 
@@ -75,12 +84,15 @@ export function Services() {
             <CoreCard key={service.title} service={service} index={i} />
           ))}
         </ul>
-        <h3 className="mt-14 font-sans text-sm font-semibold tracking-body text-ink-muted">
+        <Reveal
+          as="h3"
+          className="mt-14 font-sans text-sm font-semibold tracking-body text-ink-muted"
+        >
           Also available for our brands
-        </h3>
+        </Reveal>
         <ul className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {MORE_SERVICES.map((service) => (
-            <MoreCard key={service.title} service={service} />
+          {MORE_SERVICES.map((service, i) => (
+            <MoreCard key={service.title} service={service} index={i} />
           ))}
         </ul>
       </Container>

@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { STEPS } from "../content";
 
@@ -13,7 +14,12 @@ export function HowItWorks() {
         />
         <ol className="mt-11 grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-5 lg:grid-cols-4">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="border-t-2 border-aubergine pt-5">
+            <Reveal
+              as="li"
+              key={step.title}
+              delay={i * 80}
+              className="border-t-2 border-aubergine pt-5"
+            >
               <span
                 aria-hidden
                 className="font-serif text-[32px] font-medium tracking-heading text-plum/70 sm:text-[40px]"
@@ -24,7 +30,7 @@ export function HowItWorks() {
                 {step.title}
               </h3>
               <p className="text-[15px] leading-[1.55] text-ink-body">{step.text}</p>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </Container>

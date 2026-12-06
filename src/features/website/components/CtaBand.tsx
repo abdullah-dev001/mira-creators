@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
 import { Container } from "@/components/ui/Container";
 import {
   BRAND_WHATSAPP_URL,
@@ -16,22 +17,23 @@ export function CtaBand() {
     >
       <Container className="flex flex-wrap items-center justify-between gap-8 py-14 sm:py-[88px]">
         <div className="max-w-[640px]">
-          <h2
+          <Reveal
+            as="h2"
             id="contact-title"
             className="text-[34px] leading-[1.08] tracking-display sm:text-[52px] sm:leading-[1.05]"
           >
             Planning your Eid or lawn launch?
-          </h2>
-          <p className="mt-4 text-[17px] leading-[1.6] text-cream/85">
+          </Reveal>
+          <Reveal as="p" delay={100} className="mt-4 text-[17px] leading-[1.6] text-cream/85">
             Send us your brief on WhatsApp. We reply with a creator plan and a clear proposal. Or
             email{" "}
             <a href={MAILTO_URL} className="font-semibold text-blush underline underline-offset-4">
               {CONTACT_EMAIL}
             </a>
             .
-          </p>
+          </Reveal>
         </div>
-        <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+        <Reveal delay={180} className="flex w-full flex-wrap gap-3 sm:w-auto">
           <ButtonLink
             href={BRAND_WHATSAPP_URL}
             variant="blush"
@@ -48,7 +50,7 @@ export function CtaBand() {
           >
             WhatsApp us
           </ButtonLink>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

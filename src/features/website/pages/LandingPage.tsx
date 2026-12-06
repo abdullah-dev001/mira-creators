@@ -1,4 +1,4 @@
-import { CategoryStrip } from "../components/CategoryStrip";
+import { BrandShowcase } from "../components/BrandShowcase";
 import { Creators } from "../components/Creators";
 import { CtaBand } from "../components/CtaBand";
 import { Hero } from "../components/Hero";
@@ -21,7 +21,7 @@ export default function LandingPage() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <CategoryStrip />
+        <BrandShowcase />
         <Services />
         <HowItWorks />
         <Creators />

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -13,8 +14,12 @@ type Props = {
 export function SectionHeading({ eyebrow, title, lead, id, className, titleClassName }: Props) {
   return (
     <div className={className}>
-      <p className="text-sm font-semibold text-plum">{eyebrow}</p>
-      <h2
+      <Reveal as="p" className="text-sm font-semibold text-plum">
+        {eyebrow}
+      </Reveal>
+      <Reveal
+        as="h2"
+        delay={60}
         id={id}
         className={cn(
           "mt-2.5 max-w-[720px] text-[34px] leading-[1.1] text-aubergine sm:text-h1",
@@ -22,8 +27,16 @@ export function SectionHeading({ eyebrow, title, lead, id, className, titleClass
         )}
       >
         {title}
-      </h2>
-      {lead && <p className="mt-5 max-w-[620px] text-[17px] leading-[1.6] text-ink-body">{lead}</p>}
+      </Reveal>
+      {lead && (
+        <Reveal
+          as="p"
+          delay={140}
+          className="mt-5 max-w-[620px] text-[17px] leading-[1.6] text-ink-body"
+        >
+          {lead}
+        </Reveal>
+      )}
     </div>
   );
 }

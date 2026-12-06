@@ -101,6 +101,8 @@ export const STEPS = [
   { title: "Report", text: "Views, engagement and promo-code sales, per creator." },
 ] as const;
 
+export type CreatorPlatform = "instagram" | "tiktok" | "youtube";
+
 export const SAMPLE_CREATORS = [
   {
     code: "LH-07",
@@ -108,6 +110,7 @@ export const SAMPLE_CREATORS = [
     city: "Lahore",
     followers: "25K–50K",
     engagement: "5.2%",
+    platform: "instagram" as CreatorPlatform,
   },
   {
     code: "KH-12",
@@ -115,6 +118,7 @@ export const SAMPLE_CREATORS = [
     city: "Karachi",
     followers: "10K–25K",
     engagement: "6.8%",
+    platform: "tiktok" as CreatorPlatform,
   },
   {
     code: "IS-03",
@@ -122,6 +126,7 @@ export const SAMPLE_CREATORS = [
     city: "Islamabad",
     followers: "50K–100K",
     engagement: "4.1%",
+    platform: "youtube" as CreatorPlatform,
   },
   {
     code: "LH-21",
@@ -129,6 +134,7 @@ export const SAMPLE_CREATORS = [
     city: "Lahore",
     followers: "5K–10K",
     engagement: "7.4%",
+    platform: "instagram" as CreatorPlatform,
   },
 ] as const;
 

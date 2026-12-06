@@ -2,6 +2,7 @@ import { BarChart3, CheckCircle2, FileText, Receipt } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BRAND_WHATSAPP_URL } from "@/lib/constants";
 
@@ -84,8 +85,8 @@ export function Platform() {
             lead="Approve creators and drafts, see results and keep every invoice. Free with every campaign. Install it on your phone or laptop."
           />
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title}>
+            {FEATURES.map(({ icon: Icon, title, text }, i) => (
+              <Reveal as="li" key={title} delay={i * 70}>
                 <Card className="flex h-full gap-3.5 p-4">
                   <Icon
                     size={20}
@@ -100,16 +101,18 @@ export function Platform() {
                     <p className="mt-0.5 text-sm leading-normal text-ink-muted">{text}</p>
                   </div>
                 </Card>
-              </li>
+              </Reveal>
             ))}
           </ul>
-          <ButtonLink href={BRAND_WHATSAPP_URL} variant="secondary" className="mt-7">
-            Start a campaign
-          </ButtonLink>
+          <Reveal delay={200} className="mt-7">
+            <ButtonLink href={BRAND_WHATSAPP_URL} variant="secondary">
+              Start a campaign
+            </ButtonLink>
+          </Reveal>
         </div>
-        <div className="min-w-0">
+        <Reveal delay={150} className="min-w-0">
           <DashboardMock />
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

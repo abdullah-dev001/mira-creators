@@ -7,7 +7,7 @@
 /** International format, digits only, no "+" (e.g. 923001234567). */
 export const WHATSAPP_NUMBER = "923184840738"; // +92 318 4840738 (D-22)
 
-export const CONTACT_EMAIL = "hello@miracreators.pk"; // TODO(founder): real email address
+export const CONTACT_EMAIL = "miracreatorsofficial@gmail.com";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/"; // TODO(founder): Mira Instagram profile URL
 

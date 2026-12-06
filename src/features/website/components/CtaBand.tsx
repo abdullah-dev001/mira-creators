@@ -8,7 +8,13 @@ import {
   MAILTO_URL,
 } from "@/lib/constants";
 
-export function CtaBand() {
+type Props = { title?: string; primaryLabel?: string; primaryUrl?: string };
+
+export function CtaBand({
+  title = "Planning your Eid or lawn launch?",
+  primaryLabel = "Start a campaign",
+  primaryUrl = BRAND_WHATSAPP_URL,
+}: Props) {
   return (
     <section
       aria-labelledby="contact-title"
@@ -22,7 +28,7 @@ export function CtaBand() {
             id="contact-title"
             className="text-[34px] leading-[1.08] tracking-display sm:text-[52px] sm:leading-[1.05]"
           >
-            Planning your Eid or lawn launch?
+            {title}
           </Reveal>
           <Reveal as="p" delay={100} className="mt-4 text-[17px] leading-[1.6] text-cream/85">
             Send us your brief on WhatsApp. We reply with a creator plan and a clear proposal. Or
@@ -34,13 +40,8 @@ export function CtaBand() {
           </Reveal>
         </div>
         <Reveal delay={180} className="flex w-full flex-wrap gap-3 sm:w-auto">
-          <ButtonLink
-            href={BRAND_WHATSAPP_URL}
-            variant="blush"
-            size="lg"
-            className="flex-1 sm:flex-none"
-          >
-            Start a campaign
+          <ButtonLink href={primaryUrl} variant="blush" size="lg" className="flex-1 sm:flex-none">
+            {primaryLabel}
           </ButtonLink>
           <ButtonLink
             href={GENERAL_WHATSAPP_URL}

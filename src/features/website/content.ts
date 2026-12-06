@@ -10,15 +10,25 @@ import {
 } from "lucide-react";
 
 export const NAV_LINKS = [
-  { href: "#services", label: "Services" },
-  { href: "#creators", label: "Creators" },
-  { href: "#how", label: "How it works" },
-  { href: "#platform", label: "Platform" },
+  { href: "/#services", label: "Services" },
+  { href: "/#creators", label: "Creators" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#platform", label: "Platform" },
 ] as const;
 
 export const CATEGORIES = ["Lawn", "Pret", "Formal", "Skincare", "Makeup", "Fragrance"] as const;
 
+export type ServiceSlug =
+  | "influencer-marketing"
+  | "social-media-management"
+  | "ugc-videos"
+  | "ai-automation"
+  | "shopify-store-setup"
+  | "web-development"
+  | "app-development";
+
 export type Service = {
+  slug: ServiceSlug;
   icon: LucideIcon;
   title: string;
   description: string;
@@ -28,6 +38,7 @@ export type Service = {
 export const CORE_SERVICES: Service[] = [
   {
     icon: Users,
+    slug: "influencer-marketing",
     title: "Influencer Marketing",
     description:
       "The right nano and micro creators for your collection: shortlist, briefs, content checks, posting and a report with real numbers.",
@@ -39,6 +50,7 @@ export const CORE_SERVICES: Service[] = [
   },
   {
     icon: CalendarDays,
+    slug: "social-media-management",
     title: "Social Media Management",
     description:
       "A monthly content calendar, designs, reels, captions, replies to comments and DMs, and a report every month.",
@@ -50,6 +62,7 @@ export const CORE_SERVICES: Service[] = [
   },
   {
     icon: Smartphone,
+    slug: "ugc-videos",
     title: "UGC Videos",
     description:
       "Ad-ready videos from real people: try-ons, GRWM and routines, with scripts, hooks and edits for your Meta and TikTok ads.",
@@ -64,24 +77,28 @@ export const CORE_SERVICES: Service[] = [
 export const MORE_SERVICES: Service[] = [
   {
     icon: Bot,
+    slug: "ai-automation",
     title: "AI Automation",
     description: "DM and WhatsApp bots, COD order confirmation.",
     bullets: ["Instagram DM auto-replies", "WhatsApp order confirmation", "Order follow-ups"],
   },
   {
     icon: ShoppingBag,
+    slug: "shopify-store-setup",
     title: "Shopify Store Setup",
     description: "Themes, COD, couriers and speed.",
     bullets: ["Theme and product setup", "Payments and cash on delivery", "Courier integration"],
   },
   {
     icon: Globe,
+    slug: "web-development",
     title: "Web Development",
     description: "Launch pages, lookbooks, brand sites.",
     bullets: ["Collection launch pages", "Digital lookbooks", "Fast brand websites"],
   },
   {
     icon: AppWindow,
+    slug: "app-development",
     title: "App Development",
     description: "For brands with many repeat customers.",
     bullets: ["iOS and Android apps", "Loyalty and repeat orders", "Alerts for new drops"],
@@ -160,3 +177,9 @@ export const WHY_POINTS = [
     text: "We know the season: Eid, lawn launches, wedding and winter edits.",
   },
 ] as const;
+
+export const ALL_SERVICES: Service[] = [...CORE_SERVICES, ...MORE_SERVICES];
+
+export function findService(slug: string | undefined) {
+  return ALL_SERVICES.find((s) => s.slug === slug);
+}

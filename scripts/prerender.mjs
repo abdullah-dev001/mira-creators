@@ -1,16 +1,54 @@
-// Renders "/" to static HTML after `vite build` so link previews and search engines see content.
-import { readFile, rm, writeFile } from "node:fs/promises";
+// Renders every page to static HTML after `vite build` so link previews and search engines see content.
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const indexPath = `${root}dist/index.html`;
-const ssrEntry = `${root}dist-ssr/entry-server.js`;
+const dist = `${root}dist`;
+const { render, pageMeta, prerenderPaths, SITE_URL } = await import(
+  `${root}dist-ssr/entry-server.js`
+);
 
-const { render } = await import(ssrEntry);
-const template = await readFile(indexPath, "utf8");
+const template = await readFile(`${dist}/index.html`, "utf8");
 const marker = "<!--app-html-->";
 if (!template.includes(marker)) throw new Error(`Marker ${marker} not found in dist/index.html`);
 
-await writeFile(indexPath, template.replace(marker, render()));
+const esc = (v) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+function swap(html, pattern, value) {
+  if (!pattern.test(html)) throw new Error(`Could not find ${pattern} in index.html`);
+  return html.replace(pattern, (_, a = "", b = "") => `${a}${value}${b}`);
+}
+const metaContent = (attr, name) => new RegExp(`(<meta\\s+${attr}="${name}"\\s+content=")[^"]*(")`);
+
+function withMeta(html, { title, description, url }) {
+  const t = esc(title);
+  const d = esc(description);
+  html = swap(html, /(<title>)[\s\S]*?(<\/title>)/, t);
+  html = swap(html, metaContent("name", "description"), d);
+  html = swap(html, /(<link rel="canonical" href=")[^"]*(")/, url);
+  html = swap(html, metaContent("property", "og:url"), url);
+  html = swap(html, metaContent("property", "og:title"), t);
+  html = swap(html, metaContent("property", "og:description"), d);
+  html = swap(html, metaContent("name", "twitter:title"), t);
+  html = swap(html, metaContent("name", "twitter:description"), d);
+  return html;
+}
+
+for (const path of prerenderPaths) {
+  const html = withMeta(template.replace(marker, await render(path)), pageMeta(path));
+  const dir = path === "/" ? dist : `${dist}${path}`;
+  await mkdir(dir, { recursive: true });
+  await writeFile(`${dir}/index.html`, html);
+  console.log(`Prerendered ${path}`);
+}
+
+const urls = prerenderPaths
+  .map((p) => `  <url>\n    <loc>${SITE_URL}${p === "/" ? "/" : p}</loc>\n  </url>`)
+  .join("\n");
+await writeFile(
+  `${dist}/sitemap.xml`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+);
+console.log("Wrote sitemap.xml");
+
 await rm(`${root}dist-ssr`, { recursive: true, force: true });
-console.log("Prerendered / → dist/index.html");

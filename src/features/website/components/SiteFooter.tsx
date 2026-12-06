@@ -1,5 +1,6 @@
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/ui/Container";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { CORE_SERVICES, MORE_SERVICES } from "../content";
 import { CONTACT_EMAIL, GENERAL_WHATSAPP_URL, INSTAGRAM_URL, MAILTO_URL } from "@/lib/constants";
 
@@ -10,15 +11,15 @@ const COLUMNS = [
     title: "Services",
     links: [...CORE_SERVICES, ...MORE_SERVICES].map((s) => ({
       label: s.title,
-      href: "#services",
+      href: `/services/${s.slug}`,
     })),
   },
   {
     title: "Company",
     links: [
-      { label: "How it works", href: "#how" },
-      { label: "For creators", href: "#creators" },
-      { label: "Dashboard", href: "#platform" },
+      { label: "How it works", href: "/#how" },
+      { label: "For creators", href: "/#creators" },
+      { label: "Dashboard", href: "/#platform" },
     ],
   },
   {
@@ -46,9 +47,13 @@ export function SiteFooter() {
             <nav key={col.title} aria-label={col.title} className="flex flex-col">
               <p className="mb-1 font-semibold text-cream">{col.title}</p>
               {col.links.map(({ label, ...link }) => (
-                <a key={label} {...link} className="flex min-h-11 items-center hover:text-cream">
+                <SmartLink
+                  key={label}
+                  {...link}
+                  className="flex min-h-11 items-center transition-colors duration-200 hover:text-cream"
+                >
                   {label}
-                </a>
+                </SmartLink>
               ))}
             </nav>
           ))}

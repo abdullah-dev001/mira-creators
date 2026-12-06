@@ -36,3 +36,12 @@ export const BRAND_WHATSAPP_URL = whatsappLink(BRAND_MESSAGE);
 export const CREATOR_WHATSAPP_URL = whatsappLink(CREATOR_MESSAGE);
 export const GENERAL_WHATSAPP_URL = whatsappLink("Hi Mira, I have a question.");
 export const MAILTO_URL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Campaign enquiry")}`;
+
+/** WhatsApp link with a prefilled message that names the service the visitor is looking at. */
+export function serviceWhatsappUrl(serviceTitle: string) {
+  return whatsappLink(`Hi Mira, I'm interested in ${serviceTitle}.
+
+Brand name:
+What I need:
+Launch date or timeline:`);
+}

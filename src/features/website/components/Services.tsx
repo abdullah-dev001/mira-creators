@@ -1,6 +1,7 @@
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
 import { CORE_SERVICES, MORE_SERVICES, type Service } from "../content";
@@ -28,7 +29,10 @@ function CoreCard({ service, index }: { service: Service; index: number }) {
     <Reveal
       as="li"
       delay={index * 80}
-      className={cn("hover-lift flex flex-col gap-3.5 rounded-2xl p-[26px] sm:p-8", s.card)}
+      className={cn(
+        "hover-lift relative flex flex-col gap-3.5 rounded-2xl p-[26px] sm:p-8",
+        s.card,
+      )}
     >
       <Icon size={34} strokeWidth={1.6} aria-hidden className={s.icon} />
       <h3 className={cn("mt-2 text-[26px] leading-[1.15] sm:text-[30px]", s.title)}>
@@ -43,6 +47,20 @@ function CoreCard({ service, index }: { service: Service; index: number }) {
           </li>
         ))}
       </ul>
+      <SmartLink
+        href={`/services/${service.slug}`}
+        className={cn(
+          "group mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold after:absolute after:inset-0 after:rounded-2xl after:content-['']",
+          s.title,
+        )}
+      >
+        Learn more<span className="sr-only"> about {service.title}</span>
+        <ArrowRight
+          size={16}
+          aria-hidden
+          className="transition-transform duration-200 group-hover:translate-x-1"
+        />
+      </SmartLink>
     </Reveal>
   );
 }
@@ -53,10 +71,17 @@ function MoreCard({ service, index }: { service: Service; index: number }) {
     <Reveal
       as="li"
       delay={index * 70}
-      className="hover-lift flex flex-col gap-1.5 rounded-xl border border-line bg-white p-[22px]"
+      className="hover-lift relative flex flex-col gap-1.5 rounded-xl border border-line bg-white p-[22px]"
     >
       <Icon size={22} strokeWidth={1.7} aria-hidden className="mb-2 text-plum" />
-      <h4 className="text-[17px] font-semibold text-aubergine">{service.title}</h4>
+      <h4 className="text-[17px] font-semibold text-aubergine">
+        <SmartLink
+          href={`/services/${service.slug}`}
+          className="after:absolute after:inset-0 after:rounded-xl after:content-['']"
+        >
+          {service.title}
+        </SmartLink>
+      </h4>
       <p className="text-sm leading-normal text-ink-muted">{service.description}</p>
       <ul className="mt-2 space-y-1 text-sm text-ink-body">
         {service.bullets.map((b) => (

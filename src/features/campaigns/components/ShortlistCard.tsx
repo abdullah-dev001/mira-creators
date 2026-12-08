@@ -51,7 +51,7 @@ export function ShortlistCard({ card, layout, onDecide }: Props) {
           {first ? (
             <SampleImage
               path={first}
-              label={`Sample by creator ${card.code}`}
+              label={`Sample 1 by creator ${card.code}`}
               className="aspect-[16/10] rounded-none"
               large
             />
@@ -59,7 +59,7 @@ export function ShortlistCard({ card, layout, onDecide }: Props) {
             <SamplePlaceholder className="aspect-[16/10] rounded-none" large />
           )}
           <span className="absolute top-3 left-3 rounded-sm bg-bg/85 px-2 py-1 text-xs font-semibold text-text">
-            Sample
+            Sample 1
           </span>
         </div>
         <div className="space-y-4 p-4">

@@ -352,18 +352,18 @@ select public.t_check(public.creator_respond_invite('00000000-0000-4000-b800-000
 -- Admin: contract, deliverables, later states --------------------------------------------------------
 select public.t_as('00000000-0000-4000-f800-000000000001');
 select public.t_raises('select public.admin_mark_contracted(''00000000-0000-4000-b800-0000000000a2'',
-  current_date)', '42501', 'a declined creator cannot be contracted');
+  (now() at time zone ''Asia/Karachi'')::date)', '42501', 'a declined creator cannot be contracted');
 select public.t_raises('select public.admin_mark_contracted(''00000000-0000-4000-b800-0000000000a1'',
-  current_date + 1)', '22023', 'signing date cannot be in the future');
+  (now() at time zone ''Asia/Karachi'')::date + 1)', '22023', 'signing date cannot be in the future');
 select public.t_check(public.admin_mark_contracted('00000000-0000-4000-b800-0000000000a1',
-  current_date) = 2, '1 reel + 3 stories → 2 deliverables');
+  (now() at time zone 'Asia/Karachi')::date) = 2, '1 reel + 3 stories → 2 deliverables');
 select public.t_check((select count(*) = 2
   and bool_and(due_date = '2026-12-20' and title like '%-% · %')
   and bool_or(kind = 'reel') and bool_or(kind = 'story_set' and title like '% · 3 stories')
   from public.deliverables where campaign_creator_id = '00000000-0000-4000-b800-0000000000a1'),
   'deliverables: kinds, titles, due date');
 select public.t_raises('select public.admin_mark_contracted(''00000000-0000-4000-b800-0000000000a1'',
-  current_date)', '42501', 'contract only once');
+  (now() at time zone ''Asia/Karachi'')::date)', '42501', 'contract only once');
 select public.t_check((select stage = 'contracting' from public.projects
   where id = '00000000-0000-4000-a800-00000000000a'), 'project stage → contracting');
 select public.t_check(public.admin_set_cc_status('00000000-0000-4000-b800-0000000000a1', 'drafting')

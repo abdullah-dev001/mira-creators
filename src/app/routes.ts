@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import type { RouteObject } from "react-router";
 import { SiteLayout } from "@/features/website/components/SiteLayout";
 import LandingPage from "@/features/website/pages/LandingPage";
@@ -6,7 +7,55 @@ import { NotFound } from "@/features/website/pages/NotFound";
 const guard = (name: keyof typeof import("@/app/guards")) => async () => ({
   Component: (await import("@/app/guards"))[name],
 });
-const roleHome = () => import("@/features/auth/pages/RoleHomePage");
+
+// One page module per role, so nobody downloads another role's code.
+function rolePages(
+  load: () => Promise<Record<string, ComponentType>>,
+  pages: Record<string, string>,
+): RouteObject[] {
+  const page = (name: string) => async () => ({ Component: (await load())[name] });
+  return [
+    ...Object.entries(pages).map(([path, name]) =>
+      path ? { path, lazy: page(name) } : { index: true, lazy: page(name) },
+    ),
+    { path: "*", lazy: () => import("@/components/layout/AppNotFound") },
+  ];
+}
+
+const adminPages = rolePages(() => import("@/features/admin/pages"), {
+  "": "Home",
+  inbox: "Inbox",
+  projects: "Projects",
+  brands: "Brands",
+  creators: "Creators",
+  social: "Social",
+  ugc: "Ugc",
+  tech: "Tech",
+  reports: "Reports",
+  money: "Money",
+  settings: "Settings",
+  profile: "Profile",
+});
+const brandPages = rolePages(() => import("@/features/brand/pages"), {
+  "": "Home",
+  approvals: "Approvals",
+  campaigns: "Campaigns",
+  reports: "Reports",
+  library: "Library",
+  invoices: "Invoices",
+  services: "Services",
+  messages: "Messages",
+  profile: "Profile",
+});
+const creatorPages = rolePages(() => import("@/features/creator/pages"), {
+  "": "Home",
+  tasks: "Tasks",
+  invites: "Invites",
+  payments: "Payments",
+  "media-kit": "MediaKit",
+  profile: "Profile",
+  messages: "Messages",
+});
 
 /** Service pages are lazy: they load (and prerender) as their own chunk. */
 export const routes: RouteObject[] = [
@@ -42,18 +91,29 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, lazy: guard("HomeRedirect") },
                   {
-                    lazy: guard("RequireAdmin"),
-                    children: [{ path: "admin", lazy: roleHome }],
+                    lazy: () => import("@/components/layout/AppShell"),
+                    children: [
+                      {
+                        // Errors here keep the menus on screen.
+                        lazy: () => import("@/components/layout/RouteError"),
+                        children: [
+                          {
+                            lazy: guard("RequireAdmin"),
+                            children: [{ path: "admin", children: adminPages }],
+                          },
+                          {
+                            lazy: guard("RequireBrand"),
+                            children: [{ path: "brand", children: brandPages }],
+                          },
+                          {
+                            lazy: guard("RequireCreator"),
+                            children: [{ path: "creator", children: creatorPages }],
+                          },
+                          { path: "*", lazy: () => import("@/components/layout/AppNotFound") },
+                        ],
+                      },
+                    ],
                   },
-                  {
-                    lazy: guard("RequireBrand"),
-                    children: [{ path: "brand", lazy: roleHome }],
-                  },
-                  {
-                    lazy: guard("RequireCreator"),
-                    children: [{ path: "creator", lazy: roleHome }],
-                  },
-                  { path: "*", lazy: guard("HomeRedirect") },
                 ],
               },
             ],

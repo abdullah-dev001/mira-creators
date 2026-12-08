@@ -2,6 +2,8 @@ import { Outlet } from "react-router";
 import { SessionProvider } from "@/features/auth/components/SessionProvider";
 import { Providers } from "./providers";
 
+export { ErrorBoundary } from "@/components/layout/RouteError";
+
 /** Lazy layout route for everything that needs Supabase: auth pages and the logged-in area. */
 export function Component() {
   return (

@@ -183,6 +183,29 @@ select public.t_check((select count(*) = 1 from public.creator_admin
 select public.t_check((select count(*) >= 3 from public.service_teasers), 'admin reads all teasers');
 select public.t_check(public.t_rows('update public.brand_services set status = ''paused''
   where brand_id = ''00000000-0000-4000-d100-00000000000a''') = 1, 'admin pauses a service');
+-- Activating a service wins that brand's open lead for it, and nothing else
+insert into public.brand_services (brand_id, service_key, status) values
+  ('00000000-0000-4000-d100-00000000000a', 'ai_automation', 'active');
+select public.t_check((select status = 'won' from public.leads
+  where brand_id = '00000000-0000-4000-d100-00000000000a' and service_key = 'ai_automation'),
+  'activating (insert) wins the open lead');
+select public.t_check((select count(*) = 2 from public.leads
+  where brand_id = '00000000-0000-4000-d100-00000000000b' and status = 'new'),
+  'other brands'' leads stay open');
+insert into public.brand_services (brand_id, service_key, status) values
+  ('00000000-0000-4000-d100-00000000000b', 'ugc', 'paused');
+select public.t_check((select status = 'new' from public.leads
+  where brand_id = '00000000-0000-4000-d100-00000000000b' and service_key = 'ugc'),
+  'a paused service wins nothing');
+update public.brand_services set status = 'active'
+  where brand_id = '00000000-0000-4000-d100-00000000000b' and service_key = 'ugc';
+select public.t_check((select status = 'won' from public.leads
+  where brand_id = '00000000-0000-4000-d100-00000000000b' and service_key = 'ugc'),
+  'activating (update) wins the open lead');
+select public.t_check((select status = 'new' from public.leads
+  where brand_id = '00000000-0000-4000-d100-00000000000b' and service_key = 'ai_automation'),
+  'the same brand''s other services stay open');
+
 select public.admin_convert_lead_to_brand('00000000-0000-4000-b100-000000000002');
 select public.t_raises('select public.admin_convert_lead_to_brand(''00000000-0000-4000-b100-000000000002'')',
   '23505', 'a lead converts once');

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 import { brandKeys } from "@/features/brands/api";
+import { leadKeys } from "@/features/leads/api";
 
 type Tables = Database["public"]["Tables"];
 export type Service = Tables["services"]["Row"];
@@ -113,6 +114,8 @@ export function useSetBrandService(brandId: string) {
     onSuccess: () => {
       client.invalidateQueries({ queryKey: serviceKeys.brand(brandId) });
       client.invalidateQueries({ queryKey: brandKeys.all });
+      // Activating a service marks its open lead as won (database trigger).
+      client.invalidateQueries({ queryKey: leadKeys.all });
     },
   });
 }

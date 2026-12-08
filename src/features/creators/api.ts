@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 type Tables = Database["public"]["Tables"];
 export type Creator = Tables["creators"]["Row"];
 export type CreatorPrivate = Tables["creator_private"]["Row"];
+export type CreatorAdmin = Tables["creator_admin"]["Row"];
 export type CreatorPatch = Omit<
   Tables["creators"]["Update"],
   "id" | "code" | "user_id" | "created_at" | "updated_at"
@@ -59,15 +60,17 @@ async function fetchCreators(f: CreatorFilters) {
   return data;
 }
 
-/** Admin only: the public row and the private row (null until first saved). */
+/** Admin only: public row, private row and admin row (the last two null until first saved). */
 async function fetchCreator(id: string) {
-  const [pub, priv] = await Promise.all([
+  const [pub, priv, admin] = await Promise.all([
     supabase.from("creators").select("*").eq("id", id).single(),
     supabase.from("creator_private").select("*").eq("creator_id", id).maybeSingle(),
+    supabase.from("creator_admin").select("*").eq("creator_id", id).maybeSingle(),
   ]);
   if (pub.error) throw pub.error;
   if (priv.error) throw priv.error;
-  return { creator: pub.data, private: priv.data };
+  if (admin.error) throw admin.error;
+  return { creator: pub.data, private: priv.data, admin: admin.data };
 }
 
 export const useCreators = (filters: CreatorFilters) =>
@@ -117,6 +120,19 @@ export function useSaveCreatorPrivate(id: string) {
     mutationFn: async (patch: CreatorPrivatePatch) => {
       const { error } = await supabase
         .from("creator_private")
+        .upsert({ ...patch, creator_id: id }, { onConflict: "creator_id" });
+      if (error) throw error;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: creatorKeys.detail(id) }),
+  });
+}
+
+export function useSaveCreatorAdmin(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: { rating: number | null; admin_notes: string | null }) => {
+      const { error } = await supabase
+        .from("creator_admin")
         .upsert({ ...patch, creator_id: id }, { onConflict: "creator_id" });
       if (error) throw error;
     },

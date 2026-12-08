@@ -6,11 +6,14 @@ import { Input } from "@/components/ui/Input";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StatusFilter } from "@/features/leads/components/parts";
-import { BRAND_STATUSES, useBrands, type Brand, type BrandStatus } from "../api";
+import { BRAND_STATUSES, useBrands, type BrandListRow, type BrandStatus } from "../api";
+import { serviceLabel } from "@/features/leads/format";
 import { BrandDrawer } from "./BrandDrawer";
 import { NewBrandDialog } from "./NewBrandDialog";
 import { industryLabel } from "../format";
 import { BrandLogo } from "./parts";
+
+const serviceName = (key: string) => serviceLabel(key as Parameters<typeof serviceLabel>[0]) ?? key;
 
 export function BrandsPanel() {
   const [status, setStatus] = useState<BrandStatus | "all">("all");
@@ -20,7 +23,7 @@ export function BrandsPanel() {
   const brands = useBrands({ status, search: deferred });
   const filtered = status !== "all" || deferred.trim() !== "";
 
-  const columns: Column<Brand>[] = [
+  const columns: Column<BrandListRow>[] = [
     {
       header: "Brand",
       cell: (b) => (
@@ -36,6 +39,16 @@ export function BrandsPanel() {
     },
     { header: "Industry", cell: (b) => industryLabel(b.industry) },
     { header: "City", cell: (b) => b.city ?? "—" },
+    {
+      header: "Active services",
+      cell: (b) => {
+        const names = b.brand_services
+          .filter((s) => s.status === "active")
+          .map((s) => serviceName(s.service_key));
+        return names.length ? names.join(", ") : "—";
+      },
+      className: "max-w-56 truncate",
+    },
     { header: "Status", cell: (b) => <StatusBadge status={b.status as BrandStatus} /> },
   ];
 

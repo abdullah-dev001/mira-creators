@@ -98,6 +98,52 @@ export type Database = {
           },
         ]
       }
+      brand_services: {
+        Row: {
+          brand_id: string
+          created_at: string
+          ended_at: string | null
+          service_key: Database["public"]["Enums"]["service_key"]
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          ended_at?: string | null
+          service_key: Database["public"]["Enums"]["service_key"]
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          ended_at?: string | null
+          service_key?: Database["public"]["Enums"]["service_key"]
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_services_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_services_service_key_fkey"
+            columns: ["service_key"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       brands: {
         Row: {
           city: string | null
@@ -143,6 +189,39 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      creator_admin: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          creator_id: string
+          rating: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          creator_id: string
+          rating?: number | null
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          creator_id?: string
+          rating?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_admin_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       creator_applications: {
         Row: {
@@ -209,7 +288,6 @@ export type Database = {
       }
       creator_private: {
         Row: {
-          admin_notes: string | null
           cnic_last4: string | null
           created_at: string
           creator_id: string
@@ -221,14 +299,12 @@ export type Database = {
           payout_method: string | null
           phone: string | null
           rate_card: Json | null
-          rating: number | null
           tiktok_handle: string | null
           updated_at: string
           youtube_url: string | null
         }
         ComputedFields: never
         Insert: {
-          admin_notes?: string | null
           cnic_last4?: string | null
           created_at?: string
           creator_id: string
@@ -240,13 +316,11 @@ export type Database = {
           payout_method?: string | null
           phone?: string | null
           rate_card?: Json | null
-          rating?: number | null
           tiktok_handle?: string | null
           updated_at?: string
           youtube_url?: string | null
         }
         Update: {
-          admin_notes?: string | null
           cnic_last4?: string | null
           created_at?: string
           creator_id?: string
@@ -258,7 +332,6 @@ export type Database = {
           payout_method?: string | null
           phone?: string | null
           rate_card?: Json | null
-          rating?: number | null
           tiktok_handle?: string | null
           updated_at?: string
           youtube_url?: string | null
@@ -467,11 +540,86 @@ export type Database = {
         }
         Relationships: []
       }
+      service_teasers: {
+        Row: {
+          body: string | null
+          brand_id: string
+          created_at: string
+          headline: string | null
+          is_visible: boolean
+          service_key: Database["public"]["Enums"]["service_key"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          brand_id: string
+          created_at?: string
+          headline?: string | null
+          is_visible?: boolean
+          service_key: Database["public"]["Enums"]["service_key"]
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          brand_id?: string
+          created_at?: string
+          headline?: string | null
+          is_visible?: boolean
+          service_key?: Database["public"]["Enums"]["service_key"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_teasers_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_teasers_service_key_fkey"
+            columns: ["service_key"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      services: {
+        Row: {
+          is_core: boolean
+          key: Database["public"]["Enums"]["service_key"]
+          name: string
+          sort: number
+          tagline: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          is_core?: boolean
+          key: Database["public"]["Enums"]["service_key"]
+          name: string
+          sort: number
+          tagline?: string | null
+        }
+        Update: {
+          is_core?: boolean
+          key?: Database["public"]["Enums"]["service_key"]
+          name?: string
+          sort?: number
+          tagline?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_accept_application: {
+        Args: { p_application: string; p_city?: string }
+        Returns: string
+      }
       admin_approve_account: {
         Args: {
           p_brand_id?: string
@@ -494,6 +642,7 @@ export type Database = {
         }[]
       }
       admin_brand_notes: { Args: { p_brand: string }; Returns: string }
+      admin_convert_lead_to_brand: { Args: { p_lead: string }; Returns: string }
       admin_pending_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -504,6 +653,13 @@ export type Database = {
           phone: string
           role: Database["public"]["Enums"]["app_role"]
         }[]
+      }
+      request_service_demo: {
+        Args: {
+          p_message?: string
+          p_service: Database["public"]["Enums"]["service_key"]
+        }
+        Returns: string
       }
     }
     Enums: {

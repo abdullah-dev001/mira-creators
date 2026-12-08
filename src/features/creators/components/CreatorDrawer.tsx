@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, KeyRound, Lock } from "lucide-react";
+import { Eye, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Badge } from "@/components/ui/Chip";
@@ -23,15 +23,20 @@ import {
   PLATFORMS,
   TIERS,
   useCreator,
+  useSaveCreatorAdmin,
   useSaveCreatorPrivate,
   useUpdateCreator,
   type Creator,
+  type CreatorAdmin,
   type CreatorPrivate,
 } from "../api";
 import {
+  creatorAdminSchema,
   creatorPrivateSchema,
   creatorSchema,
   toPrivatePatch,
+  type CreatorAdminInput,
+  type CreatorAdminValues,
   type CreatorFormInput,
   type CreatorFormValues,
   type CreatorPrivateInput,
@@ -71,6 +76,11 @@ export function CreatorDrawer({ id, onClose }: Props) {
             key={q.data.private?.updated_at ?? "new"}
             creatorId={q.data.creator.id}
             priv={q.data.private}
+          />
+          <AdminCard
+            key={q.data.admin?.updated_at ?? "new-admin"}
+            creatorId={q.data.creator.id}
+            admin={q.data.admin}
           />
         </div>
       )}
@@ -316,8 +326,6 @@ function PrivateCard({ creatorId, priv }: { creatorId: string; priv: CreatorPriv
       payout_number: payoutOf(priv, "account_number"),
       payout_bank: payoutOf(priv, "bank_name"),
       cnic_last4: priv?.cnic_last4 ?? "",
-      rating: (priv?.rating?.toString() as CreatorPrivateInput["rating"]) ?? "",
-      admin_notes: priv?.admin_notes ?? "",
     },
   });
 
@@ -332,7 +340,7 @@ function PrivateCard({ creatorId, priv }: { creatorId: string; priv: CreatorPriv
     <Section
       icon={<Lock aria-hidden="true" className="size-4" />}
       title="Private — admin only"
-      note="Never shown to brands. The creator can read this card (notes and rating included) and edit only contact and payout."
+      note="Never shown to brands. The creator can read this card and edit only contact and payout."
     >
       <form noValidate onSubmit={onSubmit} className="space-y-4">
         <Field label="Legal name" error={errors.legal_name?.message}>
@@ -405,26 +413,7 @@ function PrivateCard({ creatorId, priv }: { creatorId: string; priv: CreatorPriv
           <Field label="CNIC last 4" error={errors.cnic_last4?.message}>
             {(c) => <Input {...c} {...register("cnic_last4")} inputMode="numeric" maxLength={4} />}
           </Field>
-          <Field label="Rating (admin only)" error={errors.rating?.message}>
-            {(c) => (
-              <Select {...c} {...register("rating")}>
-                <option value="">—</option>
-                {["1", "2", "3", "4", "5"].map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
         </div>
-        <Field
-          label="Admin notes"
-          hint="The creator can read but not edit these."
-          error={errors.admin_notes?.message}
-        >
-          {(c) => <Textarea {...c} {...register("admin_notes")} rows={4} maxLength={8000} />}
-        </Field>
         {!priv && <Badge tone="warning">Not saved yet</Badge>}
         <Button
           type="submit"
@@ -434,6 +423,64 @@ function PrivateCard({ creatorId, priv }: { creatorId: string; priv: CreatorPriv
           disabled={Boolean(priv) && !isDirty}
         >
           Save private details
+        </Button>
+      </form>
+    </Section>
+  );
+}
+
+function AdminCard({ creatorId, admin }: { creatorId: string; admin: CreatorAdmin | null }) {
+  const save = useSaveCreatorAdmin(creatorId);
+  const toast = useToast();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty },
+  } = useForm<CreatorAdminInput, unknown, CreatorAdminValues>({
+    resolver: zodResolver(creatorAdminSchema),
+    defaultValues: {
+      rating: (admin?.rating?.toString() as CreatorAdminInput["rating"]) ?? "",
+      admin_notes: admin?.admin_notes ?? "",
+    },
+  });
+
+  const onSubmit = handleSubmit((v) =>
+    save.mutate(v, {
+      onSuccess: () => toast("Notes saved", "success"),
+      onError: () => toast("Could not save. Try again.", "danger"),
+    }),
+  );
+
+  return (
+    <Section
+      icon={<ShieldCheck aria-hidden="true" className="size-4" />}
+      title="Mira only"
+      note="Never shown to brands or to the creator."
+    >
+      <form noValidate onSubmit={onSubmit} className="space-y-4">
+        <Field label="Rating" error={errors.rating?.message}>
+          {(c) => (
+            <Select {...c} {...register("rating")}>
+              <option value="">—</option>
+              {["1", "2", "3", "4", "5"].map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Admin notes" error={errors.admin_notes?.message}>
+          {(c) => <Textarea {...c} {...register("admin_notes")} rows={4} maxLength={8000} />}
+        </Field>
+        <Button
+          type="submit"
+          variant="solid"
+          fullWidth
+          loading={save.isPending}
+          disabled={!isDirty}
+        >
+          Save notes
         </Button>
       </form>
     </Section>

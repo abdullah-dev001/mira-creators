@@ -80,10 +80,6 @@ export const creatorPrivateSchema = z.object({
     .trim()
     .refine((v) => v === "" || /^\d{4}$/.test(v), "4 digits")
     .transform((v) => (v === "" ? null : v)),
-  rating: optionalEnum(["1", "2", "3", "4", "5"] as const).transform((v) =>
-    v === null ? null : Number(v),
-  ),
-  admin_notes: optionalText(8000),
 });
 export type CreatorPrivateInput = z.input<typeof creatorPrivateSchema>;
 export type CreatorPrivateValues = z.output<typeof creatorPrivateSchema>;
@@ -117,3 +113,13 @@ export function toPrivatePatch(v: CreatorPrivateValues) {
     }),
   };
 }
+
+/** The card "Mira only" (creator_admin): never readable by the creator. */
+export const creatorAdminSchema = z.object({
+  rating: optionalEnum(["1", "2", "3", "4", "5"] as const).transform((v) =>
+    v === null ? null : Number(v),
+  ),
+  admin_notes: optionalText(8000),
+});
+export type CreatorAdminInput = z.input<typeof creatorAdminSchema>;
+export type CreatorAdminValues = z.output<typeof creatorAdminSchema>;

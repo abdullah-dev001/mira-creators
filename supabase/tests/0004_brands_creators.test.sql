@@ -58,9 +58,9 @@ insert into public.brand_members (brand_id, user_id) values
 insert into public.creators (id, user_id, code, city) values
   ('00000000-0000-4000-e000-00000000000a', '00000000-0000-4000-c000-000000000004', 'XX-00', 'Lahore'),
   ('00000000-0000-4000-e000-00000000000b', '00000000-0000-4000-c000-000000000005', 'XX-00', 'Karachi');
-insert into public.creator_private (creator_id, legal_name, phone, admin_notes, rating) values
-  ('00000000-0000-4000-e000-00000000000a', 'Creator A', '+923000000001', 'note A', 4),
-  ('00000000-0000-4000-e000-00000000000b', 'Creator B', '+923000000002', 'note B', 3);
+insert into public.creator_private (creator_id, legal_name, phone) values
+  ('00000000-0000-4000-e000-00000000000a', 'Creator A', '+923000000001'),
+  ('00000000-0000-4000-e000-00000000000b', 'Creator B', '+923000000002');
 
 select public.t_check((select code like 'LH-%' from public.creators
   where id = '00000000-0000-4000-e000-00000000000a'), 'creator code comes from the city');
@@ -137,10 +137,6 @@ select public.t_check(public.t_rows('update public.creator_private set phone = '
 select public.t_check(public.t_rows('update public.creators set niches = ''{lawn,grwm}'',
   content_styles = ''{grwm}'', city = ''Lahore''') = 1,
   'creator updates own niches, styles, city');
-select public.t_denied('update public.creator_private set admin_notes = ''x''',
-  'creator cannot change admin_notes');
-select public.t_denied('update public.creator_private set rating = 5',
-  'creator cannot change rating');
 select public.t_denied('update public.creator_private set rate_card = ''{"reel": 1}''',
   'creator cannot change rate_card');
 select public.t_denied('update public.creator_private set legal_name = ''x''',
@@ -180,8 +176,8 @@ select public.t_check((select count(*) = 1 from public.admin_brand_members(
   '00000000-0000-4000-d000-00000000000a')), 'admin lists brand members');
 select public.t_check((select count(*) >= 2 from public.admin_pending_accounts()),
   'admin lists pending accounts');
-select public.t_check(public.t_rows('update public.creator_private set admin_notes = ''ok'',
-  rating = 5 where creator_id = ''00000000-0000-4000-e000-00000000000a''') = 1,
+select public.t_check(public.t_rows('update public.creator_private set rate_card = ''{"reel": 1}''
+  where creator_id = ''00000000-0000-4000-e000-00000000000a''') = 1,
   'admin updates admin-only creator fields');
 select public.t_denied('update public.creators set code = ''LH-99''', 'codes never change');
 select public.t_denied('select public.admin_approve_account(''00000000-0000-4000-c000-000000000001'')',

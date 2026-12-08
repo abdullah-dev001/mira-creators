@@ -22,6 +22,7 @@ import {
   type ApplicationEditInput,
   type ApplicationEditValues,
 } from "../schemas";
+import { AcceptApplication } from "./ConvertActions";
 import { Detail, ExternalLink, PlainText } from "./parts";
 
 type Props = { application: CreatorApplication | null; onClose: () => void };
@@ -125,6 +126,8 @@ function ApplicationDetail({
           <PlainText>{a.message}</PlainText>
         </div>
       )}
+
+      <AcceptApplication application={a} />
 
       <form noValidate onSubmit={onSubmit} className="space-y-4 border-t border-border pt-5">
         <Field label="Status" error={errors.status?.message}>

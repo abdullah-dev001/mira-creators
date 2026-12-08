@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P04 and Step 5 (website lead capture: parts of P05 + P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P05 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -10,7 +10,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P02 Database base + auth
 - [x] P03 App shell
 - [x] P04 Brands, creators, user management
-- [ ] P05 Services, locked cards, leads (leads table + admin Leads page done in Step 5)
+- [x] P05 Services, locked cards, leads
 - [ ] P06 Projects core
 - [ ] P07 Influencer campaign flow
 - [ ] P08 Brand portal
@@ -58,6 +58,11 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - `brand_public` view deferred to 0008 (a definer view would let every user list brands). Brands list has no "active services" column until Step 6. `rate_card` has no form yet (P12).
 - Creators can read their own `admin_notes` and `rating` (whole private row, per schema.md); move them to an admin-only table if that is unwanted.
 - Fake data: `supabase/seed-fake.sql` (never on DEV). Redeploy with `npx supabase functions deploy admin-create-user --use-api`.
+
+**P05 — services, locked cards, lead conversion (9 Dec 2026).** Migrations `0005b_creator_admin` (notes + rating moved out of `creator_private`, values copied), `0005c_services` (`services` 7 rows, `brand_services`, `service_teasers`, `request_service_demo`, `admin_convert_lead_to_brand`, `admin_accept_application`), `0005d` (lint fix). Brand: Services page + "Your services" panel on Home (active rows, locked cards, request sheet). Admin: brand drawer → Services tab (status + teaser), Leads filters (source/service) + "Convert to brand", Applications "Accept as creator", Brands list "Active services" column; creator drawer has a "Mira only" card.
+- Tests: `supabase/tests/0005c_services_creator_admin.test.sql` (+ 0002, 0004, 0005 pass). Lint + advisors clean except leaked password protection (dashboard). Not checked in a browser.
+- Locked = no `active` row (paused/ended services show as locked cards). A brand user in more than one brand cannot request demos (RPC refuses). Active services have no project link yet (P06).
+- Hiding a teaser shows the default copy for that service; it does not hide the card.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

@@ -5,14 +5,19 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { LEAD_STATUSES, useLeads, type Lead, type LeadStatus } from "../api";
-import { serviceLabel } from "../format";
+import { Select } from "@/components/ui/Select";
+import { SERVICE_OPTIONS } from "@/features/website/forms/shared";
+import { serviceLabel, SOURCE_LABEL } from "../format";
 import { LeadDrawer } from "./LeadDrawer";
 import { StatusFilter } from "./parts";
 
 export function LeadsPanel() {
   const [status, setStatus] = useState<LeadStatus | "all">("all");
+  const [source, setSource] = useState("");
+  const [service, setService] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
-  const leads = useLeads(status);
+  const leads = useLeads({ status, source, service });
+  const filtered = status !== "all" || source !== "" || service !== "";
   const open = leads.data?.find((l) => l.id === openId) ?? null;
 
   const columns: Column<Lead>[] = [
@@ -42,7 +47,35 @@ export function LeadsPanel() {
 
   return (
     <div className="space-y-3">
-      <StatusFilter label="Status" statuses={LEAD_STATUSES} value={status} onChange={setStatus} />
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <StatusFilter label="Status" statuses={LEAD_STATUSES} value={status} onChange={setStatus} />
+        <Select
+          aria-label="Source"
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          className="sm:w-44"
+        >
+          <option value="">Source: any</option>
+          {Object.entries(SOURCE_LABEL).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label="Service"
+          value={service}
+          onChange={(e) => setService(e.target.value)}
+          className="sm:w-52"
+        >
+          <option value="">Service: any</option>
+          {SERVICE_OPTIONS.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+      </div>
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Leads"
@@ -53,9 +86,7 @@ export function LeadsPanel() {
           isError={leads.isError}
           onRetry={() => leads.refetch()}
           empty={
-            <EmptyState
-              title={status === "all" ? "No leads yet." : "No leads with this status."}
-            />
+            <EmptyState title={filtered ? "No leads match these filters." : "No leads yet."} />
           }
         />
       </Card>

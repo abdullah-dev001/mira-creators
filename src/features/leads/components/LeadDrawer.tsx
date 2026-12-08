@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/toast-context";
 import { LEAD_STATUSES, useUpdateLead, type Lead } from "../api";
 import { leadEditSchema, type LeadEditInput, type LeadEditValues } from "../schemas";
 import { serviceLabel, SOURCE_LABEL, whatsappHref } from "../format";
+import { ConvertToBrand } from "./ConvertActions";
 import { Detail, ExternalLink, PlainText } from "./parts";
 
 type Props = { lead: Lead | null; onClose: () => void };
@@ -95,6 +96,8 @@ function LeadDetail({ lead, onSaved }: { lead: Lead; onSaved: () => void }) {
           <PlainText>{lead.message}</PlainText>
         </div>
       )}
+
+      <ConvertToBrand lead={lead} />
 
       <form noValidate onSubmit={onSubmit} className="space-y-4 border-t border-border pt-5">
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Folder, ImageUp, Sparkles, UserPlus, Users } from "lucide-react";
+import { FileText, Folder, ImageUp, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
+import { AdminBrandServices } from "@/features/services/components/AdminBrandServices";
 import {
   useBrand,
   useBrandMembers,
@@ -83,7 +84,7 @@ function BrandDetail({ brand }: { brand: Brand }) {
           {
             value: "services",
             label: "Services",
-            content: <EmptyState icon={Sparkles} title="Services will show here." />,
+            content: <AdminBrandServices brandId={brand.id} />,
           },
         ]}
       />

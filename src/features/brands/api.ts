@@ -17,6 +17,8 @@ export const INDUSTRIES = ["lawn", "pret", "skincare", "other"] as const;
 const COLUMNS =
   "id, name, slug, logo_url, industry, city, website, instagram_url, status, created_at, updated_at";
 
+export type BrandListRow = Brand & { brand_services: { service_key: string; status: string }[] };
+
 export type BrandFilters = { status: BrandStatus | "all"; search: string };
 
 export const brandKeys = {
@@ -29,13 +31,17 @@ export const brandKeys = {
 };
 
 async function fetchBrands({ status, search }: BrandFilters) {
-  let q = supabase.from("brands").select(COLUMNS).order("name").limit(500);
+  let q = supabase
+    .from("brands")
+    .select(`${COLUMNS}, brand_services(service_key, status)`)
+    .order("name")
+    .limit(500);
   if (status !== "all") q = q.eq("status", status);
   const term = search.trim().replace(/[%_,()]/g, " ");
   if (term) q = q.or(`name.ilike.%${term}%,city.ilike.%${term}%`);
   const { data, error } = await q;
   if (error) throw error;
-  return data as Brand[];
+  return data as BrandListRow[];
 }
 
 async function fetchBrand(id: string) {

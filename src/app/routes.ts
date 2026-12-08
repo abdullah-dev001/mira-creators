@@ -5,6 +5,14 @@ import { NotFound } from "@/features/website/pages/NotFound";
 
 /** Service pages are lazy: they load (and prerender) as their own chunk. */
 export const routes: RouteObject[] = [
+  // Logged-in area: lazy and client-only, so none of it ships in the website bundle.
+  {
+    lazy: () => import("@/app/AppRoot"),
+    children: [
+      { path: "login", lazy: () => import("@/app/ComingSoon") },
+      { path: "app/*", lazy: () => import("@/app/ComingSoon") },
+    ],
+  },
   {
     Component: SiteLayout,
     children: [

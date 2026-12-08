@@ -3,7 +3,11 @@
 Agency PWA: admin, brand and creator roles. React + Vite + TypeScript + Tailwind v4 + TanStack Query + Zustand + Supabase.
 
 ## Current focus
-**W1 — landing page only** (`docs/plan/phases/W1-landing-page.md`). Nothing else is built until the founder decides the next step.
+App build, step by step (see docs/PROGRESS.md). One website (miracreators.online): public pages + a logged-in area for admin/brand/creator, later a PWA. No native app.
+
+## Database
+No Docker, no local Supabase. Two hosted projects: **DEV** (`mira-dev`, linked) for all work and testing, **PROD** (created later).
+**Every migration goes to DEV only. PROD is pushed once, at launch, by the founder.**
 
 ## Business context
 `docs/context/` holds every business decision (business model, pricing, brand, research, competitors, decisions log). Read the files a task needs — e.g. website copy → `01-business.md` + `03-brand.md`. If you make or are told a new decision, add a line to `docs/context/06-decisions-log.md`.
@@ -35,4 +39,5 @@ Agency PWA: admin, brand and creator roles. React + Vite + TypeScript + Tailwind
 - Small components, named exports, no default exports except route modules.
 
 ## Commands
-`npm run dev` · `npm run build` · `npm run lint` · `npm run test` · `npm run db:start` · `npm run db:reset` · `npm run db:types` · `npm run db:new <name>` · `supabase test db`
+`npm run dev` · `npm run build` · `npm run lint` · `npm run test` · `npm run db:new <name>` · `npm run db:push` · `npm run db:types` · `npm run db:reset` (wipes the DEV database) · `npx supabase test db --remote`
+All `db:*` commands except `db:new` act on the linked DEV project.

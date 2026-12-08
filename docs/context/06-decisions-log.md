@@ -28,3 +28,4 @@ Every decision made while planning. Newest decisions go at the bottom. If a late
 | D-22 | 6 Dec 2026 | Official Mira WhatsApp number is +92 318 4840738 (wa.me format `923184840738`), used for every website WhatsApp link. |
 | D-23 | 6 Dec 2026 | Official Mira contact email is miracreatorsofficial@gmail.com (website footer, CTA band, mailto links). |
 | D-24 | 8 Dec 2026 | Official domain is **miracreators.online** (live on Vercel). Used for canonical/OG URLs, robots.txt and sitemap. |
+| D-25 | 8 Dec 2026 | One website for public pages and the logged-in app (later a PWA), no native app. No Docker or local Supabase: hosted DEV project for all work; PROD gets migrations once, at launch, pushed by the founder. |

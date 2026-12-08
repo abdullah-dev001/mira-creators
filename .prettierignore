@@ -7,3 +7,4 @@ package-lock.json
 CLAUDE.md
 README.md
 src/styles/tokens.css
+src/lib/database.types.ts

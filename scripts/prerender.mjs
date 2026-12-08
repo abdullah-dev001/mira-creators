@@ -42,6 +42,15 @@ for (const path of prerenderPaths) {
   console.log(`Prerendered ${path}`);
 }
 
+// Empty, noindex shell for paths that are not prerendered (see vercel.json). Serving the landing
+// HTML there would flash the wrong page; with an empty #root, main.tsx uses createRoot.
+const shell = template
+  .replace(marker, "")
+  .replace(/\s*<link rel="canonical"[^>]*>/, "")
+  .replace("</head>", '  <meta name="robots" content="noindex" />\n  </head>');
+await writeFile(`${dist}/app.html`, shell);
+console.log("Wrote app.html");
+
 const urls = prerenderPaths
   .map((p) => `  <url>\n    <loc>${SITE_URL}${p === "/" ? "/" : p}</loc>\n  </url>`)
   .join("\n");

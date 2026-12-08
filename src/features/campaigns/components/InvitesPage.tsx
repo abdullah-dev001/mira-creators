@@ -80,15 +80,39 @@ export function InvitesPage() {
   );
 }
 
-function InviteCard({ campaign: c }: { campaign: MyCampaign }) {
-  const respond = useRespondInvite();
-  const toast = useToast();
-  const [confirm, setConfirm] = useState(false);
-  // The database already removed budget fields; UGC adds length + hooks.
-  const brief = [
+/** The creator's part of the brief (the database already removed budget fields). */
+function campaignBrief(c: MyCampaign) {
+  return [
     ...briefEntries("influencer", c.brief),
     ...briefEntries("ugc", c.brief).filter((e) => ["video_length", "hooks"].includes(e.field.name)),
   ];
+}
+
+/** Brief rows + Mira's notes for this creator. */
+export function CampaignBrief({ campaign: c }: { campaign: MyCampaign }) {
+  return (
+    <>
+      <dl className="divide-y divide-border">
+        {campaignBrief(c).map(({ field, value }) => (
+          <Detail key={field.name} label={field.label}>
+            {field.type === "date" ? formatDate(value) : <PlainText>{value}</PlainText>}
+          </Detail>
+        ))}
+      </dl>
+      {c.brief_override && (
+        <div className="space-y-1.5">
+          <h4 className="text-sm text-muted">Notes for you</h4>
+          <PlainText>{c.brief_override}</PlainText>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function InviteCard({ campaign: c }: { campaign: MyCampaign }) {
+  const respond = useRespondInvite();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
   const answer = (a: "accept" | "decline") =>
     respond.mutate(
       { ccId: c.cc_id, answer: a },
@@ -134,18 +158,8 @@ function InviteCard({ campaign: c }: { campaign: MyCampaign }) {
         <Detail label="Deliverables">{c.deliverables_summary}</Detail>
         <Detail label="Post by">{c.post_by ? formatDate(c.post_by) : null}</Detail>
         <Detail label="Promo code">{c.promo_code}</Detail>
-        {brief.map(({ field, value }) => (
-          <Detail key={field.name} label={field.label}>
-            {field.type === "date" ? formatDate(value) : <PlainText>{value}</PlainText>}
-          </Detail>
-        ))}
       </dl>
-      {c.brief_override && (
-        <div className="space-y-1.5">
-          <h4 className="text-sm text-muted">Notes for you</h4>
-          <PlainText>{c.brief_override}</PlainText>
-        </div>
-      )}
+      <CampaignBrief campaign={c} />
       <div className="flex gap-2">
         <Button
           variant="solid"

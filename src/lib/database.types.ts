@@ -647,6 +647,7 @@ export type Database = {
           campaign_creator_id: string | null
           caption: string | null
           created_at: string
+          creator_feedback: string | null
           current_version: number
           due_date: string | null
           id: string
@@ -669,6 +670,7 @@ export type Database = {
           campaign_creator_id?: string | null
           caption?: string | null
           created_at?: string
+          creator_feedback?: string | null
           current_version?: number
           due_date?: string | null
           id?: string
@@ -690,6 +692,7 @@ export type Database = {
           campaign_creator_id?: string | null
           caption?: string | null
           created_at?: string
+          creator_feedback?: string | null
           current_version?: number
           due_date?: string | null
           id?: string
@@ -811,6 +814,72 @@ export type Database = {
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_kits: {
+        Row: {
+          contact_line: string | null
+          created_at: string
+          creator_id: string
+          display_name: string | null
+          enabled: boolean
+          headline: string | null
+          show_audience: boolean
+          show_city: boolean
+          show_engagement: boolean
+          show_followers: boolean
+          show_niches: boolean
+          show_platforms: boolean
+          show_styles: boolean
+          show_tier: boolean
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_line?: string | null
+          created_at?: string
+          creator_id: string
+          display_name?: string | null
+          enabled?: boolean
+          headline?: string | null
+          show_audience?: boolean
+          show_city?: boolean
+          show_engagement?: boolean
+          show_followers?: boolean
+          show_niches?: boolean
+          show_platforms?: boolean
+          show_styles?: boolean
+          show_tier?: boolean
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          contact_line?: string | null
+          created_at?: string
+          creator_id?: string
+          display_name?: string | null
+          enabled?: boolean
+          headline?: string | null
+          show_audience?: boolean
+          show_city?: boolean
+          show_engagement?: boolean
+          show_followers?: boolean
+          show_niches?: boolean
+          show_platforms?: boolean
+          show_styles?: boolean
+          show_tier?: boolean
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_kits_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "creators"
             referencedColumns: ["id"]
           },
         ]
@@ -1188,9 +1257,32 @@ export type Database = {
           total: number
         }[]
       }
+      brand_team: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          brand_name: string
+          full_name: string
+          is_me: boolean
+          joined_at: string
+          member_role: string
+        }[]
+      }
+      creator_add_post_link: {
+        Args: { p_deliverable: string; p_url: string }
+        Returns: string
+      }
       creator_respond_invite: {
         Args: { p_cc: string; p_decision: string }
         Returns: Database["public"]["Enums"]["cc_status"]
+      }
+      creator_submit_draft: {
+        Args: {
+          p_deliverable: string
+          p_external_url?: string
+          p_note?: string
+          p_storage_path?: string
+        }
+        Returns: number
       }
       my_campaigns: {
         Args: Record<PropertyKey, never>
@@ -1214,15 +1306,60 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["service_key"][]
       }
+      my_tasks: {
+        Args: { p_cc?: string }
+        Returns: {
+          brand_name: string
+          can_post: boolean
+          can_upload: boolean
+          caption: string
+          cc_id: string
+          creator_feedback: string
+          current_version: number
+          due_date: string
+          files: Json
+          id: string
+          kind: string
+          platform: Database["public"]["Enums"]["platform"]
+          project_title: string
+          published_at: string
+          published_url: string
+          scheduled_for: string
+          status: string
+          title: string
+          upload_folder: string
+        }[]
+      }
       project_stages: {
         Args: { p_service: Database["public"]["Enums"]["service_key"] }
         Returns: string[]
+      }
+      public_media_kit: {
+        Args: { p_token: string }
+        Returns: {
+          audience_top_cities: string[]
+          audience_women_pct: number
+          city: string
+          contact_line: string
+          content_styles: string[]
+          display_name: string
+          engagement_rate: number
+          follower_range: string
+          headline: string
+          niches: string[]
+          platforms: Database["public"]["Enums"]["platform"][]
+          tier: string
+        }[]
       }
       request_service_demo: {
         Args: {
           p_message?: string
           p_service: Database["public"]["Enums"]["service_key"]
         }
+        Returns: string
+      }
+      rotate_media_kit_token: {
+        Args: Record<PropertyKey, never>
         Returns: string
       }
     }

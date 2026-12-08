@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P07 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P09 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -13,8 +13,8 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P05 Services, locked cards, leads
 - [x] P06 Projects core
 - [x] P07 Influencer campaign flow
-- [ ] P08 Brand portal
-- [ ] P09 Creator portal
+- [x] P08 Brand portal
+- [x] P09 Creator portal
 - [ ] P10 Messages
 - [ ] P11 Reports
 - [ ] P12 Money
@@ -76,6 +76,11 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - `calc_agency_fee` is a client helper (`calcAgencyFee`) from the project's pct/min; P12 may move it to SQL. Signing date is checked against the server's UTC date. No seed data added (DEV has real data).
 
 **Temp password dialog + admin reset (9 Dec 2026).** The one-time password now lives in `useTempPassword` and is shown by `TempPasswordDialog` (mounted in `ThemedLayout`). New edge function `admin-reset-password` (brand/creator logins only); both admin functions share `_shared/admin-handler.ts`. Check: `sh supabase/tests/admin-functions.sh`. Redeploy: `npx supabase functions deploy admin-create-user admin-reset-password --use-api`.
+
+**P08 + P09 — brand + creator portals (9 Dec 2026).** Migrations `0009_portals` (`deliverables.creator_feedback`, creator RPCs `my_tasks` / `creator_submit_draft` / `creator_add_post_link`, creator storage policies, `brand_deliverables` hides post links until published, `brand_team`, `media_kits` + `rotate_media_kit_token` + anon `public_media_kit`), `0009b` (`my_tasks.upload_folder`), `0009c` (kit text may not contain a creator code). Brand: Home (needs-action, active projects, report/invoice cards empty until P11/P12), Approvals tabs Creators / Drafts / Approved, campaign detail creators by code, library filters, Team (read-only), Profile. Creator: Home (install hint, current task, invites, payments, media kit), Tasks + task detail (Drive-link or ≤10 MB upload with progress, versions, Mira feedback, post links), Media kit (brand view, editable niches/styles/city, Private card, share link), Payments (summary; payouts P12), Profile. Admin deliverable drawer: "Feedback for the creator".
+- Tests: `supabase/tests/0009_portals.test.sql` (+ all older SQL tests pass), `src/features/tasks/tasks.test.ts`. db lint clean; advisors: only leaked password protection (dashboard). Not checked in a browser.
+- Creators cannot edit their handles (P04 trigger kept); "Paid this month" shows "—" until payouts exist (P12). Admin Profile page is still a placeholder. Drafts are not in the Approvals badge (shortlist only).
+- `cc_transition_allowed` now also lets a creator go `contracted → draft_submitted` and `draft_approved → posted` (when every deliverable is live).
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

@@ -46,12 +46,14 @@ const brandPages = rolePages(() => import("@/features/brand/pages"), {
   library: "Library",
   invoices: "Invoices",
   services: "Services",
+  team: "Team",
   messages: "Messages",
   profile: "Profile",
 });
 const creatorPages = rolePages(() => import("@/features/creator/pages"), {
   "": "Home",
   tasks: "Tasks",
+  "tasks/:ccId": "TaskDetail",
   invites: "Invites",
   payments: "Payments",
   "media-kit": "MediaKit",
@@ -72,6 +74,8 @@ export const routes: RouteObject[] = [
           { path: "signup", lazy: () => import("@/features/auth/pages/SignupPage") },
         ],
       },
+      // Public media kit: no login, noindex (AppRoot), never the creator code.
+      { path: "kit/:token", lazy: () => import("@/features/media-kit/pages/PublicKitPage") },
       {
         path: "forgot-password",
         lazy: () => import("@/features/auth/pages/ForgotPasswordPage"),

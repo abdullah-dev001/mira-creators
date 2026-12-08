@@ -1,14 +1,17 @@
-import { ChevronRight, Folder, Library, ListChecks } from "lucide-react";
+import { ChevronRight, Folder, Library, ListChecks, Users } from "lucide-react";
+import { useState, type ChangeEvent } from "react";
 import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Progress } from "@/components/ui/Progress";
+import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StageBar } from "@/components/ui/StageBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { statusLabel } from "@/components/ui/status";
+import { useBrandShortlist } from "@/features/campaigns/api";
 import {
   stageProgress,
   useBrandDeliverables,
@@ -163,21 +166,115 @@ export function BrandProjectPage() {
             </ul>
           )}
         </section>
-        <BriefCard project={p} />
+        <div className="space-y-4">
+          {(p.service_key === "influencer" || p.service_key === "ugc") && (
+            <ProjectCreators projectId={id} />
+          )}
+          <BriefCard project={p} />
+        </div>
       </div>
     </div>
   );
 }
 
+const CREATOR_STATUS_HIDDEN = ["suggested", "brand_passed", "declined", "dropped"];
+
+/** Creators on this project, by code only (brand_shortlist never returns names or handles). */
+function ProjectCreators({ projectId }: { projectId: string }) {
+  const shortlist = useBrandShortlist(projectId);
+  const rows = (shortlist.data ?? []).filter((c) => !CREATOR_STATUS_HIDDEN.includes(c.status));
+  return (
+    <Card variant="surface" className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-sans text-base font-bold tracking-body">Creators</h2>
+        <Link
+          to={`/app/brand/approvals?tab=creators&project=${projectId}`}
+          className="text-sm font-semibold text-accent"
+        >
+          Shortlist
+        </Link>
+      </div>
+      {shortlist.isPending ? (
+        <Skeleton className="h-20" />
+      ) : shortlist.isError ? (
+        <EmptyState
+          title="Could not load creators."
+          action={
+            <Button variant="outline" size="sm" onClick={() => shortlist.refetch()}>
+              Try again
+            </Button>
+          }
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState icon={Users} title="Mira will add creators here." />
+      ) : (
+        <ul className="divide-y divide-border">
+          {rows.map((c) => (
+            <li key={c.cc_id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span className="min-w-0">
+                <span className="block font-semibold">Creator {c.code}</span>
+                <span className="block truncate text-muted">
+                  {[c.city, c.deliverables_summary].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <StatusBadge status={c.status} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 const LIBRARY: DeliverableStatus[] = ["approved_brand", "published"];
 
-/** Brand: approved and published content with downloads of the final files. */
+/** Brand: approved and published content, filters, downloads of finals, live post links. */
 export function ContentLibrary() {
   const all = useBrandDeliverables(null);
-  const items = (all.data ?? []).filter((d) => LIBRARY.includes(d.status as DeliverableStatus));
+  const [filters, setFilters] = useState({ project: "", platform: "", kind: "" });
+  const library = (all.data ?? []).filter((d) => LIBRARY.includes(d.status as DeliverableStatus));
+  const items = library.filter(
+    (d) =>
+      (!filters.project || d.project_id === filters.project) &&
+      (!filters.platform || d.platform === filters.platform) &&
+      (!filters.kind || d.kind === filters.kind),
+  );
+  const projects = [...new Map(library.map((d) => [d.project_id, d.project_title])).entries()];
+  const platforms = [...new Set(library.map((d) => d.platform).filter(Boolean))] as string[];
+  const kinds = [...new Set(library.map((d) => d.kind))];
+  const set = (key: keyof typeof filters) => (e: ChangeEvent<HTMLSelectElement>) =>
+    setFilters((f) => ({ ...f, [key]: e.target.value }));
   return (
     <>
       <h1 className="mb-4 text-h2 sm:sr-only">Content library</h1>
+      {library.length > 0 && (
+        <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:max-w-3xl">
+          <Select aria-label="Project" value={filters.project} onChange={set("project")}>
+            <option value="">All projects</option>
+            {projects.map(([id, title]) => (
+              <option key={id} value={id}>
+                {title}
+              </option>
+            ))}
+          </Select>
+          <Select aria-label="Platform" value={filters.platform} onChange={set("platform")}>
+            <option value="">All platforms</option>
+            {platforms.map((p) => (
+              <option key={p} value={p}>
+                {platformLabel(p)}
+              </option>
+            ))}
+          </Select>
+          <Select aria-label="Type" value={filters.kind} onChange={set("kind")}>
+            <option value="">All types</option>
+            {kinds.map((k) => (
+              <option key={k} value={k}>
+                {kindLabel(k)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
       {all.isPending ? (
         <div role="status" aria-label="Loading content" className="grid gap-3 sm:grid-cols-2">
           <Skeleton className="h-56" />
@@ -187,7 +284,12 @@ export function ContentLibrary() {
         <Retry title="Could not load your content." onRetry={() => all.refetch()} />
       ) : items.length === 0 ? (
         <Card variant="surface">
-          <EmptyState icon={Library} title="Approved content will show here." />
+          <EmptyState
+            icon={Library}
+            title={
+              library.length ? "Nothing matches these filters." : "Approved content will show here."
+            }
+          />
         </Card>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

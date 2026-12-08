@@ -89,6 +89,7 @@ export const nav: Record<Role, RoleNav> = {
       { label: "Content library", path: "library", icon: Library },
       { label: "Invoices", path: "invoices", icon: FileText, tab: "Invoices" },
       { label: "Services", path: "services", icon: Sparkles },
+      { label: "Team", path: "team", icon: Users },
       {
         label: "Messages",
         path: "messages",

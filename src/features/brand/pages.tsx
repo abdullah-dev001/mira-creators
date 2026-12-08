@@ -1,30 +1,22 @@
-import { ChartNoAxesColumn, FileText, House, MessageSquare, User } from "lucide-react";
+import { ChartNoAxesColumn, FileText, MessageSquare } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { BrandHome } from "@/features/brand-portal/components/BrandHome";
+import { TeamPage } from "@/features/brand-portal/components/TeamPage";
 import { ApprovalsPage } from "@/features/campaigns/components/ApprovalsPage";
-import { BrandServices, ServicesPanel } from "@/features/services/components/BrandServices";
+import { ProfilePage } from "@/features/profile/components/ProfilePage";
+import { BrandServices } from "@/features/services/components/BrandServices";
 import {
   BrandProjectPage,
   BrandProjectsList,
   ContentLibrary,
 } from "@/features/projects/components/BrandProjects";
 
-export const Home = () => (
-  <>
-    {/* From 640px the top bar already shows the title. */}
-    <h1 className="mb-4 text-h2 sm:sr-only">Home</h1>
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <Card variant="surface">
-        <EmptyState icon={House} title="Your overview will show here." />
-      </Card>
-      <ServicesPanel />
-    </div>
-  </>
-);
+export const Home = BrandHome;
 export const Approvals = ApprovalsPage;
 export const Campaigns = BrandProjectsList;
 export const CampaignDetail = BrandProjectPage;
+// Reports (P11) and invoices (P12) are wired in their phases.
 export const Reports = () => (
   <PlaceholderPage title="Reports" icon={ChartNoAxesColumn} message="No reports yet." />
 );
@@ -40,9 +32,8 @@ export const Services = () => (
     </Card>
   </>
 );
+export const Team = TeamPage;
 export const Messages = () => (
   <PlaceholderPage title="Messages" icon={MessageSquare} message="No messages yet." />
 );
-export const Profile = () => (
-  <PlaceholderPage title="Profile" icon={User} message="Your profile will show here." />
-);
+export const Profile = () => <ProfilePage />;

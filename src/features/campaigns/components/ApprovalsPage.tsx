@@ -7,7 +7,10 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/toast-context";
+import { useBrandDeliverables } from "@/features/projects/api";
+import { BrandReviewCard } from "@/features/projects/components/BrandReviewCard";
 import { ServicesPanel } from "@/features/services/components/BrandServices";
 import { cn } from "@/lib/cn";
 import {
@@ -19,15 +22,112 @@ import {
 } from "../api";
 import { ShortlistCard } from "./ShortlistCard";
 
-/** Brand: approve or pass on the anonymized shortlist. Grid from 640px, swipe stack below. */
+type Tab = "creators" | "drafts" | "approved";
+
+/** Brand approvals: Creators (shortlist), Drafts (sent for review), Approved. Tab kept in the URL. */
 export function ApprovalsPage() {
+  const [params, setParams] = useSearchParams();
+  const shortlists = useShortlistProjects();
+  const deliverables = useBrandDeliverables(null);
+  const tab = (["creators", "drafts", "approved"] as const).find((t) => t === params.get("tab"))
+    ?? "creators";
+  const rows = deliverables.data ?? [];
+  const counts = {
+    creators: (shortlists.data ?? []).reduce((n, p) => n + p.pending, 0),
+    drafts: rows.filter((d) => d.status === "sent_to_brand").length,
+    approved: rows.filter((d) => APPROVED.includes(d.status)).length,
+  };
+  const label = (t: Tab, name: string) => (counts[t] ? `${name} · ${counts[t]}` : name);
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0">
+        <Tabs
+          label="Approvals"
+          value={tab}
+          onValueChange={(v) => setParams({ tab: v }, { replace: true })}
+          tabs={[
+            { value: "creators", label: label("creators", "Creators"), content: <CreatorApprovals /> },
+            { value: "drafts", label: label("drafts", "Drafts"), content: <DraftApprovals mode="drafts" /> },
+            {
+              value: "approved",
+              label: label("approved", "Approved"),
+              content: <DraftApprovals mode="approved" />,
+            },
+          ]}
+        />
+      </div>
+      <div className="hidden lg:block">
+        <ServicesPanel />
+      </div>
+    </div>
+  );
+}
+
+const APPROVED = ["approved_brand", "published"];
+
+/** Drafts Mira sent for review (approve / request changes), or what was approved already. */
+function DraftApprovals({ mode }: { mode: "drafts" | "approved" }) {
+  const [params] = useSearchParams();
+  const all = useBrandDeliverables(null);
+  const project = params.get("project");
+  const items = (all.data ?? []).filter(
+    (d) =>
+      (mode === "drafts" ? d.status === "sent_to_brand" : APPROVED.includes(d.status)) &&
+      (!project || mode === "approved" || d.project_id === project),
+  );
+  return (
+    <div className="space-y-4">
+      <h1 className="text-h2">{mode === "drafts" ? "Drafts to review" : "Approved content"}</h1>
+      {all.isPending ? (
+        <div role="status" aria-label="Loading drafts" className="space-y-3">
+          <Skeleton className="h-64" />
+        </div>
+      ) : all.isError ? (
+        <Card variant="surface">
+          <EmptyState
+            title="Could not load drafts."
+            action={
+              <Button variant="outline" size="sm" onClick={() => all.refetch()}>
+                Try again
+              </Button>
+            }
+          />
+        </Card>
+      ) : items.length === 0 ? (
+        <Card variant="surface">
+          <EmptyState
+            icon={CheckSquare}
+            title={
+              mode === "drafts"
+                ? "No drafts waiting. Mira sends them here when they are ready."
+                : "Approved drafts will show here."
+            }
+          />
+        </Card>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((d) => (
+            <li key={d.id} className="space-y-1.5">
+              <p className="text-xs font-semibold text-muted">{d.project_title}</p>
+              <BrandReviewCard deliverable={d} projectId={null} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Creators tab: approve or pass on the anonymized shortlist. Grid from 640px, swipe stack below. */
+function CreatorApprovals() {
   const projects = useShortlistProjects();
   const [params, setParams] = useSearchParams();
   const list = projects.data ?? [];
   const project = list.find((p) => p.project_id === params.get("project")) ?? list[0] ?? null;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div>
       <div className="min-w-0 space-y-4">
         {projects.isPending ? (
           <div role="status" aria-label="Loading approvals" className="space-y-4">
@@ -78,7 +178,7 @@ export function ApprovalsPage() {
               <Select
                 aria-label="Campaign"
                 value={project.project_id}
-                onChange={(e) => setParams({ project: e.target.value }, { replace: true })}
+                onChange={(e) => setParams({ tab: "creators", project: e.target.value }, { replace: true })}
                 className="sm:max-w-sm"
               >
                 {list.map((p) => (
@@ -95,9 +195,6 @@ export function ApprovalsPage() {
             />
           </>
         )}
-      </div>
-      <div className="hidden lg:block">
-        <ServicesPanel />
       </div>
     </div>
   );

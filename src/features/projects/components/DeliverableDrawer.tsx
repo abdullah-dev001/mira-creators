@@ -142,8 +142,31 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
           },
           {
             value: "internal",
-            label: "Internal",
-            content: <InternalFeedback d={d} pending={update.isPending} onSave={save} />,
+            label: "Feedback",
+            content: (
+              <div className="space-y-6">
+                {d.campaign_creator_id && (
+                  <FeedbackField
+                    d={d}
+                    field="creator_feedback"
+                    label="Feedback for the creator"
+                    hint="The creator sees this on their task. Brands never see it."
+                    max={2000}
+                    pending={update.isPending}
+                    onSave={save}
+                  />
+                )}
+                <FeedbackField
+                  d={d}
+                  field="internal_feedback"
+                  label="Internal feedback"
+                  hint="Mira only. Brands and creators never see this."
+                  max={4000}
+                  pending={update.isPending}
+                  onSave={save}
+                />
+              </div>
+            ),
           },
         ]}
       />
@@ -187,24 +210,32 @@ function FilesSection({ project, d }: { project: ProjectRow; d: DeliverableWithF
   );
 }
 
-function InternalFeedback({
+function FeedbackField({
   d,
+  field,
+  label,
+  hint,
+  max,
   pending,
   onSave,
 }: {
   d: DeliverableWithFiles;
+  field: "internal_feedback" | "creator_feedback";
+  label: string;
+  hint: string;
+  max: number;
   pending: boolean;
   onSave: (patch: DeliverablePatch, done: string) => void;
 }) {
-  const [value, setValue] = useState(d.internal_feedback ?? "");
+  const [value, setValue] = useState(d[field] ?? "");
   return (
     <div className="space-y-3">
-      <Field label="Internal feedback" hint="Mira only. Brands never see this.">
+      <Field label={label} hint={hint}>
         {(c) => (
           <Textarea
             {...c}
-            rows={5}
-            maxLength={4000}
+            rows={4}
+            maxLength={max}
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
@@ -214,10 +245,10 @@ function InternalFeedback({
         variant="solid"
         fullWidth
         loading={pending}
-        disabled={value === (d.internal_feedback ?? "")}
-        onClick={() => onSave({ internal_feedback: value.trim() || null }, "Saved")}
+        disabled={value === (d[field] ?? "")}
+        onClick={() => onSave({ [field]: value.trim() || null }, "Saved")}
       >
-        Save feedback
+        Save
       </Button>
     </div>
   );

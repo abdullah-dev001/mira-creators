@@ -7,7 +7,7 @@ Defaults below are what the plan assumes. Change them here, then tell Claude Cod
 | 1 | Can brands sign up themselves, or only accounts you create? | Both: self-signup → pending → you approve and link to a brand | P02 / P04 |
 | 2 | Team and freelancer roles (editors, designers)? | Not in v1. Add role `team` later with project-level access | after v1 |
 | 3 | Bank / JazzCash details printed on invoices | Placeholder in `app_settings.bank_details` | P12 |
-| 4 | Domain name and email address (e.g. hello@miracreators.pk) | Not decided | P14 / P16 |
+| 4 | Domain name and email address | miracreators.online (D-24), miracreatorsofficial@gmail.com (D-23) | P14 / P16 |
 | 5 | Website in the same app or separate? | Same repo and deploy, separate lazy routes, prerendered | P14 |
 | 6 | When to switch on email confirmation + forgot password | At launch, after custom SMTP | P16 |
 | 7 | Do brands see creator drafts showing the creator's face before posting? | Yes, watermarked, after contract (non-circumvention covers it) | P07 |

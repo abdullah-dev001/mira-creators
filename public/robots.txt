@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO(founder): replace the domain once it is decided (open question #4)
-Sitemap: https://miracreators.pk/sitemap.xml
+Sitemap: https://miracreators.online/sitemap.xml

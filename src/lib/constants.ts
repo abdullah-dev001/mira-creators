@@ -1,7 +1,7 @@
 /**
  * Contact details for the public website.
- * TODO(founder): replace every placeholder below — open questions #4 (domain + email),
- * #12 (WhatsApp number) and #14 (Instagram handle) in docs/plan/open-questions.md.
+ * TODO(founder): the Instagram URL is still a placeholder — open question #14
+ * in docs/plan/open-questions.md.
  */
 
 /** International format, digits only, no "+" (e.g. 923001234567). */
@@ -11,7 +11,7 @@ export const CONTACT_EMAIL = "miracreatorsofficial@gmail.com";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/"; // TODO(founder): Mira Instagram profile URL
 
-export const SITE_URL = "https://miracreators.pk"; // TODO(founder): real domain
+export const SITE_URL = "https://miracreators.online"; // D-24
 
 const BRAND_MESSAGE = `Hi Mira, I'd like to plan a campaign.
 

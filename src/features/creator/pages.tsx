@@ -1,5 +1,6 @@
-import { CheckSquare, CreditCard, House, IdCard, Mail, MessageSquare, User } from "lucide-react";
+import { CheckSquare, CreditCard, House, IdCard, MessageSquare, User } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
+import { InvitesPage } from "@/features/campaigns/components/InvitesPage";
 
 export const Home = () => (
   <PlaceholderPage title="My work" icon={House} message="Your current work will show here." />
@@ -7,9 +8,7 @@ export const Home = () => (
 export const Tasks = () => (
   <PlaceholderPage title="Tasks" icon={CheckSquare} message="No tasks yet." />
 );
-export const Invites = () => (
-  <PlaceholderPage title="Invites" icon={Mail} message="No invites yet." />
-);
+export const Invites = InvitesPage;
 export const Payments = () => (
   <PlaceholderPage title="Payments" icon={CreditCard} message="No payments yet." />
 );

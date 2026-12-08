@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { statusLabel } from "@/components/ui/status";
 import { useToast } from "@/components/ui/toast-context";
+import { CreatorsTab } from "@/features/campaigns/components/CreatorsTab";
 import { formatDate } from "@/lib/format";
 import { useProject, useProjectStages, useUpdateProject, type ProjectRow } from "../api";
 import { platformLabel, serviceName } from "../format";
@@ -52,7 +53,8 @@ export function AdminProjectPage() {
 }
 
 function ProjectView({ project }: { project: ProjectRow }) {
-  const [tab, setTab] = useState("overview");
+  const hasCreators = project.service_key === "influencer" || project.service_key === "ugc";
+  const [tab, setTab] = useState(hasCreators ? "creators" : "overview");
   const brief = (project.brief ?? {}) as { platforms?: string[] };
   const platforms = (brief.platforms ?? []).map((p) => platformLabel(p)).join(" + ");
   return (
@@ -89,6 +91,9 @@ function ProjectView({ project }: { project: ProjectRow }) {
         value={tab}
         onValueChange={setTab}
         tabs={[
+          ...(hasCreators
+            ? [{ value: "creators", label: "Creators", content: <CreatorsTab project={project} /> }]
+            : []),
           { value: "overview", label: "Overview", content: <OverviewTab project={project} /> },
           {
             value: "deliverables",

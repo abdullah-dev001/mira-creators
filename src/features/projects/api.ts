@@ -3,7 +3,14 @@ import { useMe } from "@/features/auth/api";
 import type { ServiceKey } from "@/features/services/api";
 import type { Database } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
-import { FILE_TYPES, MAX_FILE_BYTES, readMime, sanitizeFileName, watermarkImage } from "./files";
+import {
+  FILE_TYPES,
+  MAX_FILE_BYTES,
+  readMime,
+  sanitizeFileName,
+  stripImageMetadata,
+  watermarkImage,
+} from "./files";
 
 type Tables = Database["public"]["Tables"];
 type Functions = Database["public"]["Functions"];
@@ -372,6 +379,10 @@ export function useAddFile(projectId: string) {
         body = await watermarkImage(input.file);
         mime = "image/jpeg";
         fileName = `${fileName.replace(/\.[^.]*$/, "")}-preview.jpg`.slice(-120);
+        if (body.size > MAX_FILE_BYTES) throw new Error("size");
+      } else if (mime !== "application/pdf") {
+        // Finals reach brands: drop EXIF / GPS / camera data that could point to the creator.
+        body = await stripImageMetadata(input.file, mime);
         if (body.size > MAX_FILE_BYTES) throw new Error("size");
       }
       const path = `${projectId}/${input.deliverableId}/${input.version}-${crypto.randomUUID()}.${FILE_TYPES[mime]}`;

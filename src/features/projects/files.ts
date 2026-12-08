@@ -65,8 +65,8 @@ export function drivePreviewUrl(value: string) {
     : null;
 }
 
-/** Draws a diagonal "MIRA PREVIEW" pattern over an image and returns a JPEG. */
-export async function watermarkImage(file: Blob): Promise<Blob> {
+/** Draws the image on a canvas (max 2000 px). The re-encoded file carries no EXIF / GPS / camera data. */
+async function drawImage(file: Blob) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -76,6 +76,39 @@ export async function watermarkImage(file: Blob): Promise<Blob> {
   if (!ctx) throw new Error("canvas");
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
+  return { canvas, ctx };
+}
+
+const toBlob = (canvas: HTMLCanvasElement, mime: string) =>
+  new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), mime, 0.86),
+  );
+
+/** Same picture, same type, without metadata (anything a brand may see goes through this). */
+export async function stripImageMetadata(file: Blob, mime: Exclude<FileMime, "application/pdf">) {
+  const { canvas } = await drawImage(file);
+  return toBlob(canvas, mime);
+}
+
+/** Creator sample for a brand shortlist: metadata removed, "Mira." burned in bottom-right, WebP. */
+export async function watermarkSample(file: Blob): Promise<Blob> {
+  const { canvas, ctx } = await drawImage(file);
+  const size = Math.max(20, Math.round(canvas.width / 9));
+  ctx.font = `600 ${size}px "Fraunces Variable", serif`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+  ctx.lineWidth = Math.max(1, size / 20);
+  const pad = size * 0.45;
+  ctx.strokeText("Mira.", canvas.width - pad, canvas.height - pad);
+  ctx.fillText("Mira.", canvas.width - pad, canvas.height - pad);
+  return toBlob(canvas, "image/webp");
+}
+
+/** Draws a diagonal "MIRA PREVIEW" pattern over an image and returns a JPEG. */
+export async function watermarkImage(file: Blob): Promise<Blob> {
+  const { canvas, ctx } = await drawImage(file);
   const size = Math.max(18, Math.round(canvas.width / 16));
   ctx.font = `700 ${size}px "DM Sans Variable", sans-serif`;
   ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
@@ -90,7 +123,5 @@ export async function watermarkImage(file: Blob): Promise<Blob> {
       ctx.fillText("MIRA PREVIEW", x, y);
     }
   }
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/jpeg", 0.85),
-  );
+  return toBlob(canvas, "image/jpeg");
 }

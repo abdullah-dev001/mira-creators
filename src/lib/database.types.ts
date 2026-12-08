@@ -190,6 +190,174 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_creator_events: {
+        Row: {
+          actor_id: string | null
+          actor_role: string
+          campaign_creator_id: string
+          created_at: string
+          from_status: Database["public"]["Enums"]["cc_status"] | null
+          id: string
+          to_status: Database["public"]["Enums"]["cc_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          actor_role: string
+          campaign_creator_id: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["cc_status"] | null
+          id?: string
+          to_status: Database["public"]["Enums"]["cc_status"]
+        }
+        Update: {
+          actor_id?: string | null
+          actor_role?: string
+          campaign_creator_id?: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["cc_status"] | null
+          id?: string
+          to_status?: Database["public"]["Enums"]["cc_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_creator_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_creator_events_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_creator_samples: {
+        Row: {
+          campaign_creator_id: string
+          created_at: string
+          id: string
+          mime: string | null
+          size_bytes: number | null
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_creator_id: string
+          created_at?: string
+          id?: string
+          mime?: string | null
+          size_bytes?: number | null
+          storage_path: string
+        }
+        Update: {
+          campaign_creator_id?: string
+          created_at?: string
+          id?: string
+          mime?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_creator_samples_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_creators: {
+        Row: {
+          brand_decided_at: string | null
+          brand_decided_by: string | null
+          brief_override: string | null
+          contracted_at: string | null
+          created_at: string
+          creator_fee: number | null
+          creator_id: string
+          deliverables_summary: string | null
+          id: string
+          invited_at: string | null
+          notes_internal: string | null
+          post_by: string | null
+          project_id: string
+          promo_code: string | null
+          responded_at: string | null
+          status: Database["public"]["Enums"]["cc_status"]
+          updated_at: string
+          visible_to_brand: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          brand_decided_at?: string | null
+          brand_decided_by?: string | null
+          brief_override?: string | null
+          contracted_at?: string | null
+          created_at?: string
+          creator_fee?: number | null
+          creator_id: string
+          deliverables_summary?: string | null
+          id?: string
+          invited_at?: string | null
+          notes_internal?: string | null
+          post_by?: string | null
+          project_id: string
+          promo_code?: string | null
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["cc_status"]
+          updated_at?: string
+          visible_to_brand?: boolean
+        }
+        Update: {
+          brand_decided_at?: string | null
+          brand_decided_by?: string | null
+          brief_override?: string | null
+          contracted_at?: string | null
+          created_at?: string
+          creator_fee?: number | null
+          creator_id?: string
+          deliverables_summary?: string | null
+          id?: string
+          invited_at?: string | null
+          notes_internal?: string | null
+          post_by?: string | null
+          project_id?: string
+          promo_code?: string | null
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["cc_status"]
+          updated_at?: string
+          visible_to_brand?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_creators_brand_decided_by_fkey"
+            columns: ["brand_decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_creators_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_creators_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       creator_admin: {
         Row: {
           admin_notes: string | null
@@ -539,6 +707,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "deliverables_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "deliverables_project_id_fkey"
             columns: ["project_id"]
@@ -911,6 +1086,11 @@ export type Database = {
       }
       admin_brand_notes: { Args: { p_brand: string }; Returns: string }
       admin_convert_lead_to_brand: { Args: { p_lead: string }; Returns: string }
+      admin_invite_approved: { Args: { p_project: string }; Returns: number }
+      admin_mark_contracted: {
+        Args: { p_cc: string; p_signed_on: string }
+        Returns: number
+      }
       admin_pending_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -930,6 +1110,18 @@ export type Database = {
           budget_creator_fees: number
           internal_notes: string
         }[]
+      }
+      admin_set_cc_status: {
+        Args: { p_cc: string; p_to: Database["public"]["Enums"]["cc_status"] }
+        Returns: Database["public"]["Enums"]["cc_status"]
+      }
+      admin_share_shortlist: {
+        Args: { p_cc_ids: string[]; p_project: string }
+        Returns: number
+      }
+      brand_decide_creator: {
+        Args: { p_cc: string; p_decision: string }
+        Returns: Database["public"]["Enums"]["cc_status"]
       }
       brand_deliverables: {
         Args: { p_project?: string }
@@ -954,9 +1146,69 @@ export type Database = {
           updated_at: string
         }[]
       }
+      brand_public: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          instagram_url: string
+          logo_url: string
+          name: string
+        }[]
+      }
       brand_review_deliverable: {
         Args: { p_decision: string; p_deliverable: string; p_feedback?: string }
         Returns: string
+      }
+      brand_shortlist: {
+        Args: { p_project: string }
+        Returns: {
+          audience_women_pct: number
+          cc_id: string
+          city: string
+          code: string
+          creator_fee: number
+          deliverables_summary: string
+          engagement_band: string
+          follower_range: string
+          niches: string[]
+          post_by: string
+          sample_paths: string[]
+          status: Database["public"]["Enums"]["cc_status"]
+          tier: string
+        }[]
+      }
+      brand_shortlist_projects: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved: number
+          pending: number
+          project_id: string
+          slug: string
+          title: string
+          total: number
+        }[]
+      }
+      creator_respond_invite: {
+        Args: { p_cc: string; p_decision: string }
+        Returns: Database["public"]["Enums"]["cc_status"]
+      }
+      my_campaigns: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          brand_logo_url: string
+          brand_name: string
+          brief: Json
+          brief_override: string
+          cc_id: string
+          creator_fee: number
+          deliverables_summary: string
+          invited_at: string
+          post_by: string
+          project_title: string
+          promo_code: string
+          responded_at: string
+          status: Database["public"]["Enums"]["cc_status"]
+        }[]
       }
       my_requested_services: {
         Args: Record<PropertyKey, never>
@@ -977,6 +1229,23 @@ export type Database = {
     Enums: {
       account_status: "pending" | "active" | "suspended"
       app_role: "admin" | "brand" | "creator"
+      cc_status:
+        | "suggested"
+        | "shortlisted"
+        | "brand_approved"
+        | "brand_passed"
+        | "invited"
+        | "accepted"
+        | "declined"
+        | "contracted"
+        | "drafting"
+        | "draft_submitted"
+        | "changes_requested"
+        | "draft_approved"
+        | "posted"
+        | "reported"
+        | "paid"
+        | "dropped"
       lead_status:
         | "new"
         | "contacted"
@@ -1126,6 +1395,24 @@ export const Constants = {
     Enums: {
       account_status: ["pending", "active", "suspended"],
       app_role: ["admin", "brand", "creator"],
+      cc_status: [
+        "suggested",
+        "shortlisted",
+        "brand_approved",
+        "brand_passed",
+        "invited",
+        "accepted",
+        "declined",
+        "contracted",
+        "drafting",
+        "draft_submitted",
+        "changes_requested",
+        "draft_approved",
+        "posted",
+        "reported",
+        "paid",
+        "dropped",
+      ],
       lead_status: [
         "new",
         "contacted",

@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P06 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P07 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -12,7 +12,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P04 Brands, creators, user management
 - [x] P05 Services, locked cards, leads
 - [x] P06 Projects core
-- [ ] P07 Influencer campaign flow
+- [x] P07 Influencer campaign flow
 - [ ] P08 Brand portal
 - [ ] P09 Creator portal
 - [ ] P10 Messages
@@ -69,6 +69,11 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Tests: `supabase/tests/0006_projects_deliverables.test.sql` (+ 0002/0004/0005/0005c pass), `src/features/projects/files.test.ts`. Lint clean; advisors: only leaked password protection (dashboard) + info "unused index". Not checked in a browser.
 - Brand UI never shows original file names ("Preview v1" / "Final v1", downloads named `final-v1.jpg`); `0007b` drops `file_name` from `brand_deliverables()`.
 - Signed URLs last 10 min (cached 8). Creator access to deliverables + `creator-samples` brand read come with 0008. Activity/Money tabs are placeholders (P12/P13).
+
+**P07 — influencer campaign flow (9 Dec 2026).** Migrations `0008_campaign_creators` (+ `0008b` lint casts): `campaign_creators`, `campaign_creator_events` (dispute log), `campaign_creator_samples`, `cc_transition_allowed` + guard trigger, RPCs `brand_shortlist`, `brand_shortlist_projects`, `brand_decide_creator` (approve/pass/undo), `creator_respond_invite`, `my_campaigns`, `brand_public`, `admin_share_shortlist`, `admin_invite_approved`, `admin_mark_contracted` (creates deliverables from "1 reel + 3 stories"), `admin_set_cc_status`. UI in `src/features/campaigns`: admin Creators tab + Money card (influencer/UGC projects), brand Approvals (grid / phone swipe stack, badge), creator Invites (badge).
+- Anti-bypass (D-37/D-38): no brand policy on `creators`; engagement shown as a band; sample paths `{cc_id}/{uuid}.webp`, re-encoded (no EXIF) + "Mira." burned in. Creators get RPCs only, not `projects`/`deliverables` (those carry brand staff ids) — creator deliverable access comes as an RPC in P09. `brand_public`/`my_campaigns` are RPCs, not security-definer views.
+- Tests: `supabase/tests/0008_campaign_creators.test.sql` (+ 0002/0004/0005/0005c/0006 pass), `src/features/campaigns/format.test.ts`. db lint clean; advisors: only leaked password protection (dashboard) + info "unused index". Not checked in a browser.
+- `calc_agency_fee` is a client helper (`calcAgencyFee`) from the project's pct/min; P12 may move it to SQL. Signing date is checked against the server's UTC date. No seed data added (DEV has real data).
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

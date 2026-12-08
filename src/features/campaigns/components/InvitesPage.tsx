@@ -1,0 +1,186 @@
+import { Mail } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Dialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { MoneyText } from "@/components/ui/MoneyText";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useToast } from "@/components/ui/toast-context";
+import { Detail, PlainText } from "@/features/leads/components/parts";
+import { briefEntries } from "@/features/projects/briefs";
+import { formatDate } from "@/lib/format";
+import { useMyCampaigns, useRespondInvite, type MyCampaign } from "../api";
+
+/** Creator: open invites (accept / decline) and earlier answers. Brand name + brief only. */
+export function InvitesPage() {
+  const campaigns = useMyCampaigns();
+  const all = campaigns.data ?? [];
+  const open = all.filter((c) => c.status === "invited");
+  const answered = all.filter((c) => c.status !== "invited");
+  return (
+    <>
+      <h1 className="mb-4 text-h2 sm:sr-only">Invites</h1>
+      {campaigns.isPending ? (
+        <div role="status" aria-label="Loading invites" className="space-y-3">
+          <Skeleton className="h-48" />
+          <Skeleton className="h-24" />
+        </div>
+      ) : campaigns.isError ? (
+        <Card variant="surface">
+          <EmptyState
+            title="Could not load your invites."
+            action={
+              <Button variant="outline" size="sm" onClick={() => campaigns.refetch()}>
+                Try again
+              </Button>
+            }
+          />
+        </Card>
+      ) : all.length === 0 ? (
+        <Card variant="surface">
+          <EmptyState icon={Mail} title="No invites yet. Mira will send them here." />
+        </Card>
+      ) : (
+        <div className="max-w-2xl space-y-6">
+          <section aria-labelledby="open-invites" className="space-y-3">
+            <h2 id="open-invites" className="font-sans text-base font-bold tracking-body">
+              Waiting for your answer · {open.length}
+            </h2>
+            {open.length === 0 ? (
+              <Card variant="surface">
+                <EmptyState icon={Mail} title="You have answered every invite." />
+              </Card>
+            ) : (
+              open.map((c) => <InviteCard key={c.cc_id} campaign={c} />)
+            )}
+          </section>
+          {answered.length > 0 && (
+            <section aria-labelledby="answered" className="space-y-3">
+              <h2 id="answered" className="font-sans text-base font-bold tracking-body">
+                Your campaigns
+              </h2>
+              <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+                {answered.map((c) => (
+                  <li key={c.cc_id} className="flex items-center justify-between gap-3 p-4 text-sm">
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{c.project_title}</span>
+                      <span className="block truncate text-muted">{c.brand_name}</span>
+                    </span>
+                    <StatusBadge status={c.status} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function InviteCard({ campaign: c }: { campaign: MyCampaign }) {
+  const respond = useRespondInvite();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  // The database already removed budget fields; UGC adds length + hooks.
+  const brief = [
+    ...briefEntries("influencer", c.brief),
+    ...briefEntries("ugc", c.brief).filter((e) => ["video_length", "hooks"].includes(e.field.name)),
+  ];
+  const answer = (a: "accept" | "decline") =>
+    respond.mutate(
+      { ccId: c.cc_id, answer: a },
+      {
+        onSuccess: () =>
+          toast(a === "accept" ? "Accepted. Mira will send the agreement." : "Declined", "success"),
+        onError: () => toast("Could not save your answer. Try again.", "danger"),
+      },
+    );
+  return (
+    <Card variant="surface" className="space-y-4">
+      <div className="flex items-start gap-3">
+        {c.brand_logo_url ? (
+          <img
+            src={c.brand_logo_url}
+            alt=""
+            className="size-11 shrink-0 rounded-md object-cover"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid size-11 shrink-0 place-items-center rounded-md bg-avatar font-bold text-avatar-fg"
+          >
+            {c.brand_name.charAt(0).toUpperCase()}
+          </span>
+        )}
+        <div className="min-w-0">
+          <h3 className="font-sans text-[17px] font-bold tracking-body break-words">
+            {c.project_title}
+          </h3>
+          <p className="text-sm text-muted">{c.brand_name}</p>
+        </div>
+      </div>
+      <dl className="divide-y divide-border">
+        {c.creator_fee !== null && (
+          <Detail label="Your fee">
+            <span className="font-bold">
+              <MoneyText amount={c.creator_fee} />
+            </span>
+          </Detail>
+        )}
+        <Detail label="Deliverables">{c.deliverables_summary}</Detail>
+        <Detail label="Post by">{c.post_by ? formatDate(c.post_by) : null}</Detail>
+        <Detail label="Promo code">{c.promo_code}</Detail>
+        {brief.map(({ field, value }) => (
+          <Detail key={field.name} label={field.label}>
+            {field.type === "date" ? formatDate(value) : <PlainText>{value}</PlainText>}
+          </Detail>
+        ))}
+      </dl>
+      {c.brief_override && (
+        <div className="space-y-1.5">
+          <h4 className="text-sm text-muted">Notes for you</h4>
+          <PlainText>{c.brief_override}</PlainText>
+        </div>
+      )}
+      <div className="flex gap-2">
+        <Button
+          variant="solid"
+          className="flex-1"
+          loading={respond.isPending}
+          onClick={() => answer("accept")}
+        >
+          Accept
+        </Button>
+        <Button variant="outline" disabled={respond.isPending} onClick={() => setConfirm(true)}>
+          Decline
+        </Button>
+      </div>
+      <Dialog
+        title="Decline this invite?"
+        description="Mira will offer the spot to another creator. This cannot be undone."
+        open={confirm}
+        onOpenChange={setConfirm}
+      >
+        <div className="flex gap-3">
+          <Button variant="outline" fullWidth onClick={() => setConfirm(false)}>
+            Keep it
+          </Button>
+          <Button
+            variant="danger"
+            fullWidth
+            onClick={() => {
+              setConfirm(false);
+              answer("decline");
+            }}
+          >
+            Decline
+          </Button>
+        </div>
+      </Dialog>
+    </Card>
+  );
+}

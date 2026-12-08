@@ -1,5 +1,6 @@
 import type { BadgeKey } from "@/app/nav";
 import { useMe } from "@/features/auth/api";
+import { useMyCampaigns, useShortlistProjects } from "@/features/campaigns/api";
 import { useMyBrandName } from "@/features/brands/api";
 import { useChannelProjects } from "@/features/projects/api";
 
@@ -16,9 +17,11 @@ export function useChannels(): Channel[] {
   return projects.map((p) => ({ slug: p.slug, href: `${base}/${p.id}` }));
 }
 
-/** Unread counts per menu item (P10, P13). */
+/** Counts per menu item: brand approvals and creator invites (P07); inbox/messages in P10, P13. */
 export function useBadges(): Partial<Record<BadgeKey, number>> {
-  return {};
+  const approvals = useShortlistProjects().data?.reduce((n, p) => n + p.pending, 0) ?? 0;
+  const invites = useMyCampaigns().data?.filter((c) => c.status === "invited").length ?? 0;
+  return { approvals, invites };
 }
 
 /** The signed-in brand's name (only queried for brand users). */

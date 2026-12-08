@@ -1,7 +1,8 @@
-import { ChartNoAxesColumn, CheckSquare, FileText, House, MessageSquare, User } from "lucide-react";
+import { ChartNoAxesColumn, FileText, House, MessageSquare, User } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ApprovalsPage } from "@/features/campaigns/components/ApprovalsPage";
 import { BrandServices, ServicesPanel } from "@/features/services/components/BrandServices";
 import {
   BrandProjectPage,
@@ -21,9 +22,7 @@ export const Home = () => (
     </div>
   </>
 );
-export const Approvals = () => (
-  <PlaceholderPage title="Approvals" icon={CheckSquare} message="Nothing to approve." />
-);
+export const Approvals = ApprovalsPage;
 export const Campaigns = BrandProjectsList;
 export const CampaignDetail = BrandProjectPage;
 export const Reports = () => (

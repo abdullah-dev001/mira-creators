@@ -1,0 +1,128 @@
+import { Users } from "lucide-react";
+import { useState, type ChangeEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Dialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Select } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/toast-context";
+import {
+  CITIES,
+  NICHES,
+  NO_FILTERS,
+  TIERS,
+  useCreators,
+  type CreatorFilters,
+} from "@/features/creators/api";
+import type { ProjectRow } from "@/features/projects/api";
+import { useAddCampaignCreators } from "../api";
+import { capitalise, promoCode } from "../format";
+
+type Props = { project: ProjectRow; existing: string[]; trigger: ReactNode };
+
+/** Pick active creators (P04 filters) → rows in "suggested", hidden from the brand. */
+export function AddCreatorsDialog({ project, existing, trigger }: Props) {
+  const [open, setOpen] = useState(false);
+  const [filters, setFilters] = useState<CreatorFilters>({ ...NO_FILTERS, status: "active" });
+  const [picked, setPicked] = useState<string[]>([]);
+  const creators = useCreators(filters);
+  const add = useAddCampaignCreators(project.id);
+  const toast = useToast();
+  const options = (creators.data ?? []).filter((c) => !existing.includes(c.id));
+  const set = (key: keyof CreatorFilters) => (e: ChangeEvent<HTMLSelectElement>) =>
+    setFilters((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = () => {
+    const chosen = (creators.data ?? []).filter((c) => picked.includes(c.id));
+    add.mutate(
+      chosen.map((c) => ({
+        creator_id: c.id,
+        promo_code: project.brands ? promoCode(project.brands.name, c.code) : null,
+      })),
+      {
+        onSuccess: () => {
+          toast(`${chosen.length} added as suggested`, "success");
+          setPicked([]);
+          setOpen(false);
+        },
+        onError: () => toast("Could not add creators. Try again.", "danger"),
+      },
+    );
+  };
+
+  return (
+    <Dialog title="Add creators" open={open} onOpenChange={setOpen} trigger={trigger}>
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            ["city", "City", CITIES],
+            ["niche", "Niche", NICHES],
+            ["tier", "Tier", [...TIERS]],
+          ] as const
+        ).map(([key, label, values]) => (
+          <Select key={key} aria-label={label} value={filters[key]} onChange={set(key)}>
+            <option value="">{label}</option>
+            {values.map((v) => (
+              <option key={v} value={v}>
+                {capitalise(v)}
+              </option>
+            ))}
+          </Select>
+        ))}
+      </div>
+      <div className="mt-3 max-h-[45dvh] overflow-y-auto">
+        {creators.isPending ? (
+          <div role="status" aria-label="Loading creators" className="space-y-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-9" />
+            ))}
+          </div>
+        ) : creators.isError ? (
+          <EmptyState
+            title="Could not load creators."
+            action={
+              <Button variant="outline" size="sm" onClick={() => creators.refetch()}>
+                Try again
+              </Button>
+            }
+          />
+        ) : options.length === 0 ? (
+          <EmptyState icon={Users} title="No more active creators match." />
+        ) : (
+          <fieldset>
+            <legend className="sr-only">Creators</legend>
+            {options.map((c) => (
+              <Checkbox
+                key={c.id}
+                label={[
+                  c.code,
+                  c.city,
+                  c.niches.slice(0, 2).map(capitalise).join(", "),
+                  c.follower_range,
+                  c.engagement_rate === null ? null : `${c.engagement_rate}%`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                checked={picked.includes(c.id)}
+                onChange={(e) =>
+                  setPicked((p) => (e.target.checked ? [...p, c.id] : p.filter((x) => x !== c.id)))
+                }
+              />
+            ))}
+          </fieldset>
+        )}
+      </div>
+      <Button
+        variant="solid"
+        fullWidth
+        className="mt-4"
+        disabled={picked.length === 0}
+        loading={add.isPending}
+        onClick={submit}
+      >
+        Add {picked.length || ""}
+      </Button>
+    </Dialog>
+  );
+}

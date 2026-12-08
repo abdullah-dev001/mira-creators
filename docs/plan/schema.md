@@ -5,6 +5,7 @@ Rules for every migration:
 - Every table: `id uuid primary key default gen_random_uuid()` (unless noted), `created_at timestamptz not null default now()`, `updated_at` + `set_updated_at` trigger where rows are edited.
 - `alter table … enable row level security;` on **every** table in the same migration that creates it. No table without policies.
 - Helper functions are `security definer`, `stable`, `set search_path = ''`, and use fully qualified names (`public.profiles`).
+- Helpers and trigger functions live in the `private` schema, never exposed to the API. Policies call `(select private.is_admin())`. For each new function: `revoke all … from public`; for helpers used by policies, `grant execute … to authenticated`. Where a later section says `is_admin()`, `my_role()` or `is_active()`, it means `private.…`.
 - Money: `numeric(12,2)`, currency always PKR in v1 (`currency text not null default 'PKR'`).
 - Seed data for local dev goes in `supabase/seed.sql`, not in migrations (except the fixed `services` rows).
 - Read only the section for the migration you are writing.
@@ -22,11 +23,12 @@ project_status:  draft | active | on_hold | completed | cancelled
 platform:        instagram | tiktok | youtube | facebook | other
 lead_status:     new | contacted | demo_booked | proposal_sent | won | lost
 ```
-**Functions:** `set_updated_at()` trigger function.
+**Schema `private`:** `usage` granted to `authenticated` only.
+**Functions:** `private.set_updated_at()` trigger function.
 
 **app_settings** (single-row key/value, admin only)
 `key text pk, value jsonb, updated_at`. Seed keys in seed.sql: `agency_fee_pct=20`, `agency_fee_min=20000`, `invoice_prefix="MC"`, `bank_details={…}`, `non_circumvention_months=12`.
-RLS: select/update admin only.
+RLS: select/update admin only (policies are created in 0002, after `private.is_admin()` exists).
 
 ---
 
@@ -37,16 +39,18 @@ RLS: select/update admin only.
 
 **Trigger `handle_new_user`** (after insert on `auth.users`): reads `raw_user_meta_data->>'role'`; allows only `brand` or `creator` (anything else → `creator`); inserts profile with `status='pending'`, `full_name` from metadata. **Admin is never created by signup** — set it once by SQL (see P02).
 
-**Trigger `protect_profile_columns`** (before update): if the caller is not admin, `role` and `status` must stay unchanged (raise exception otherwise).
+**Trigger `protect_profile_columns`** (before update): for a signed-in caller, nobody changes their **own** `role`, `status` or `must_change_password` (admins included); only an active admin changes them for **other** users. `id` and `created_at` are fixed. No signed-in user (SQL editor, secret key, Supabase Auth) = allowed.
 
-**Helper functions**
-- `public.is_admin() returns boolean` — current user has role admin and status active.
-- `public.my_role() returns app_role`
-- `public.is_active() returns boolean`
+**Trigger `on_auth_user_password_changed`** (on `auth.users`): a real password change sets `must_change_password=false`. When setting a temporary password (P04), set the flag **after** writing the password.
+
+**Helper functions** (schema `private`)
+- `private.is_admin() returns boolean` — current user has role admin and status active.
+- `private.my_role() returns app_role`
+- `private.is_active() returns boolean`
 
 **RLS (profiles)**
 - select: own row; admin all.
-- update: own row (only name, phone, avatar, theme, must_change_password — enforced by trigger); admin all.
+- update: own row (name, phone, avatar, theme, last_seen_at — enforced by trigger); admin all.
 - insert/delete: none from client (trigger and admin only).
 
 Brands and creators never select each other's profiles.

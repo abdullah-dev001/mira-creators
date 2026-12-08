@@ -18,3 +18,4 @@ Defaults below are what the plan assumes. Change them here, then tell Claude Cod
 | 12 | WhatsApp number for the website button | Not decided | P14 |
 | 13 | Mira Google Drive account for client-facing video links (separate from personal Drive) | Create a dedicated Google account for Mira | P06 |
 | 14 | Instagram handle for Mira (for website footer) | Not decided | W1 |
+| 15 | Signup API reveals whether an email already has an account (while "Confirm email" is off). The pages show a generic message, the API does not | Accepted until P16: custom SMTP + confirm email on fixes it | P16 |

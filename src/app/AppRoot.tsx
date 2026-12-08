@@ -1,17 +1,15 @@
 import { Outlet } from "react-router";
-import { ToastProvider } from "@/components/ui/Toast";
+import { SessionProvider } from "@/features/auth/components/SessionProvider";
 import { Providers } from "./providers";
-import { useAppTheme } from "./useAppTheme";
 
-/** Lazy layout route for the logged-in area (and /login). */
+/** Lazy layout route for everything that needs Supabase: auth pages and the logged-in area. */
 export function Component() {
-  useAppTheme();
   return (
     <Providers>
-      <ToastProvider>
+      <SessionProvider>
         <meta name="robots" content="noindex" />
         <Outlet />
-      </ToastProvider>
+      </SessionProvider>
     </Providers>
   );
 }

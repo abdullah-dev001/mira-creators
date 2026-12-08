@@ -39,7 +39,71 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      app_settings: {
+        Row: {
+          created_at: string
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          last_seen_at: string | null
+          must_change_password: boolean
+          phone: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status: Database["public"]["Enums"]["account_status"]
+          theme: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          last_seen_at?: string | null
+          must_change_password?: boolean
+          phone?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status?: Database["public"]["Enums"]["account_status"]
+          theme?: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          last_seen_at?: string | null
+          must_change_password?: boolean
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: Database["public"]["Enums"]["account_status"]
+          theme?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -48,7 +112,25 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      account_status: "pending" | "active" | "suspended"
+      app_role: "admin" | "brand" | "creator"
+      lead_status:
+        | "new"
+        | "contacted"
+        | "demo_booked"
+        | "proposal_sent"
+        | "won"
+        | "lost"
+      platform: "instagram" | "tiktok" | "youtube" | "facebook" | "other"
+      project_status: "draft" | "active" | "on_hold" | "completed" | "cancelled"
+      service_key:
+        | "influencer"
+        | "smm"
+        | "ugc"
+        | "ai_automation"
+        | "shopify"
+        | "web_dev"
+        | "app_dev"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -178,6 +260,28 @@ export const Constants = {
     Enums: {},
   },
   public: {
-    Enums: {},
+    Enums: {
+      account_status: ["pending", "active", "suspended"],
+      app_role: ["admin", "brand", "creator"],
+      lead_status: [
+        "new",
+        "contacted",
+        "demo_booked",
+        "proposal_sent",
+        "won",
+        "lost",
+      ],
+      platform: ["instagram", "tiktok", "youtube", "facebook", "other"],
+      project_status: ["draft", "active", "on_hold", "completed", "cancelled"],
+      service_key: [
+        "influencer",
+        "smm",
+        "ugc",
+        "ai_automation",
+        "shopify",
+        "web_dev",
+        "app_dev",
+      ],
+    },
   },
 } as const

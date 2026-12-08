@@ -39,5 +39,5 @@ No Docker, no local Supabase. Two hosted projects: **DEV** (`mira-dev`, linked) 
 - Small components, named exports, no default exports except route modules.
 
 ## Commands
-`npm run dev` · `npm run build` · `npm run lint` · `npm run test` · `npm run db:new <name>` · `npm run db:push` · `npm run db:types` · `npm run db:reset` (wipes the DEV database) · `npx supabase test db --remote`
+`npm run dev` · `npm run build` · `npm run lint` · `npm run test` · `npm run db:new <name>` · `npm run db:push` · `npm run db:types` · `npm run db:reset` (wipes the DEV database) · `npx supabase db query --remote -f supabase/tests/<file>.sql` (security tests)
 All `db:*` commands except `db:new` act on the linked DEV project.

@@ -2,12 +2,12 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P01 are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P02 are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
 - [x] P01 Design system
-- [ ] P02 Database base + auth
+- [x] P02 Database base + auth
 - [ ] P03 App shell
 - [ ] P04 Brands, creators, user management
 - [ ] P05 Services, locked cards, leads
@@ -38,6 +38,10 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 **P01 — design system (8 Dec 2026).** Components in `src/components/ui` (website `Button`/`Card`/`Chip` extended: app variants `solid|outline|quiet|danger`, `Card variant="surface"`, `Badge`); Radix only for `Dialog` and `Dropdown`. Gallery at `/dev/ui` (dev server only).
 - Theme applies only to the logged-in area (`useAppTheme`, `scripts/theme-init.js` prevents flash); `index.html` stays light for the website.
 - Light `--fill` and `--chip-fg` changed to match the screenshots; money uses `en-IN` grouping (D-26). Not checked in a browser. Rail and sidebar are left for P03.
+
+**P02 — database base + auth (8 Dec 2026).** `app_settings`, `profiles`, triggers and RLS on DEV; helpers are in `private` (see schema.md). Auth pages, guards (`src/app/guards.tsx`) and empty role homes; no browser testing yet.
+- Tests: `npx supabase db query --remote -f supabase/tests/0002_profiles_auth.test.sql` (`test db` needs Docker). Lint and advisors clean. Seed: `npm run db:push -- --include-seed`.
+- DEV dashboard still needs "Confirm email" off and minimum password length 8. P04: set `must_change_password` after writing the temp password.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

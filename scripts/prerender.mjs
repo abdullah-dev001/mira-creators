@@ -1,6 +1,7 @@
 // Renders every page to static HTML after `vite build` so link previews and search engines see content.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { injectThemeScript } from "./inject-theme.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = `${root}dist`;
@@ -44,7 +45,7 @@ for (const path of prerenderPaths) {
 
 // Empty, noindex shell for paths that are not prerendered (see vercel.json). Serving the landing
 // HTML there would flash the wrong page; with an empty #root, main.tsx uses createRoot.
-const shell = template
+const shell = injectThemeScript(template)
   .replace(marker, "")
   .replace(/\s*<link rel="canonical"[^>]*>/, "")
   .replace("</head>", '  <meta name="robots" content="noindex" />\n  </head>');

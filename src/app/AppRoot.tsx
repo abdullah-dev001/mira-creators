@@ -1,12 +1,17 @@
 import { Outlet } from "react-router";
+import { ToastProvider } from "@/components/ui/Toast";
 import { Providers } from "./providers";
+import { useAppTheme } from "./useAppTheme";
 
-/** Lazy layout route for /login and /app. */
+/** Lazy layout route for the logged-in area (and /login). */
 export function Component() {
+  useAppTheme();
   return (
     <Providers>
-      <meta name="robots" content="noindex" />
-      <Outlet />
+      <ToastProvider>
+        <meta name="robots" content="noindex" />
+        <Outlet />
+      </ToastProvider>
     </Providers>
   );
 }

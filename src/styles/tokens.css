@@ -31,6 +31,9 @@
   --badge: #E8A9BE;
   --badge-fg: #24121F;
   --logo-tile: #F2CFDA;
+  --avatar: #6B3E67;
+  --avatar-fg: #FFFFFF;
+  --scrim: rgb(18 10 17 / 0.65);
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -43,11 +46,11 @@
   --muted: #5E5560;
   --accent: #7A3F6B;
   --chip: #F4D3DC;
-  --chip-fg: #3B1F3A;
+  --chip-fg: #7A3F6B;
   --primary: #3B1F3A;
   --primary-fg: #FBF6F1;
   --track: #EADFD8;
-  --fill: #7A3F6B;
+  --fill: #3B1F3A;
   --success: #1F8A5B;
   --warning: #A86A00;
   --danger: #B3261E;
@@ -60,6 +63,9 @@
   --badge: #E8A9BE;
   --badge-fg: #24121F;
   --logo-tile: #F2CFDA;
+  --avatar: #6B3E67;
+  --avatar-fg: #FFFFFF;
+  --scrim: rgb(18 10 17 / 0.65);
 }
 
 @theme inline {
@@ -90,6 +96,9 @@
   --color-badge: var(--badge);
   --color-badge-fg: var(--badge-fg);
   --color-logo-tile: var(--logo-tile);
+  --color-avatar: var(--avatar);
+  --color-avatar-fg: var(--avatar-fg);
+  --color-scrim: var(--scrim);
 }
 
 @theme {

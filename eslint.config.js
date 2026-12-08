@@ -22,7 +22,12 @@ export default tseslint.config(
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "scripts/inject-theme.js"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["scripts/theme-init.js"],
+    extends: [js.configs.recommended],
+    languageOptions: { sourceType: "script", globals: globals.browser },
   },
 );

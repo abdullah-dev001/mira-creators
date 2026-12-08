@@ -29,3 +29,4 @@ Every decision made while planning. Newest decisions go at the bottom. If a late
 | D-23 | 6 Dec 2026 | Official Mira contact email is miracreatorsofficial@gmail.com (website footer, CTA band, mailto links). |
 | D-24 | 8 Dec 2026 | Official domain is **miracreators.online** (live on Vercel). Used for canonical/OG URLs, robots.txt and sitemap. |
 | D-25 | 8 Dec 2026 | One website for public pages and the logged-in app (later a PWA), no native app. No Docker or local Supabase: hosted DEV project for all work; PROD gets migrations once, at launch, pushed by the founder. |
+| D-26 | 8 Dec 2026 | Money shows South Asian grouping (`PKR 1,20,000`). `formatPKR()` uses `en-IN`, because `en-PK` currently groups in thousands. |

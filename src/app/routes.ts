@@ -11,6 +11,10 @@ export const routes: RouteObject[] = [
     children: [
       { path: "login", lazy: () => import("@/app/ComingSoon") },
       { path: "app/*", lazy: () => import("@/app/ComingSoon") },
+      // Component gallery: dev server only, removed from production builds.
+      ...(import.meta.env.DEV
+        ? [{ path: "dev/ui", lazy: () => import("@/features/dev/UiPage") }]
+        : []),
     ],
   },
   {

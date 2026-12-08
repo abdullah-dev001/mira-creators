@@ -25,7 +25,7 @@ No Docker, no local Supabase. Two hosted projects: **DEV** (`mira-dev`, linked) 
 5. No realtime subscriptions. Freshness = TanStack Query invalidation + `refetchOnWindowFocus` + polling only for open message thread (15s) and badges/notifications (60s).
 6. No hard-coded colours in components: use token classes from `src/styles/tokens.css` (`bg-surface`, `text-muted`, `bg-primary` …). Website uses brand classes (`bg-cream`, `text-aubergine`).
 7. Fonts: Fraunces (headings, tracking -0.035em), DM Sans (everything else, tracking -0.01em).
-8. Money in PKR with `formatPKR()` (`en-PK` grouping). Creator fees and agency fee are always shown separately.
+8. Money in PKR with `formatPKR()` (South Asian grouping, D-26). Creator fees and agency fee are always shown separately.
 9. Auth is email + password. Forgot password is a placeholder until P16.
 10. Videos are never uploaded to Supabase: they are Google Drive public links stored in `external_url`; brands only get links from Mira's own Drive (decision D-14). Supabase Storage = images/PDFs ≤ 10 MB.
 11. No prices or packages on the public website.

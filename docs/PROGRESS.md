@@ -2,14 +2,14 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P03 and Step 5 (website lead capture: parts of P05 + P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P04 and Step 5 (website lead capture: parts of P05 + P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
 - [x] P01 Design system
 - [x] P02 Database base + auth
 - [x] P03 App shell
-- [ ] P04 Brands, creators, user management
+- [x] P04 Brands, creators, user management
 - [ ] P05 Services, locked cards, leads (leads table + admin Leads page done in Step 5)
 - [ ] P06 Projects core
 - [ ] P07 Influencer campaign flow
@@ -52,6 +52,12 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Admin: Brands & leads → Leads tab, Creators → Applications tab (drawer, status, follow-up, notes). `Dialog variant="drawer"` added. Tests: `supabase/tests/0005_website_leads.test.sql`.
 - **Moved to Step 6:** `services` rows, `brand_services`, `service_teasers`, `request_service_demo`, locked cards, "Convert to brand", "Accept → creator row", and the FKs above.
 - Vercel needs `VITE_TURNSTILE_SITE_KEY` (+ the two Supabase vars) before deploy. Redeploy functions with `npx supabase functions deploy submit-lead submit-creator-application --use-api`. Not checked in a browser.
+
+**P04 — brands, creators, users (9 Dec 2026).** Migrations `0003_brands`, `0004_creators`, `0004b_p04_links` (lead/application FKs, `admin_pending_accounts`, `admin_approve_account`). Edge function `admin-create-user` (verify_jwt + active admin checked in `profiles`; 16-character temp password returned once). Admin UI: Brands tab (list + drawer: profile, logo, members, notes), Creators tab (filters + drawer with "Visible to brands" / "Private — admin only"), Settings → Pending accounts. Brand name in the shell now comes from the DB.
+- Tests: `supabase/tests/0004_brands_creators.test.sql` (+ 0002, 0005 still pass), `src/features/accounts/create-user.test.ts`. Lint + advisors clean except "leaked password protection" (dashboard setting). Not checked in a browser.
+- `brand_public` view deferred to 0008 (a definer view would let every user list brands). Brands list has no "active services" column until Step 6. `rate_card` has no form yet (P12).
+- Creators can read their own `admin_notes` and `rating` (whole private row, per schema.md); move them to an admin-only table if that is unwanted.
+- Fake data: `supabase/seed-fake.sql` (never on DEV). Redeploy with `npx supabase functions deploy admin-create-user --use-api`.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

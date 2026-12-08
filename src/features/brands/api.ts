@@ -1,0 +1,136 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Database } from "@/lib/database.types";
+import { supabase } from "@/lib/supabase";
+import { useMe } from "@/features/auth/api";
+
+type Tables = Database["public"]["Tables"];
+/** notes_internal is not selectable from the client; it comes from admin_brand_notes(). */
+export type Brand = Omit<Tables["brands"]["Row"], "notes_internal">;
+export type BrandInsert = Omit<Tables["brands"]["Insert"], "id" | "created_at" | "updated_at">;
+export type BrandPatch = Omit<Tables["brands"]["Update"], "id" | "created_at" | "updated_at">;
+export type BrandMember = Database["public"]["Functions"]["admin_brand_members"]["Returns"][number];
+
+export const BRAND_STATUSES = ["lead", "active", "paused", "ended"] as const;
+export type BrandStatus = (typeof BRAND_STATUSES)[number];
+export const INDUSTRIES = ["lawn", "pret", "skincare", "other"] as const;
+
+const COLUMNS =
+  "id, name, slug, logo_url, industry, city, website, instagram_url, status, created_at, updated_at";
+
+export type BrandFilters = { status: BrandStatus | "all"; search: string };
+
+export const brandKeys = {
+  all: ["brands"] as const,
+  list: (filters: BrandFilters) => ["brands", filters] as const,
+  detail: (id: string) => ["brand", id] as const,
+  notes: (id: string) => ["brand", id, "notes"] as const,
+  members: (id: string) => ["brand", id, "members"] as const,
+  mine: (userId: string) => ["brand", "mine", userId] as const,
+};
+
+async function fetchBrands({ status, search }: BrandFilters) {
+  let q = supabase.from("brands").select(COLUMNS).order("name").limit(500);
+  if (status !== "all") q = q.eq("status", status);
+  const term = search.trim().replace(/[%_,()]/g, " ");
+  if (term) q = q.or(`name.ilike.%${term}%,city.ilike.%${term}%`);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data as Brand[];
+}
+
+async function fetchBrand(id: string) {
+  const { data, error } = await supabase.from("brands").select(COLUMNS).eq("id", id).single();
+  if (error) throw error;
+  return data as Brand;
+}
+
+export const useBrands = (filters: BrandFilters) =>
+  useQuery({ queryKey: brandKeys.list(filters), queryFn: () => fetchBrands(filters) });
+
+export const useBrand = (id: string | null) =>
+  useQuery({
+    queryKey: brandKeys.detail(id ?? ""),
+    queryFn: () => fetchBrand(id as string),
+    enabled: Boolean(id),
+  });
+
+export const useBrandNotes = (id: string) =>
+  useQuery({
+    queryKey: brandKeys.notes(id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_brand_notes", { p_brand: id });
+      if (error) throw error;
+      return data ?? "";
+    },
+  });
+
+export const useBrandMembers = (id: string) =>
+  useQuery({
+    queryKey: brandKeys.members(id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_brand_members", { p_brand: id });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export function useCreateBrand() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: BrandInsert) => {
+      const { data, error } = await supabase.from("brands").insert(values).select(COLUMNS).single();
+      if (error) throw error;
+      return data as Brand;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: brandKeys.all }),
+  });
+}
+
+export function useUpdateBrand(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: BrandPatch) => {
+      const { error } = await supabase.from("brands").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, patch) => {
+      client.invalidateQueries({ queryKey: brandKeys.all });
+      client.invalidateQueries({ queryKey: brandKeys.detail(id), exact: true });
+      if ("notes_internal" in patch) client.invalidateQueries({ queryKey: brandKeys.notes(id) });
+    },
+  });
+}
+
+/** Uploads to the public brand-logos bucket (admin only) and saves the URL on the brand. */
+export function useUploadBrandLogo(id: string) {
+  const update = useUpdateBrand(id);
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[file.type];
+      if (!ext) throw new Error("type");
+      const path = `${id}/logo-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("brand-logos")
+        .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+      if (error) throw error;
+      const url = supabase.storage.from("brand-logos").getPublicUrl(path).data.publicUrl;
+      await update.mutateAsync({ logo_url: url });
+    },
+  });
+}
+
+/** The signed-in brand member's brand name (RLS returns only their own brand). */
+export function useMyBrandName() {
+  const me = useMe().data;
+  const userId = me?.id ?? "";
+  return useQuery({
+    queryKey: brandKeys.mine(userId),
+    enabled: me?.role === "brand" && me.status === "active",
+    queryFn: async () => {
+      const { data, error } = await supabase.from("brands").select("name").order("name").limit(1);
+      if (error) throw error;
+      return data[0]?.name ?? null;
+    },
+    staleTime: 5 * 60_000,
+  });
+}

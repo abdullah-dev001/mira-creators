@@ -1,4 +1,5 @@
 import type { BadgeKey } from "@/app/nav";
+import { useMyBrandName } from "@/features/brands/api";
 
 // Stubs: the shell is ready for this data, the queries arrive with their phases.
 
@@ -14,7 +15,7 @@ export function useBadges(): Partial<Record<BadgeKey, number>> {
   return {};
 }
 
-/** The signed-in brand's name (P04). */
+/** The signed-in brand's name (only queried for brand users). */
 export function useBrandName(): string | null {
-  return null;
+  return useMyBrandName().data ?? null;
 }

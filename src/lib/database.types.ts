@@ -61,6 +61,89 @@ export type Database = {
         }
         Relationships: []
       }
+      brand_members: {
+        Row: {
+          brand_id: string
+          created_at: string
+          member_role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          member_role?: string
+          user_id: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          member_role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_members_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brands: {
+        Row: {
+          city: string | null
+          created_at: string
+          id: string
+          industry: string | null
+          instagram_url: string | null
+          logo_url: string | null
+          name: string
+          notes_internal: string | null
+          slug: string | null
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          created_at?: string
+          id?: string
+          industry?: string | null
+          instagram_url?: string | null
+          logo_url?: string | null
+          name: string
+          notes_internal?: string | null
+          slug?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          id?: string
+          industry?: string | null
+          instagram_url?: string | null
+          logo_url?: string | null
+          name?: string
+          notes_internal?: string | null
+          slug?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       creator_applications: {
         Row: {
           city: string | null
@@ -114,7 +197,147 @@ export type Database = {
           tiktok_handle?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "creator_applications_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_private: {
+        Row: {
+          admin_notes: string | null
+          cnic_last4: string | null
+          created_at: string
+          creator_id: string
+          email: string | null
+          followers_exact: Json | null
+          instagram_handle: string | null
+          legal_name: string | null
+          payout_account: Json | null
+          payout_method: string | null
+          phone: string | null
+          rate_card: Json | null
+          rating: number | null
+          tiktok_handle: string | null
+          updated_at: string
+          youtube_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          cnic_last4?: string | null
+          created_at?: string
+          creator_id: string
+          email?: string | null
+          followers_exact?: Json | null
+          instagram_handle?: string | null
+          legal_name?: string | null
+          payout_account?: Json | null
+          payout_method?: string | null
+          phone?: string | null
+          rate_card?: Json | null
+          rating?: number | null
+          tiktok_handle?: string | null
+          updated_at?: string
+          youtube_url?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          cnic_last4?: string | null
+          created_at?: string
+          creator_id?: string
+          email?: string | null
+          followers_exact?: Json | null
+          instagram_handle?: string | null
+          legal_name?: string | null
+          payout_account?: Json | null
+          payout_method?: string | null
+          phone?: string | null
+          rate_card?: Json | null
+          rating?: number | null
+          tiktok_handle?: string | null
+          updated_at?: string
+          youtube_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_private_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creators: {
+        Row: {
+          audience_top_cities: string[]
+          audience_women_pct: number | null
+          city: string | null
+          code: string
+          content_styles: string[]
+          created_at: string
+          engagement_rate: number | null
+          follower_range: string | null
+          id: string
+          niches: string[]
+          platforms: Database["public"]["Enums"]["platform"][]
+          status: string
+          tier: string | null
+          updated_at: string
+          user_id: string | null
+          vetted: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          audience_top_cities?: string[]
+          audience_women_pct?: number | null
+          city?: string | null
+          code: string
+          content_styles?: string[]
+          created_at?: string
+          engagement_rate?: number | null
+          follower_range?: string | null
+          id?: string
+          niches?: string[]
+          platforms?: Database["public"]["Enums"]["platform"][]
+          status?: string
+          tier?: string | null
+          updated_at?: string
+          user_id?: string | null
+          vetted?: boolean
+        }
+        Update: {
+          audience_top_cities?: string[]
+          audience_women_pct?: number | null
+          city?: string | null
+          code?: string
+          content_styles?: string[]
+          created_at?: string
+          engagement_rate?: number | null
+          follower_range?: string | null
+          id?: string
+          niches?: string[]
+          platforms?: Database["public"]["Enums"]["platform"][]
+          status?: string
+          tier?: string | null
+          updated_at?: string
+          user_id?: string | null
+          vetted?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creators_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       leads: {
         Row: {
@@ -184,7 +407,22 @@ export type Database = {
           updated_at?: string
           utm?: Json | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -234,7 +472,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_approve_account: {
+        Args: {
+          p_brand_id?: string
+          p_city?: string
+          p_creator_id?: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      admin_brand_members: {
+        Args: { p_brand: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          member_role: string
+          must_change_password: boolean
+          status: Database["public"]["Enums"]["account_status"]
+          user_id: string
+        }[]
+      }
+      admin_brand_notes: { Args: { p_brand: string }; Returns: string }
+      admin_pending_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
     }
     Enums: {
       account_status: "pending" | "active" | "suspended"

@@ -1,7 +1,5 @@
 /**
  * Contact details for the public website.
- * TODO(founder): the Instagram URL is still a placeholder — open question #14
- * in docs/plan/open-questions.md.
  */
 
 /** International format, digits only, no "+" (e.g. 923001234567). */
@@ -9,7 +7,7 @@ export const WHATSAPP_NUMBER = "923184840738"; // +92 318 4840738 (D-22)
 
 export const CONTACT_EMAIL = "miracreatorsofficial@gmail.com";
 
-export const INSTAGRAM_URL = "https://www.instagram.com/"; // TODO(founder): Mira Instagram profile URL
+export const INSTAGRAM_URL = "https://www.instagram.com/miracreatorsofficial/";
 
 export const SITE_URL = "https://miracreators.online"; // D-24
 

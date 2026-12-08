@@ -3,12 +3,6 @@ import type { CreatorPlatform } from "../content";
 
 const icons = { instagram: siInstagram, tiktok: siTiktok, youtube: siYoutube };
 
-export const PLATFORM_LABEL: Record<CreatorPlatform, string> = {
-  instagram: "Instagram",
-  tiktok: "TikTok",
-  youtube: "YouTube",
-};
-
 export function PlatformLogo({
   platform,
   className,

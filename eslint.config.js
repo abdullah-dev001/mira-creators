@@ -17,6 +17,11 @@ export default tseslint.config(
     },
   },
   {
+    // Server entry for the prerender script: never hot-reloaded, so mixed exports are fine.
+    files: ["src/entry-server.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
     files: ["scripts/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },

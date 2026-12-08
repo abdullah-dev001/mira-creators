@@ -4,8 +4,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/cn";
 import { CREATOR_WHATSAPP_URL } from "@/lib/constants";
-import { SAMPLE_CREATORS, type CreatorPlatform } from "../content";
-import { PLATFORM_LABEL, PlatformLogo } from "./PlatformLogo";
+import { PLATFORM_LABEL, SAMPLE_CREATORS, type CreatorPlatform } from "../content";
+import { PlatformLogo } from "./PlatformLogo";
 
 const platformStyles: Record<CreatorPlatform, { tint: string; logo: string }> = {
   instagram: {

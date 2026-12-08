@@ -14,7 +14,7 @@ No Docker, no local Supabase. Two hosted projects: **DEV** (`mira-dev`, linked) 
 
 ## How to work in this repo
 - Each session: read this file, `docs/PROGRESS.md`, and **only** the phase file you were given in `docs/plan/phases/`. Open `docs/plan/schema.md` only for the sections the phase names. Open only the screenshots the phase names (`design/screens/...`).
-- Do one phase per session. At the end: `npm run build`, `npm run lint`, `npm run db:reset`, `npm run db:types`, update `docs/PROGRESS.md` (tick + 3–6 line note), commit.
+- Do one phase per session. At the end: `npm run build`, `npm run lint`, `npm run db:push` (DEV), `npm run db:types`, update `docs/PROGRESS.md` (tick + 3–6 line note), commit. Never run `db:reset` as part of a phase: only when the founder asks.
 - Do not read or rewrite files that the phase does not touch.
 
 ## Hard rules

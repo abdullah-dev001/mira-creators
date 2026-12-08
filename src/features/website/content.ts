@@ -183,3 +183,9 @@ export const ALL_SERVICES: Service[] = [...CORE_SERVICES, ...MORE_SERVICES];
 export function findService(slug: string | undefined) {
   return ALL_SERVICES.find((s) => s.slug === slug);
 }
+
+export const PLATFORM_LABEL: Record<CreatorPlatform, string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+};

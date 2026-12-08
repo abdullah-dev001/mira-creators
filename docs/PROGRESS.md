@@ -27,7 +27,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 (Phase notes go here, newest at the bottom.)
 
 **W1 — landing page (6 Dec 2026).** Vite 8 + React 19 + TS strict + Tailwind v4 landing page at `/` (`src/features/website`), with `Logo`, `Button`/`ButtonLink`, `Container`, `SectionHeading`, `Card`, `Chip`, `MobileMenu`. `npm run build` prerenders `/` into `dist/index.html` (Vite SSR build + `scripts/prerender.mjs`, then hydrates). Lighthouse mobile (local): Perf 92–100, A11y 100, Best practices 100, SEO 100.
-- Live on miracreators.online via Vercel; domain, WhatsApp and email are set. Instagram URL in `src/lib/constants.ts` is still a placeholder.
+- Live on miracreators.online via Vercel; domain, WhatsApp, email and Instagram are set.
 - Routes live in `src/app/routes.ts` (there is no `App.tsx`); react-router is mounted in `src/main.tsx`.
 - Hamburger shows below 860px (not 640) so tablet widths still have navigation; "Join as a creator" header button shows from 1024px. No "Log in" link until the app exists.
 

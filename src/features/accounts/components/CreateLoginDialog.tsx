@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -29,41 +28,17 @@ type Props = {
   defaults?: { full_name?: string; email?: string };
 };
 
-/** Creates the login through admin-create-user and shows the temp password once. */
+/** Creates the login through admin-create-user; TempPasswordDialog then shows the password. */
 export function CreateLoginDialog({ target, trigger, defaults }: Props) {
   const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) setPassword(null); // forget it as soon as the dialog closes
-  }
-
   const title =
     target.role === "brand"
       ? `Add member to ${target.brandName}`
       : `Create login for ${target.code}`;
 
   return (
-    <Dialog
-      title={password ? "Login created" : title}
-      trigger={trigger}
-      open={open}
-      onOpenChange={onOpenChange}
-    >
-      {password ? (
-        <TempPassword email={email} password={password} onDone={() => onOpenChange(false)} />
-      ) : (
-        <LoginForm
-          target={target}
-          defaults={defaults}
-          onCreated={(e, pw) => {
-            setEmail(e);
-            setPassword(pw);
-          }}
-        />
-      )}
+    <Dialog title={title} trigger={trigger} open={open} onOpenChange={setOpen}>
+      <LoginForm target={target} defaults={defaults} onCreated={() => setOpen(false)} />
     </Dialog>
   );
 }
@@ -75,7 +50,7 @@ function LoginForm({
 }: {
   target: Target;
   defaults?: Props["defaults"];
-  onCreated: (email: string, password: string) => void;
+  onCreated: () => void;
 }) {
   const create = useCreateLogin();
   const {
@@ -107,7 +82,7 @@ function LoginForm({
             full_name: v.full_name,
             creator_id: target.creatorId,
           };
-    create.mutate(input, { onSuccess: (pw) => onCreated(v.email, pw) });
+    create.mutate(input, { onSuccess: onCreated });
   });
 
   return (
@@ -138,62 +113,5 @@ function LoginForm({
         Create login
       </Button>
     </form>
-  );
-}
-
-function TempPassword({
-  email,
-  password,
-  onDone,
-}: {
-  email: string;
-  password: string;
-  onDone: () => void;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(
-        `Login: https://miracreators.online/login\nEmail: ${email}\nTemporary password: ${password}`,
-      );
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted">
-        Send these on WhatsApp now. The password is shown only once and is not saved anywhere.
-      </p>
-      <dl className="space-y-3 rounded-md bg-inset p-4 text-sm">
-        <div>
-          <dt className="text-xs font-bold text-muted">Email</dt>
-          <dd className="break-all">{email}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-bold text-muted">Temporary password</dt>
-          <dd className="font-mono text-base break-all select-all">{password}</dd>
-        </div>
-      </dl>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Button variant="outline" onClick={copy}>
-          {copied ? (
-            <Check aria-hidden="true" className="size-4" />
-          ) : (
-            <Copy aria-hidden="true" className="size-4" />
-          )}
-          {copied ? "Copied" : "Copy login details"}
-        </Button>
-        <Button variant="solid" onClick={onDone}>
-          Done
-        </Button>
-      </div>
-      <p aria-live="polite" className="sr-only">
-        {copied ? "Login details copied" : ""}
-      </p>
-    </div>
   );
 }

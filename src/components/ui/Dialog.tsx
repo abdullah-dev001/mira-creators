@@ -12,6 +12,8 @@ type Props = {
   onOpenChange?: (open: boolean) => void;
   /** "drawer": full-height panel on the right from 640px (bottom sheet below, like "modal"). */
   variant?: "modal" | "drawer";
+  /** Clicking outside does not close it, and it dims whatever is open underneath. */
+  persistent?: boolean;
   children: ReactNode;
 };
 
@@ -30,14 +32,16 @@ export function Dialog({
   open,
   onOpenChange,
   variant = "modal",
+  persistent,
   children,
 }: Props) {
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <Radix.Trigger asChild>{trigger}</Radix.Trigger>}
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-40 bg-scrim" />
+        <Radix.Overlay className={`fixed inset-0 bg-scrim ${persistent ? "z-50" : "z-40"}`} />
         <Radix.Content
+          onInteractOutside={persistent ? (e) => e.preventDefault() : undefined}
           {...(description ? {} : { "aria-describedby": undefined })}
           className={`fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-2xl border border-border bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-text shadow-pop sm:pb-5 ${placement[variant]}`}
         >

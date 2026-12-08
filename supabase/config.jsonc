@@ -470,7 +470,8 @@
     "submit-lead": { "verify_jwt": false },
     "submit-creator-application": { "verify_jwt": false },
     // Admin only: the gateway checks the JWT, the function checks the caller is an active admin.
-    "admin-create-user": { "verify_jwt": true }
+    "admin-create-user": { "verify_jwt": true },
+    "admin-reset-password": { "verify_jwt": true }
   },
 
   "analytics": {

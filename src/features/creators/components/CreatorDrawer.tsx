@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/Switch";
 import { statusLabel } from "@/components/ui/status";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
+import { ResetPasswordButton } from "@/features/accounts/components/ResetPasswordButton";
 import {
   CREATOR_STATUSES,
   NICHES,
@@ -91,9 +92,12 @@ export function CreatorDrawer({ id, onClose }: Props) {
 function LoginRow({ creator, priv }: { creator: Creator; priv: CreatorPrivate | null }) {
   if (creator.user_id) {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <KeyRound aria-hidden="true" className="size-4" /> Has a login
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <KeyRound aria-hidden="true" className="size-4" /> Has a login
+        </p>
+        <ResetPasswordButton userId={creator.user_id} who={creator.code} />
+      </div>
     );
   }
   return (

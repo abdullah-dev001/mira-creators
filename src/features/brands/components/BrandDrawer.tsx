@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
+import { ResetPasswordButton } from "@/features/accounts/components/ResetPasswordButton";
 import { AdminBrandServices } from "@/features/services/components/AdminBrandServices";
 import {
   useBrand,
@@ -202,6 +203,7 @@ function MembersTab({ brand }: { brand: Brand }) {
                 {m.email} · {m.member_role === "owner" ? "Owner" : "Member"}
                 {m.must_change_password ? " · has not changed temp password" : ""}
               </p>
+              <ResetPasswordButton userId={m.user_id} who={m.full_name ?? m.email} />
             </li>
           ))}
         </ul>

@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { brandKeys } from "@/features/brands/api";
 import { creatorKeys } from "@/features/creators/api";
 import type { CreateUserInput } from "../../../supabase/functions/_shared/create-user";
+import { useTempPassword } from "./temp-password-store";
 
 export type PendingAccount =
   Database["public"]["Functions"]["admin_pending_accounts"]["Returns"][number];
@@ -22,10 +23,15 @@ export const usePendingAccounts = () =>
     },
   });
 
-/** Calls the admin-create-user edge function. The temp password is returned once and never cached. */
+/**
+ * Calls the admin-create-user edge function. The temp password is returned once, handed to the
+ * temp password store (here, so it arrives even if the form has unmounted) and never cached.
+ */
 export function useCreateLogin() {
   const client = useQueryClient();
+  const show = useTempPassword((s) => s.show);
   return useMutation({
+    gcTime: 0,
     mutationFn: async (input: CreateUserInput) => {
       const { data, error } = await supabase.functions.invoke<{
         ok: boolean;
@@ -34,13 +40,37 @@ export function useCreateLogin() {
       if (error || !data?.ok || !data.password) throw new Error("create-login");
       return data.password;
     },
-    onSuccess: (_pw, input) => {
+    onSuccess: (password, input) => {
+      show({ title: "Login created", email: input.email, password });
       if (input.role === "brand") {
         client.invalidateQueries({ queryKey: brandKeys.members(input.brand_id) });
       } else {
         client.invalidateQueries({ queryKey: creatorKeys.all });
         client.invalidateQueries({ queryKey: creatorKeys.detail(input.creator_id) });
       }
+    },
+  });
+}
+
+/** New temp password for a brand or creator login (admin-reset-password edge function). */
+export function useResetPassword() {
+  const client = useQueryClient();
+  const show = useTempPassword((s) => s.show);
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (userId: string) => {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        email?: string;
+        password?: string;
+      }>("admin-reset-password", { body: { user_id: userId } });
+      if (error || !data?.ok || !data.email || !data.password) throw new Error("reset-password");
+      return { email: data.email, password: data.password };
+    },
+    onSuccess: ({ email, password }) => {
+      show({ title: "Password reset", email, password });
+      // Member rows show "has not changed temp password".
+      client.invalidateQueries({ queryKey: brandKeys.all });
     },
   });
 }

@@ -75,6 +75,8 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Tests: `supabase/tests/0008_campaign_creators.test.sql` (+ 0002/0004/0005/0005c/0006 pass), `src/features/campaigns/format.test.ts`. db lint clean; advisors: only leaked password protection (dashboard) + info "unused index". Not checked in a browser.
 - `calc_agency_fee` is a client helper (`calcAgencyFee`) from the project's pct/min; P12 may move it to SQL. Signing date is checked against the server's UTC date. No seed data added (DEV has real data).
 
+**Temp password dialog + admin reset (9 Dec 2026).** The one-time password now lives in `useTempPassword` and is shown by `TempPasswordDialog` (mounted in `ThemedLayout`). New edge function `admin-reset-password` (brand/creator logins only); both admin functions share `_shared/admin-handler.ts`. Check: `sh supabase/tests/admin-functions.sh`. Redeploy: `npx supabase functions deploy admin-create-user admin-reset-password --use-api`.
+
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:
 `update public.profiles set role='admin', status='active' where id = (select id from auth.users where email='YOUR_EMAIL');`

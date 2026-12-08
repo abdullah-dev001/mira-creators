@@ -2,7 +2,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { BRAND_WHATSAPP_URL } from "@/lib/constants";
 import { CampaignPreview } from "./CampaignPreview";
 
 export function Hero() {
@@ -30,7 +29,7 @@ export function Hero() {
             skincare brands, and shows every post, report and invoice on one dashboard.
           </Reveal>
           <Reveal delay={240} className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href={BRAND_WHATSAPP_URL} size="lg" className="flex-1 sm:flex-none">
+            <ButtonLink href="/brief" size="lg" className="flex-1 sm:flex-none">
               Start a campaign
             </ButtonLink>
             <ButtonLink

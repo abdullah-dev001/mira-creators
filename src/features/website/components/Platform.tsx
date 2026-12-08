@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { BRAND_WHATSAPP_URL } from "@/lib/constants";
 
 const FEATURES = [
   { icon: CheckCircle2, title: "Approvals", text: "Creator shortlists, ready for your yes." },
@@ -105,7 +104,7 @@ export function Platform() {
             ))}
           </ul>
           <Reveal delay={200} className="mt-7">
-            <ButtonLink href={BRAND_WHATSAPP_URL} variant="secondary">
+            <ButtonLink href="/brief" variant="secondary">
               Start a campaign
             </ButtonLink>
           </Reveal>

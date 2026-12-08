@@ -3,7 +3,6 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/cn";
-import { CREATOR_WHATSAPP_URL } from "@/lib/constants";
 import { PLATFORM_LABEL, SAMPLE_CREATORS, type CreatorPlatform } from "../content";
 import { PlatformLogo } from "./PlatformLogo";
 
@@ -35,7 +34,7 @@ export function Creators() {
             lead="Brands see every creator as a code with real numbers: niche, city, follower range and engagement."
           />
           <Reveal delay={200}>
-            <ButtonLink href={CREATOR_WHATSAPP_URL}>Join as a creator</ButtonLink>
+            <ButtonLink href="/creators/apply">Join as a creator</ButtonLink>
           </Reveal>
         </div>
         <ul className="mt-11 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

@@ -13,6 +13,11 @@ import {
   Wrench,
 } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { AdminTabsPage } from "@/features/leads/components/AdminTabsPage";
+import { ApplicationsPanel } from "@/features/leads/components/ApplicationsPanel";
+import { LeadsPanel } from "@/features/leads/components/LeadsPanel";
 
 export const Home = () => (
   <PlaceholderPage title="Home" icon={House} message="Your overview will show here." />
@@ -23,11 +28,37 @@ export const Inbox = () => (
 export const Projects = () => (
   <PlaceholderPage title="Campaigns" icon={Folder} message="No projects yet." />
 );
+const Placeholder = ({ icon, message }: { icon: typeof Store; message: string }) => (
+  <Card variant="surface">
+    <EmptyState icon={icon} title={message} />
+  </Card>
+);
+
 export const Brands = () => (
-  <PlaceholderPage title="Brands & leads" icon={Store} message="No brands or leads yet." />
+  <AdminTabsPage
+    title="Brands & leads"
+    tabs={[
+      { value: "leads", label: "Leads", content: <LeadsPanel /> },
+      {
+        value: "brands",
+        label: "Brands",
+        content: <Placeholder icon={Store} message="No brands yet." />,
+      },
+    ]}
+  />
 );
 export const Creators = () => (
-  <PlaceholderPage title="Creators" icon={Users} message="No creators yet." />
+  <AdminTabsPage
+    title="Creators"
+    tabs={[
+      { value: "applications", label: "Applications", content: <ApplicationsPanel /> },
+      {
+        value: "creators",
+        label: "Creators",
+        content: <Placeholder icon={Users} message="No creators yet." />,
+      },
+    ]}
+  />
 );
 export const Social = () => (
   <PlaceholderPage title="Social media" icon={Share2} message="No social media projects yet." />

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/button-classes";
 import { cn } from "@/lib/cn";
-import { BRAND_WHATSAPP_URL, CREATOR_WHATSAPP_URL } from "@/lib/constants";
 import { NAV_LINKS } from "../content";
 
 const bar =
@@ -78,18 +77,14 @@ export function MobileMenu() {
           </a>
         ))}
         <a
-          href={CREATOR_WHATSAPP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/creators/apply"
           onClick={close}
           className={buttonClasses({ variant: "secondary", className: "mt-1.5" })}
         >
           Join as a creator
         </a>
         <a
-          href={BRAND_WHATSAPP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/brief"
           onClick={close}
           className={buttonClasses({ variant: "primary", className: "mt-2" })}
         >

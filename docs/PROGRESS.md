@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P03 are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P03 and Step 5 (website lead capture: parts of P05 + P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -10,7 +10,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P02 Database base + auth
 - [x] P03 App shell
 - [ ] P04 Brands, creators, user management
-- [ ] P05 Services, locked cards, leads
+- [ ] P05 Services, locked cards, leads (leads table + admin Leads page done in Step 5)
 - [ ] P06 Projects core
 - [ ] P07 Influencer campaign flow
 - [ ] P08 Brand portal
@@ -19,7 +19,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [ ] P11 Reports
 - [ ] P12 Money
 - [ ] P13 Notifications + activity
-- [ ] P14 Public website
+- [ ] P14 Public website (/brief, /creators/apply + edge functions done in Step 5)
 - [ ] P15 PWA
 - [ ] P16 Hardening + launch
 
@@ -46,6 +46,12 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 **P03 — app shell (8 Dec 2026).** Shell in `src/components/layout`, menus in `src/app/nav.ts` (add a page there, in `routes.ts` and in `features/<role>/pages.tsx`; a test checks they match). Not checked in a browser.
 - Stubs in `useShellData.ts`: channels (P06), brand name (P04), badges (P10/P13). Bell, search, admin message list are placeholders; brand has no bell on phones (P13).
 - Desktop: bell + user menu only in the rail (D-28). `viewport-fit=cover` is added to `app.html` only. Website markup unchanged; its preload list changed (+2 kB).
+
+**Step 5 — website lead capture (9 Dec 2026).** Migration `0005_website_leads` (`leads`, `creator_applications`; admin select + update of status/follow-up/notes only, no client inserts); `brand_id`/`assigned_to`/`creator_id` are uuids without FK until P04. Edge functions `submit-lead`, `submit-creator-application` on DEV (`verify_jwt` off; origin allowlist, 10 KB cap, honeypot, zod, Turnstile, 10-min duplicate check). Form rules shared by site and functions: `supabase/functions/_shared/forms.ts`.
+- `/brief` and `/creators/apply` prerendered + in sitemap; all "Start a campaign" / "Join as a creator" buttons point there. Turnstile loads only on those pages. Landing markup unchanged except link targets; ~1 kB more JS split into 2 small preloaded chunks.
+- Admin: Brands & leads → Leads tab, Creators → Applications tab (drawer, status, follow-up, notes). `Dialog variant="drawer"` added. Tests: `supabase/tests/0005_website_leads.test.sql`.
+- **Moved to Step 6:** `services` rows, `brand_services`, `service_teasers`, `request_service_demo`, locked cards, "Convert to brand", "Accept → creator row", and the FKs above.
+- Vercel needs `VITE_TURNSTILE_SITE_KEY` (+ the two Supabase vars) before deploy. Redeploy functions with `npx supabase functions deploy submit-lead submit-creator-application --use-api`. Not checked in a browser.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

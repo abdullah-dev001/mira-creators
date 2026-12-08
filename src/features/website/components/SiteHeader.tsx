@@ -2,7 +2,6 @@ import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { BRAND_WHATSAPP_URL, CREATOR_WHATSAPP_URL } from "@/lib/constants";
 import { NAV_LINKS } from "../content";
 import { MobileMenu } from "./MobileMenu";
 
@@ -30,14 +29,14 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2.5">
           <ButtonLink
-            href={CREATOR_WHATSAPP_URL}
+            href="/creators/apply"
             variant="secondary"
             size="sm"
             className="hidden lg:inline-flex"
           >
             Join as a creator
           </ButtonLink>
-          <ButtonLink href={BRAND_WHATSAPP_URL} size="sm" className="hidden sm:inline-flex">
+          <ButtonLink href="/brief" size="sm" className="hidden sm:inline-flex">
             Start a campaign
           </ButtonLink>
           <MobileMenu />

@@ -2,7 +2,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Container } from "@/components/ui/Container";
 import {
-  BRAND_WHATSAPP_URL,
   CONTACT_EMAIL,
   GENERAL_WHATSAPP_URL,
   MAILTO_URL,
@@ -13,7 +12,7 @@ type Props = { title?: string; primaryLabel?: string; primaryUrl?: string };
 export function CtaBand({
   title = "Planning your Eid or lawn launch?",
   primaryLabel = "Start a campaign",
-  primaryUrl = BRAND_WHATSAPP_URL,
+  primaryUrl = "/brief",
 }: Props) {
   return (
     <section
@@ -31,7 +30,7 @@ export function CtaBand({
             {title}
           </Reveal>
           <Reveal as="p" delay={100} className="mt-4 text-[17px] leading-[1.6] text-cream/85">
-            Send us your brief on WhatsApp. We reply with a creator plan and a clear proposal. Or
+            Send us your brief. We reply with a creator plan and a clear proposal. Or
             email{" "}
             <a href={MAILTO_URL} className="font-semibold text-blush underline underline-offset-4">
               {CONTACT_EMAIL}

@@ -136,6 +136,11 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, Component: LandingPage },
       { path: "services/:slug", lazy: () => import("@/features/website/pages/ServicePage") },
+      { path: "brief", lazy: () => import("@/features/website/pages/BriefPage") },
+      {
+        path: "creators/apply",
+        lazy: () => import("@/features/website/pages/CreatorApplyPage"),
+      },
       { path: "*", Component: NotFound },
     ],
   },

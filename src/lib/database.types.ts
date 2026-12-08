@@ -61,6 +61,131 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_applications: {
+        Row: {
+          city: string | null
+          created_at: string
+          creator_id: string | null
+          email: string | null
+          followers: string | null
+          full_name: string
+          id: string
+          instagram_handle: string | null
+          message: string | null
+          niches: string[]
+          notes: string | null
+          phone: string | null
+          status: string
+          tiktok_handle: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          created_at?: string
+          creator_id?: string | null
+          email?: string | null
+          followers?: string | null
+          full_name: string
+          id?: string
+          instagram_handle?: string | null
+          message?: string | null
+          niches?: string[]
+          notes?: string | null
+          phone?: string | null
+          status?: string
+          tiktok_handle?: string | null
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          creator_id?: string | null
+          email?: string | null
+          followers?: string | null
+          full_name?: string
+          id?: string
+          instagram_handle?: string | null
+          message?: string | null
+          niches?: string[]
+          notes?: string | null
+          phone?: string | null
+          status?: string
+          tiktok_handle?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      leads: {
+        Row: {
+          assigned_to: string | null
+          brand_id: string | null
+          budget_range: string | null
+          city: string | null
+          company: string | null
+          created_at: string
+          email: string | null
+          id: string
+          launch_date: string | null
+          message: string | null
+          name: string
+          next_follow_up: string | null
+          notes: string | null
+          page: string | null
+          phone: string | null
+          service_key: Database["public"]["Enums"]["service_key"] | null
+          source: string
+          status: Database["public"]["Enums"]["lead_status"]
+          updated_at: string
+          utm: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          brand_id?: string | null
+          budget_range?: string | null
+          city?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          launch_date?: string | null
+          message?: string | null
+          name: string
+          next_follow_up?: string | null
+          notes?: string | null
+          page?: string | null
+          phone?: string | null
+          service_key?: Database["public"]["Enums"]["service_key"] | null
+          source?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+          utm?: Json | null
+        }
+        Update: {
+          assigned_to?: string | null
+          brand_id?: string | null
+          budget_range?: string | null
+          city?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          launch_date?: string | null
+          message?: string | null
+          name?: string
+          next_follow_up?: string | null
+          notes?: string | null
+          page?: string | null
+          phone?: string | null
+          service_key?: Database["public"]["Enums"]["service_key"] | null
+          source?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+          utm?: Json | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

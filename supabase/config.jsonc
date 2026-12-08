@@ -465,6 +465,12 @@
     // },
   },
 
+  // Public website forms: no user JWT. Protected by origin check, Turnstile, honeypot and zod.
+  "functions": {
+    "submit-lead": { "verify_jwt": false },
+    "submit-creator-application": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

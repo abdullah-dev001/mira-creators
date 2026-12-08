@@ -9,7 +9,14 @@ import { Textarea } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/toast-context";
 import { cn } from "@/lib/cn";
-import { useMyServices, useRequestDemo, useServices, type Service, type ServiceKey } from "../api";
+import {
+  useMyServices,
+  useRequestDemo,
+  useRequestedServices,
+  useServices,
+  type Service,
+  type ServiceKey,
+} from "../api";
 import { ALREADY_REQUESTED, FALLBACK_TEASER, REQUEST_SENT } from "../copy";
 
 type Locked = { service: Service; headline: string; body: string; cta: string };
@@ -18,9 +25,11 @@ type Locked = { service: Service; headline: string; body: string; cta: string };
 export function BrandServices({ compact = false }: { compact?: boolean }) {
   const catalog = useServices();
   const mine = useMyServices();
+  // If this one fails the buttons stay: the database still refuses a duplicate request.
+  const requested = useRequestedServices();
   const [requesting, setRequesting] = useState<Locked | null>(null);
 
-  if (catalog.isPending || mine.isPending) {
+  if (catalog.isPending || mine.isPending || requested.isPending) {
     return (
       <div role="status" aria-label="Loading services" className="space-y-2">
         <Skeleton className="h-11" />
@@ -103,7 +112,11 @@ export function BrandServices({ compact = false }: { compact?: boolean }) {
           <ul className={cn("grid gap-2", !compact && "sm:grid-cols-2")}>
             {shown.map((l) => (
               <li key={l.service.key}>
-                <LockedCard locked={l} onRequest={() => setRequesting(l)} />
+                <LockedCard
+                  locked={l}
+                  requested={requested.data?.includes(l.service.key) ?? false}
+                  onRequest={() => setRequesting(l)}
+                />
               </li>
             ))}
           </ul>
@@ -115,7 +128,15 @@ export function BrandServices({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function LockedCard({ locked, onRequest }: { locked: Locked; onRequest: () => void }) {
+function LockedCard({
+  locked,
+  requested,
+  onRequest,
+}: {
+  locked: Locked;
+  requested: boolean;
+  onRequest: () => void;
+}) {
   return (
     <div className="flex h-full items-start gap-3 rounded-xl border border-dashed border-border p-4">
       <span
@@ -127,15 +148,21 @@ function LockedCard({ locked, onRequest }: { locked: Locked; onRequest: () => vo
       <div className="min-w-0 flex-1 space-y-1">
         <p className="text-sm font-bold">{locked.headline}</p>
         <p className="text-[13px] leading-relaxed text-muted">{locked.body}</p>
-        <button
-          type="button"
-          onClick={onRequest}
-          aria-label={`${locked.cta}: ${locked.service.name}`}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1 text-[13px] font-bold text-accent hover:underline sm:min-h-8"
-        >
-          {locked.cta}
-          <ArrowRight aria-hidden="true" className="size-3.5" />
-        </button>
+        {requested ? (
+          <p className="pt-1 text-[13px] text-muted">
+            Requested ✓ · We'll message you within a day
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={onRequest}
+            aria-label={`${locked.cta}: ${locked.service.name}`}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 text-[13px] font-bold text-accent hover:underline sm:min-h-8"
+          >
+            {locked.cta}
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -153,6 +153,24 @@ select public.t_as('00000000-0000-4000-f000-000000000003');
 select public.t_check(public.request_service_demo('ai_automation') is not null,
   'brand B requests for its own brand');
 
+-- Requested state: own brand's open leads only
+select public.t_check(public.request_service_demo('ugc') is not null, 'brand B also requests ugc');
+select public.t_as('00000000-0000-4000-f000-000000000002');
+select public.t_check(
+  (select array_agg(k) = array['ai_automation']::public.service_key[]
+   from public.my_requested_services() as k),
+  'brand A cannot see brand B requested services');
+set local role postgres;
+update public.leads set status = 'lost'
+  where brand_id = '00000000-0000-4000-d100-00000000000a' and service_key = 'ai_automation';
+set local role authenticated;
+select public.t_check((select count(*) = 0 from public.my_requested_services()),
+  'a won/lost lead is no longer requested');
+set local role postgres;
+update public.leads set status = 'new'
+  where brand_id = '00000000-0000-4000-d100-00000000000a' and service_key = 'ai_automation';
+set local role authenticated;
+
 -- Suspended member of A
 select public.t_as('00000000-0000-4000-f000-000000000005');
 select public.t_raises('select public.request_service_demo(''smm'')', '42501',
@@ -176,9 +194,9 @@ set local role postgres;
 select public.t_check((select count(*) = 1 from public.leads
   where brand_id = '00000000-0000-4000-d100-00000000000a' and source = 'locked_service'
     and service_key = 'ai_automation'), 'exactly one lead for brand A');
-select public.t_check((select count(*) = 1 from public.leads
+select public.t_check((select count(*) = 2 from public.leads
   where brand_id = '00000000-0000-4000-d100-00000000000b' and source = 'locked_service'),
-  'brand B lead is on brand B');
+  'brand B leads are on brand B');
 select public.t_check((select b.name = 'Lead Co' and b.status = 'lead'
   from public.leads l join public.brands b on b.id = l.brand_id
   where l.id = '00000000-0000-4000-b100-000000000002'), 'lead converted to brand and linked');

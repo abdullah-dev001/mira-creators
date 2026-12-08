@@ -654,6 +654,10 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
         }[]
       }
+      my_requested_services: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["service_key"][]
+      }
       request_service_demo: {
         Args: {
           p_message?: string

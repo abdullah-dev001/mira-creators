@@ -15,6 +15,7 @@ export const serviceKeys = {
   catalog: ["services"] as const,
   brand: (brandId: string) => ["brand-services", brandId] as const,
   mine: ["brand-services", "mine"] as const,
+  requested: ["brand-services", "requested"] as const,
 };
 
 export const useServices = () =>
@@ -50,9 +51,21 @@ export const useMyServices = () =>
 export const useBrandServices = (brandId: string) =>
   useQuery({ queryKey: serviceKeys.brand(brandId), queryFn: () => fetchBrandServices(brandId) });
 
+/** Services the signed-in brand has an open lead for (keys only). */
+export const useRequestedServices = () =>
+  useQuery({
+    queryKey: serviceKeys.requested,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_requested_services");
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export type DemoResult = "ok" | "already";
 
 export function useRequestDemo() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: async ({ service, message }: { service: ServiceKey; message: string }) => {
       const { error } = await supabase.rpc("request_service_demo", {
@@ -62,6 +75,14 @@ export function useRequestDemo() {
       if (error?.code === "23505") return "already" as DemoResult;
       if (error) throw error;
       return "ok" as DemoResult;
+    },
+    // "ok" and "already" both mean an open lead exists: show it at once, then confirm.
+    onSuccess: async (_result, { service }) => {
+      await client.cancelQueries({ queryKey: serviceKeys.requested });
+      client.setQueryData<ServiceKey[]>(serviceKeys.requested, (keys = []) =>
+        keys.includes(service) ? keys : [...keys, service],
+      );
+      client.invalidateQueries({ queryKey: serviceKeys.requested });
     },
   });
 }

@@ -1,4 +1,4 @@
-import { Mail } from "lucide-react";
+import { FileText, Mail } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -89,11 +89,22 @@ function campaignBrief(c: MyCampaign) {
 }
 
 /** Brief rows + Mira's notes for this creator. */
-export function CampaignBrief({ campaign: c }: { campaign: MyCampaign }) {
+/** With `emptyText`, an empty brief shows an EmptyState instead of nothing. */
+export function CampaignBrief({
+  campaign: c,
+  emptyText,
+}: {
+  campaign: MyCampaign;
+  emptyText?: string;
+}) {
+  const rows = campaignBrief(c);
+  if (emptyText && rows.length === 0 && !c.brief_override?.trim()) {
+    return <EmptyState icon={FileText} title={emptyText} />;
+  }
   return (
     <>
       <dl className="divide-y divide-border">
-        {campaignBrief(c).map(({ field, value }) => (
+        {rows.map(({ field, value }) => (
           <Detail key={field.name} label={field.label}>
             {field.type === "date" ? formatDate(value) : <PlainText>{value}</PlainText>}
           </Detail>

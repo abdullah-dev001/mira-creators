@@ -190,7 +190,7 @@ export function TaskDetailPage() {
           Brief
         </h2>
         <Card variant="surface" className="space-y-3">
-          <CampaignBrief campaign={c} />
+          <CampaignBrief campaign={c} emptyText="Mira will add the brief here soon" />
         </Card>
       </section>
     </div>
@@ -279,7 +279,7 @@ export function CurrentTaskCard() {
       {next && <DraftUploadDialog task={next} open={upload} onOpenChange={setUpload} />}
       <Dialog title={`Brief · ${c.project_title}`} open={brief} onOpenChange={setBrief}>
         <div className="mt-3 space-y-3">
-          <CampaignBrief campaign={c} />
+          <CampaignBrief campaign={c} emptyText="Mira will add the brief here soon" />
           <Link
             to={`/app/creator/tasks/${c.cc_id}`}
             className="inline-flex text-sm font-semibold text-accent underline underline-offset-2"

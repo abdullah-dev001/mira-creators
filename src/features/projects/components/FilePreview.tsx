@@ -3,21 +3,36 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useFileUrl, type BrandFile } from "../api";
-import { drivePreviewUrl, isDriveUrl } from "../files";
-import { kindLabel } from "../format";
+import { FILE_TYPES, drivePreviewUrl, isDriveUrl, type FileMime } from "../files";
+import { brandFileLabel, kindLabel } from "../format";
 
-type FileLike = Pick<
-  BrandFile,
-  "storage_path" | "external_url" | "mime" | "file_name" | "kind" | "version"
->;
+type FileLike = Pick<BrandFile, "storage_path" | "external_url" | "mime" | "kind" | "version"> & {
+  file_name?: string | null;
+};
+
+type Props = {
+  file: FileLike;
+  download?: boolean;
+  /** Brand-facing: never show the original file name, only "Preview v1" / "Final v1". */
+  brand?: boolean;
+};
 
 /** One file version: Drive embed (videos), image, or PDF link. URLs are signed and short-lived. */
-export function FilePreview({ file, download }: { file: FileLike; download?: boolean }) {
+export function FilePreview({ file, download, brand }: Props) {
+  const label = brand ? brandFileLabel(file.kind, file.version) : null;
+  const ext = FILE_TYPES[file.mime as FileMime];
+  const name = label
+    ? `${label.toLowerCase().replace(/\s+/g, "-")}${ext ? `.${ext}` : ""}`
+    : (file.file_name ?? null);
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted">
-        v{file.version} · {kindLabel(file.kind)}
-        {file.file_name ? ` · ${file.file_name}` : ""}
+        {label ?? (
+          <>
+            v{file.version} · {kindLabel(file.kind)}
+            {file.file_name ? ` · ${file.file_name}` : ""}
+          </>
+        )}
       </p>
       {file.external_url ? (
         <DriveFile url={file.external_url} />
@@ -25,7 +40,8 @@ export function FilePreview({ file, download }: { file: FileLike; download?: boo
         <StoredFile
           path={file.storage_path}
           mime={file.mime}
-          name={file.file_name}
+          name={name}
+          alt={label ?? file.file_name ?? "Deliverable image"}
           download={download}
         />
       ) : null}
@@ -76,11 +92,13 @@ function StoredFile({
   path,
   mime,
   name,
+  alt,
   download,
 }: {
   path: string;
   mime: string | null;
   name: string | null;
+  alt: string;
   download?: boolean;
 }) {
   const url = useFileUrl(path);
@@ -93,7 +111,7 @@ function StoredFile({
         <a href={url.data} target="_blank" rel="noopener noreferrer">
           <img
             src={url.data}
-            alt={name ?? "Deliverable image"}
+            alt={alt}
             loading="lazy"
             className="max-h-80 w-full rounded-md border border-border bg-inset object-contain"
           />

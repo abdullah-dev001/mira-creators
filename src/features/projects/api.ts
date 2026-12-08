@@ -58,7 +58,6 @@ export type BrandFile = {
   storage_path: string | null;
   external_url: string | null;
   mime: string | null;
-  file_name: string | null;
   created_at: string;
 };
 type BrandRow = Functions["brand_deliverables"]["Returns"][number];

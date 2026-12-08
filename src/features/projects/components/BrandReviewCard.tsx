@@ -44,7 +44,7 @@ export function BrandReviewCard({
         </div>
         <StatusBadge status={d.status as DeliverableStatus} />
       </div>
-      {latest && <FilePreview file={latest} />}
+      {latest && <FilePreview file={latest} brand />}
       {d.caption && <PlainText>{d.caption}</PlainText>}
       {d.brand_feedback && !waiting && (
         <div className="space-y-1">

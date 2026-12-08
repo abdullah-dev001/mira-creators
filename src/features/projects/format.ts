@@ -23,6 +23,10 @@ const KIND_LABELS: Record<string, string> = {
 };
 export const kindLabel = (kind: string) => KIND_LABELS[kind] ?? statusLabel(kind);
 
+/** What a brand sees instead of a file name: "Preview v1", "Final v2". */
+export const brandFileLabel = (kind: string, version: number) =>
+  `${kind === "final" ? "Final" : "Preview"} v${version}`;
+
 export const platformLabel = (p: string | null) =>
   p ? ({ tiktok: "TikTok", youtube: "YouTube" } as Record<string, string>)[p] ?? statusLabel(p) : null;
 

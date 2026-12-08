@@ -164,6 +164,8 @@ select public.t_check((select jsonb_array_length(files) = 1
   and files -> 0 ->> 'kind' = 'preview_watermarked'
   and files::text not like '%drive.google.com%' from public.brand_deliverables()),
   'brand gets only the preview file, never the creator Drive link');
+select public.t_check((select files::text not like '%file_name%' and files::text not like '%reel.png%'
+  from public.brand_deliverables()), 'brand never receives original file names');
 select public.t_check((select count(*) = 1 from storage.objects where bucket_id = 'deliverables'),
   'brand A reads only its preview object');
 select public.t_check((select count(*) = 0 from storage.objects where bucket_id = 'deliverables'

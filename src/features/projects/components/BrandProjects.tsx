@@ -219,7 +219,7 @@ function LibraryCard({ d }: { d: BrandDeliverable }) {
         <StatusBadge status={d.status as DeliverableStatus} />
       </div>
       {shown.map((f) => (
-        <FilePreview key={f.id} file={f} download={f.kind === "final"} />
+        <FilePreview key={f.id} file={f} download={f.kind === "final"} brand />
       ))}
       {d.published_url && /^https:\/\//.test(d.published_url) && (
         <a

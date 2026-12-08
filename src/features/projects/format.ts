@@ -1,0 +1,35 @@
+import { statusLabel } from "@/components/ui/status";
+import { serviceLabel } from "@/features/leads/format";
+import type { ServiceKey } from "@/features/services/api";
+
+export const SERVICE_KEYS: ServiceKey[] = [
+  "influencer",
+  "smm",
+  "ugc",
+  "ai_automation",
+  "shopify",
+  "web_dev",
+  "app_dev",
+];
+export const TECH_SERVICES: ServiceKey[] = ["ai_automation", "shopify", "web_dev", "app_dev"];
+
+export const serviceName = (key: ServiceKey) => serviceLabel(key) ?? statusLabel(key);
+
+const KIND_LABELS: Record<string, string> = {
+  story_set: "Story set",
+  ugc_video: "UGC video",
+  static_design: "Static design",
+  preview_watermarked: "Watermarked preview",
+};
+export const kindLabel = (kind: string) => KIND_LABELS[kind] ?? statusLabel(kind);
+
+export const platformLabel = (p: string | null) =>
+  p ? ({ tiktok: "TikTok", youtube: "YouTube" } as Record<string, string>)[p] ?? statusLabel(p) : null;
+
+/** Value for <input type="datetime-local"> from an ISO timestamp (local time). */
+export function toLocalInput(iso: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

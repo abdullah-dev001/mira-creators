@@ -412,6 +412,149 @@ export type Database = {
           },
         ]
       }
+      deliverable_files: {
+        Row: {
+          created_at: string
+          deliverable_id: string
+          external_url: string | null
+          file_name: string | null
+          id: string
+          kind: string
+          mime: string | null
+          note: string | null
+          size_bytes: number | null
+          storage_path: string | null
+          uploaded_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deliverable_id: string
+          external_url?: string | null
+          file_name?: string | null
+          id?: string
+          kind?: string
+          mime?: string | null
+          note?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+          uploaded_by?: string | null
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          deliverable_id?: string
+          external_url?: string | null
+          file_name?: string | null
+          id?: string
+          kind?: string
+          mime?: string | null
+          note?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+          uploaded_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverable_files_deliverable_id_fkey"
+            columns: ["deliverable_id"]
+            isOneToOne: false
+            referencedRelation: "deliverables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliverable_files_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deliverables: {
+        Row: {
+          brand_feedback: string | null
+          campaign_creator_id: string | null
+          caption: string | null
+          created_at: string
+          current_version: number
+          due_date: string | null
+          id: string
+          internal_feedback: string | null
+          kind: string
+          platform: Database["public"]["Enums"]["platform"] | null
+          project_id: string
+          published_at: string | null
+          published_url: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          scheduled_for: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_feedback?: string | null
+          campaign_creator_id?: string | null
+          caption?: string | null
+          created_at?: string
+          current_version?: number
+          due_date?: string | null
+          id?: string
+          internal_feedback?: string | null
+          kind?: string
+          platform?: Database["public"]["Enums"]["platform"] | null
+          project_id: string
+          published_at?: string | null
+          published_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scheduled_for?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          brand_feedback?: string | null
+          campaign_creator_id?: string | null
+          caption?: string | null
+          created_at?: string
+          current_version?: number
+          due_date?: string | null
+          id?: string
+          internal_feedback?: string | null
+          kind?: string
+          platform?: Database["public"]["Enums"]["platform"] | null
+          project_id?: string
+          published_at?: string | null
+          published_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scheduled_for?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverables_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliverables_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           assigned_to: string | null
@@ -540,6 +683,131 @@ export type Database = {
         }
         Relationships: []
       }
+      project_stage_history: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          from_stage: string | null
+          id: string
+          project_id: string
+          to_stage: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          from_stage?: string | null
+          id?: string
+          project_id: string
+          to_stage: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          from_stage?: string | null
+          id?: string
+          project_id?: string
+          to_stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_stage_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_stage_history_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          agency_fee_min: number
+          agency_fee_pct: number
+          archived_at: string | null
+          brand_id: string
+          brief: NonNullable<Json>
+          budget_creator_fees: number | null
+          created_at: string
+          due_date: string | null
+          id: string
+          internal_notes: string | null
+          owner_id: string | null
+          service_key: Database["public"]["Enums"]["service_key"]
+          slug: string
+          stage: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["project_status"]
+          title: string
+          updated_at: string
+          visible_to_brand: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          agency_fee_min?: number
+          agency_fee_pct?: number
+          archived_at?: string | null
+          brand_id: string
+          brief?: NonNullable<Json>
+          budget_creator_fees?: number | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          internal_notes?: string | null
+          owner_id?: string | null
+          service_key: Database["public"]["Enums"]["service_key"]
+          slug: string
+          stage: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          title: string
+          updated_at?: string
+          visible_to_brand?: boolean
+        }
+        Update: {
+          agency_fee_min?: number
+          agency_fee_pct?: number
+          archived_at?: string | null
+          brand_id?: string
+          brief?: NonNullable<Json>
+          budget_creator_fees?: number | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          internal_notes?: string | null
+          owner_id?: string | null
+          service_key?: Database["public"]["Enums"]["service_key"]
+          slug?: string
+          stage?: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          title?: string
+          updated_at?: string
+          visible_to_brand?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_teasers: {
         Row: {
           body: string | null
@@ -654,9 +922,49 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
         }[]
       }
+      admin_project_internal: {
+        Args: { p_project: string }
+        Returns: {
+          agency_fee_min: number
+          agency_fee_pct: number
+          budget_creator_fees: number
+          internal_notes: string
+        }[]
+      }
+      brand_deliverables: {
+        Args: { p_project?: string }
+        Returns: {
+          brand_feedback: string
+          caption: string
+          current_version: number
+          due_date: string
+          files: Json
+          id: string
+          kind: string
+          platform: Database["public"]["Enums"]["platform"]
+          project_id: string
+          project_slug: string
+          project_title: string
+          published_at: string
+          published_url: string
+          reviewed_at: string
+          scheduled_for: string
+          status: string
+          title: string
+          updated_at: string
+        }[]
+      }
+      brand_review_deliverable: {
+        Args: { p_decision: string; p_deliverable: string; p_feedback?: string }
+        Returns: string
+      }
       my_requested_services: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["service_key"][]
+      }
+      project_stages: {
+        Args: { p_service: Database["public"]["Enums"]["service_key"] }
+        Returns: string[]
       }
       request_service_demo: {
         Args: {

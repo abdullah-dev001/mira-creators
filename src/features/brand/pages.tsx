@@ -1,8 +1,13 @@
-import { ChartNoAxesColumn, CheckSquare, FileText, House, Library as LibraryIcon, Megaphone, MessageSquare, User } from "lucide-react";
+import { ChartNoAxesColumn, CheckSquare, FileText, House, MessageSquare, User } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BrandServices, ServicesPanel } from "@/features/services/components/BrandServices";
+import {
+  BrandProjectPage,
+  BrandProjectsList,
+  ContentLibrary,
+} from "@/features/projects/components/BrandProjects";
 
 export const Home = () => (
   <>
@@ -19,15 +24,12 @@ export const Home = () => (
 export const Approvals = () => (
   <PlaceholderPage title="Approvals" icon={CheckSquare} message="Nothing to approve." />
 );
-export const Campaigns = () => (
-  <PlaceholderPage title="Campaigns" icon={Megaphone} message="No campaigns yet." />
-);
+export const Campaigns = BrandProjectsList;
+export const CampaignDetail = BrandProjectPage;
 export const Reports = () => (
   <PlaceholderPage title="Reports" icon={ChartNoAxesColumn} message="No reports yet." />
 );
-export const Library = () => (
-  <PlaceholderPage title="Content library" icon={LibraryIcon} message="No content yet." />
-);
+export const Library = ContentLibrary;
 export const Invoices = () => (
   <PlaceholderPage title="Invoices" icon={FileText} message="No invoices yet." />
 );

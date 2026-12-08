@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P05 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P06 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -11,7 +11,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P03 App shell
 - [x] P04 Brands, creators, user management
 - [x] P05 Services, locked cards, leads
-- [ ] P06 Projects core
+- [x] P06 Projects core
 - [ ] P07 Influencer campaign flow
 - [ ] P08 Brand portal
 - [ ] P09 Creator portal
@@ -63,6 +63,11 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Tests: `supabase/tests/0005c_services_creator_admin.test.sql` (+ 0002, 0004, 0005 pass). Lint + advisors clean except leaked password protection (dashboard). Not checked in a browser.
 - Locked = no `active` row (paused/ended services show as locked cards). A brand user in more than one brand cannot request demos (RPC refuses). Active services have no project link yet (P06).
 - Hiding a teaser shows the default copy for that service; it does not hide the card.
+
+**P06 — projects core (9 Dec 2026).** Migrations `0006_projects` (projects, stage history trigger, `project_stages()`, `valid_stage`, `can_see_project`, `admin_project_internal`), `0007_deliverables_storage` (deliverables, deliverable_files, private `deliverables` + `creator-samples` buckets, `brand_deliverables`, `brand_review_deliverable`). Admin: Campaigns / Social media / UGC orders / Tech projects lists, 4-step wizard (briefs in `features/projects/briefs.ts`), project page (clickable StageBar + confirm, Overview with "Mira only" fees/notes, Deliverables list/calendar + drawer, Files). Brand: Campaigns list + detail (approve / request changes, optimistic), Content library. Sidebar channels are live.
+- Fees + internal notes are not granted to clients (admin RPC). Deliverables/files tables are admin-only; brands read only via `brand_deliverables()` (sent/approved/published, preview/final files only, no internal feedback or creator ids). Storage reads checked per object; file type/size taken from the stored object; Drive-only https links (D-35).
+- Tests: `supabase/tests/0006_projects_deliverables.test.sql` (+ 0002/0004/0005/0005c pass), `src/features/projects/files.test.ts`. Lint clean; advisors: only leaked password protection (dashboard) + info "unused index". Not checked in a browser.
+- Signed URLs last 10 min (cached 8). Creator access to deliverables + `creator-samples` brand read come with 0008. Activity/Money tabs are placeholders (P12/P13).
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

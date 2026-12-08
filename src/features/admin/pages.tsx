@@ -1,15 +1,11 @@
 import {
   ChartNoAxesColumn,
-  Folder,
   House,
   MessageSquare,
   Settings as SettingsIcon,
-  Share2,
   Store,
   User,
-  Video,
   Wallet,
-  Wrench,
 } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
@@ -20,6 +16,9 @@ import { LeadsPanel } from "@/features/leads/components/LeadsPanel";
 import { PendingAccountsPanel } from "@/features/accounts/components/PendingAccountsPanel";
 import { BrandsPanel } from "@/features/brands/components/BrandsPanel";
 import { CreatorsPanel } from "@/features/creators/components/CreatorsPanel";
+import { AdminProjectPage } from "@/features/projects/components/AdminProjectPage";
+import { ProjectsPanel } from "@/features/projects/components/ProjectsPanel";
+import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
 
 export const Home = () => (
   <PlaceholderPage title="Home" icon={House} message="Your overview will show here." />
@@ -28,8 +27,12 @@ export const Inbox = () => (
   <PlaceholderPage title="Inbox" icon={MessageSquare} message="No messages yet." />
 );
 export const Projects = () => (
-  <PlaceholderPage title="Campaigns" icon={Folder} message="No projects yet." />
+  <>
+    <h1 className="mb-4 text-h2 sm:sr-only">Campaigns</h1>
+    <ProjectsPanel services={SERVICE_KEYS} />
+  </>
 );
+export const ProjectDetail = AdminProjectPage;
 const Placeholder = ({ icon, message }: { icon: typeof Store; message: string }) => (
   <Card variant="surface">
     <EmptyState icon={icon} title={message} />
@@ -55,13 +58,22 @@ export const Creators = () => (
   />
 );
 export const Social = () => (
-  <PlaceholderPage title="Social media" icon={Share2} message="No social media projects yet." />
+  <>
+    <h1 className="mb-4 text-h2 sm:sr-only">Social media</h1>
+    <ProjectsPanel services={["smm"]} newLabel="New SMM project" />
+  </>
 );
 export const Ugc = () => (
-  <PlaceholderPage title="UGC orders" icon={Video} message="No UGC orders yet." />
+  <>
+    <h1 className="mb-4 text-h2 sm:sr-only">UGC orders</h1>
+    <ProjectsPanel services={["ugc"]} newLabel="New UGC order" />
+  </>
 );
 export const Tech = () => (
-  <PlaceholderPage title="Tech projects" icon={Wrench} message="No tech projects yet." />
+  <>
+    <h1 className="mb-4 text-h2 sm:sr-only">Tech projects</h1>
+    <ProjectsPanel services={TECH_SERVICES} newLabel="New tech project" />
+  </>
 );
 export const Reports = () => (
   <PlaceholderPage title="Reports" icon={ChartNoAxesColumn} message="No reports yet." />

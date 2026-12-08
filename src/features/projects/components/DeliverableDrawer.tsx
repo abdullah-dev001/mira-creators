@@ -1,0 +1,224 @@
+import { Send, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { IconButton } from "@/components/ui/IconButton";
+import { Textarea } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Tabs } from "@/components/ui/Tabs";
+import { statusLabel } from "@/components/ui/status";
+import { useToast } from "@/components/ui/toast-context";
+import { PlainText } from "@/features/leads/components/parts";
+import {
+  BRAND_FILE_KINDS,
+  DELIVERABLE_STATUSES,
+  useDeleteFile,
+  useUpdateDeliverable,
+  type DeliverablePatch,
+  type DeliverableStatus,
+  type DeliverableWithFiles,
+  type FileKind,
+  type ProjectRow,
+} from "../api";
+import { kindLabel, platformLabel } from "../format";
+import { AddFileForm } from "./AddFileForm";
+import { DeliverableForm } from "./DeliverableForm";
+import { FilePreview } from "./FilePreview";
+
+type Props = {
+  project: ProjectRow;
+  deliverable: DeliverableWithFiles | null;
+  onClose: () => void;
+};
+
+export function DeliverableDrawer({ project, deliverable, onClose }: Props) {
+  return (
+    <Dialog
+      variant="drawer"
+      title={deliverable?.title ?? "Deliverable"}
+      open={Boolean(deliverable)}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      {deliverable && <Detail key={deliverable.id} project={project} d={deliverable} />}
+    </Dialog>
+  );
+}
+
+function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }) {
+  const [tab, setTab] = useState("files");
+  const update = useUpdateDeliverable(project.id);
+  const toast = useToast();
+  const save = (patch: DeliverablePatch, done: string, after?: () => void) =>
+    update.mutate(
+      { id: d.id, patch },
+      {
+        onSuccess: () => {
+          toast(done, "success");
+          after?.();
+        },
+        onError: () => toast("Could not save. Try again.", "danger"),
+      },
+    );
+  const brandReady = d.deliverable_files.some((f) => BRAND_FILE_KINDS.includes(f.kind as FileKind));
+  const sent = ["sent_to_brand", "approved_brand", "published"].includes(d.status);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <StatusBadge status={d.status as DeliverableStatus} />
+        <span>
+          {[kindLabel(d.kind), platformLabel(d.platform), d.current_version ? `v${d.current_version}` : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </div>
+
+      {d.brand_feedback && (
+        <div className="space-y-1.5">
+          <p className="text-[13px] font-semibold">Brand feedback</p>
+          <PlainText>{d.brand_feedback}</PlainText>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <Field label="Status">
+            {(c) => (
+              <Select
+                {...c}
+                value={d.status}
+                disabled={update.isPending}
+                onChange={(e) => save({ status: e.target.value }, "Status updated")}
+              >
+                {DELIVERABLE_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {statusLabel(s)}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+        {!sent && (
+          <Button
+            variant="solid"
+            disabled={!brandReady}
+            loading={update.isPending}
+            onClick={() => save({ status: "sent_to_brand" }, "Sent to brand")}
+          >
+            <Send aria-hidden="true" className="size-4" />
+            Send to brand
+          </Button>
+        )}
+      </div>
+      {!sent && !brandReady && (
+        <p className="-mt-3 text-[13px] text-muted">
+          Add a watermarked preview or final file (videos: a link from Mira's own Drive) before
+          sending.
+        </p>
+      )}
+
+      <Tabs
+        label="Deliverable sections"
+        value={tab}
+        onValueChange={setTab}
+        tabs={[
+          { value: "files", label: "Files", content: <FilesSection project={project} d={d} /> },
+          {
+            value: "details",
+            label: "Details",
+            content: (
+              <DeliverableForm
+                key={d.updated_at}
+                deliverable={d}
+                submitLabel="Save"
+                pending={update.isPending}
+                onSubmit={(v) => save(v, "Saved")}
+              />
+            ),
+          },
+          {
+            value: "internal",
+            label: "Internal",
+            content: <InternalFeedback d={d} pending={update.isPending} onSave={save} />,
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function FilesSection({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }) {
+  const remove = useDeleteFile(project.id);
+  const toast = useToast();
+  return (
+    <div className="space-y-5">
+      <AddFileForm projectId={project.id} deliverable={d} />
+      {d.deliverable_files.length === 0 ? (
+        <EmptyState title="No files yet." />
+      ) : (
+        <ul className="space-y-4">
+          {d.deliverable_files.map((f) => (
+            <li key={f.id} className="flex gap-2 rounded-md border border-border p-3">
+              <div className="min-w-0 flex-1">
+                <FilePreview file={f} />
+                {f.note && <p className="mt-2 text-xs text-muted">{f.note}</p>}
+              </div>
+              <IconButton
+                aria-label={`Delete v${f.version} ${kindLabel(f.kind)}`}
+                disabled={remove.isPending}
+                onClick={() =>
+                  remove.mutate(f, {
+                    onSuccess: () => toast("File removed", "success"),
+                    onError: () => toast("Could not remove the file.", "danger"),
+                  })
+                }
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
+              </IconButton>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function InternalFeedback({
+  d,
+  pending,
+  onSave,
+}: {
+  d: DeliverableWithFiles;
+  pending: boolean;
+  onSave: (patch: DeliverablePatch, done: string) => void;
+}) {
+  const [value, setValue] = useState(d.internal_feedback ?? "");
+  return (
+    <div className="space-y-3">
+      <Field label="Internal feedback" hint="Mira only. Brands never see this.">
+        {(c) => (
+          <Textarea
+            {...c}
+            rows={5}
+            maxLength={4000}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        )}
+      </Field>
+      <Button
+        variant="solid"
+        fullWidth
+        loading={pending}
+        disabled={value === (d.internal_feedback ?? "")}
+        onClick={() => onSave({ internal_feedback: value.trim() || null }, "Saved")}
+      >
+        Save feedback
+      </Button>
+    </div>
+  );
+}

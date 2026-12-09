@@ -1125,6 +1125,210 @@ export type Database = {
           },
         ]
       }
+      report_files: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          report_id: string
+          sort: number
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          report_id: string
+          sort?: number
+          storage_path: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          report_id?: string
+          sort?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_files_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_metrics: {
+        Row: {
+          campaign_creator_id: string | null
+          comments: number | null
+          created_at: string
+          deliverable_id: string | null
+          id: string
+          impressions: number | null
+          internal_cost: number | null
+          label: string | null
+          likes: number | null
+          link_clicks: number | null
+          notes: string | null
+          platform: Database["public"]["Enums"]["platform"] | null
+          profile_visits: number | null
+          promo_orders: number | null
+          promo_revenue: number | null
+          reach: number | null
+          report_id: string
+          saves: number | null
+          shares: number | null
+          sort: number
+          updated_at: string
+          views: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_creator_id?: string | null
+          comments?: number | null
+          created_at?: string
+          deliverable_id?: string | null
+          id?: string
+          impressions?: number | null
+          internal_cost?: number | null
+          label?: string | null
+          likes?: number | null
+          link_clicks?: number | null
+          notes?: string | null
+          platform?: Database["public"]["Enums"]["platform"] | null
+          profile_visits?: number | null
+          promo_orders?: number | null
+          promo_revenue?: number | null
+          reach?: number | null
+          report_id: string
+          saves?: number | null
+          shares?: number | null
+          sort?: number
+          updated_at?: string
+          views?: number | null
+        }
+        Update: {
+          campaign_creator_id?: string | null
+          comments?: number | null
+          created_at?: string
+          deliverable_id?: string | null
+          id?: string
+          impressions?: number | null
+          internal_cost?: number | null
+          label?: string | null
+          likes?: number | null
+          link_clicks?: number | null
+          notes?: string | null
+          platform?: Database["public"]["Enums"]["platform"] | null
+          profile_visits?: number | null
+          promo_orders?: number | null
+          promo_revenue?: number | null
+          reach?: number | null
+          report_id?: string
+          saves?: number | null
+          shares?: number | null
+          sort?: number
+          updated_at?: string
+          views?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_metrics_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_metrics_deliverable_id_fkey"
+            columns: ["deliverable_id"]
+            isOneToOne: false
+            referencedRelation: "deliverables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_metrics_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          billed_creator_fees: number | null
+          billed_mira_fee: number | null
+          created_at: string
+          highlights: NonNullable<Json>
+          id: string
+          pdf_path: string | null
+          period_end: string
+          period_start: string
+          project_id: string
+          published_at: string | null
+          published_by: string | null
+          status: string
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          billed_creator_fees?: number | null
+          billed_mira_fee?: number | null
+          created_at?: string
+          highlights?: NonNullable<Json>
+          id?: string
+          pdf_path?: string | null
+          period_end: string
+          period_start: string
+          project_id: string
+          published_at?: string | null
+          published_by?: string | null
+          status?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          billed_creator_fees?: number | null
+          billed_mira_fee?: number | null
+          created_at?: string
+          highlights?: NonNullable<Json>
+          id?: string
+          pdf_path?: string | null
+          period_end?: string
+          period_start?: string
+          project_id?: string
+          published_at?: string | null
+          published_by?: string | null
+          status?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_published_by_fkey"
+            columns: ["published_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_teasers: {
         Row: {
           body: string | null
@@ -1301,7 +1505,63 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      report_metrics_calc: {
+        Row: {
+          billed_cpv: number | null
+          billed_fee: number | null
+          billed_roas: number | null
+          campaign_creator_id: string | null
+          comments: number | null
+          created_at: string | null
+          deliverable_id: string | null
+          engagement_rate: number | null
+          engagements: number | null
+          id: string | null
+          impressions: number | null
+          internal_cost: number | null
+          internal_cpv: number | null
+          internal_roas: number | null
+          label: string | null
+          likes: number | null
+          link_clicks: number | null
+          notes: string | null
+          platform: Database["public"]["Enums"]["platform"] | null
+          profile_visits: number | null
+          promo_orders: number | null
+          promo_revenue: number | null
+          reach: number | null
+          report_id: string | null
+          saves: number | null
+          shares: number | null
+          sort: number | null
+          updated_at: string | null
+          views: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "report_metrics_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_metrics_deliverable_id_fkey"
+            columns: ["deliverable_id"]
+            isOneToOne: false
+            referencedRelation: "deliverables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_metrics_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       admin_accept_application: {
@@ -1462,6 +1722,84 @@ export type Database = {
           instagram_url: string
           logo_url: string
           name: string
+        }[]
+      }
+      brand_report: {
+        Args: { p_report: string }
+        Returns: {
+          billed_creator_fees: number
+          billed_mira_fee: number
+          billed_total: number
+          brand_name: string
+          cost_per_creator: number
+          cpv: number
+          creators: number
+          engagement_rate: number
+          engagements: number
+          has_pdf: boolean
+          highlights: Json
+          id: string
+          impressions: number
+          link_clicks: number
+          period_end: string
+          period_start: string
+          posts: number
+          project_id: string
+          project_title: string
+          promo_orders: number
+          promo_revenue: number
+          published_at: string
+          reach: number
+          roas: number
+          status: string
+          summary: string
+          title: string
+          views: number
+        }[]
+      }
+      brand_report_files: {
+        Args: { p_report: string }
+        Returns: {
+          caption: string
+          id: string
+          storage_path: string
+        }[]
+      }
+      brand_report_metrics: {
+        Args: { p_report: string }
+        Returns: {
+          comments: number
+          cpv: number
+          creator_fee: number
+          engagement_rate: number
+          id: string
+          impressions: number
+          label: string
+          likes: number
+          link_clicks: number
+          platform: Database["public"]["Enums"]["platform"]
+          post_url: string
+          profile_visits: number
+          promo_orders: number
+          promo_revenue: number
+          reach: number
+          roas: number
+          saves: number
+          shares: number
+          views: number
+        }[]
+      }
+      brand_report_pdf: { Args: { p_report: string }; Returns: string }
+      brand_reports_page: {
+        Args: { p_cursor?: Json; p_limit?: number; p_project?: string }
+        Returns: {
+          id: string
+          period_end: string
+          period_start: string
+          project_id: string
+          project_title: string
+          published_at: string
+          title: string
         }[]
       }
       brand_review_counts: {

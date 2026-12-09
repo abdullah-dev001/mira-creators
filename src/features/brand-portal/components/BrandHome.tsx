@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, CheckSquare, ChevronRight, FileText, Folder } from "lucide-react";
+import { CheckSquare, ChevronRight, FileText, Folder } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -16,6 +16,7 @@ import {
   useStageMap,
 } from "@/features/projects/api";
 import { serviceName } from "@/features/projects/format";
+import { LatestReportCard } from "@/features/reports/components/BrandReports";
 import { ServicesPanel } from "@/features/services/components/BrandServices";
 import { flatRows } from "@/lib/pagination";
 
@@ -42,10 +43,7 @@ export function BrandHome() {
           <NeedsAction />
           <ActiveProjects />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card variant="surface" className="space-y-1">
-              <h2 className={cardTitle}>Latest report</h2>
-              <EmptyState icon={ChartNoAxesColumn} title="Your first report will show here." />
-            </Card>
+            <LatestReportCard />
             <Card variant="surface" className="space-y-1">
               <h2 className={cardTitle}>Invoices</h2>
               <EmptyState icon={FileText} title="No unpaid invoices." />
@@ -109,10 +107,7 @@ function NeedsAction() {
         <ul className="divide-y divide-border">
           {items.map((i) => (
             <li key={i.key}>
-              <Link
-                to={i.to}
-                className="flex min-h-14 items-center gap-3 py-2 hover:text-accent"
-              >
+              <Link to={i.to} className="flex min-h-14 items-center gap-3 py-2 hover:text-accent">
                 <span className="grid size-9 shrink-0 place-items-center rounded-md bg-chip text-chip-fg">
                   <CheckSquare aria-hidden="true" className="size-4" />
                 </span>
@@ -160,7 +155,10 @@ function ActiveProjects() {
         <ul className="divide-y divide-border">
           {active.map((p) => (
             <li key={p.id}>
-              <Link to={`/app/brand/campaigns/${p.id}`} className="block space-y-2 py-3 hover:text-accent">
+              <Link
+                to={`/app/brand/campaigns/${p.id}`}
+                className="block space-y-2 py-3 hover:text-accent"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{p.title}</span>

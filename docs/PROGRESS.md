@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P10 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P11 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -16,7 +16,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P08 Brand portal
 - [x] P09 Creator portal
 - [x] P10 Messages
-- [ ] P11 Reports
+- [x] P11 Reports
 - [ ] P12 Money
 - [ ] P13 Notifications + activity
 - [ ] P14 Public website (/brief, /creators/apply + edge functions done in Step 5)
@@ -95,6 +95,11 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 
 **Searchable pickers (9 Dec 2026).** Migration `0012_pickers`: admin-only `admin_creator_picker(search, status, unlinked, cursor, limit)` (code, city, legal name, handle; keyset on code; limit 1..100) + trigram indexes. `AsyncPicker` (combobox, debounced DB search, 20 a page, "More results") with `BrandPicker` / `CreatorPicker`; used in New project, Projects brand filter, Approve account (brand + unlinked creator). `useBrandOptions`/`useUnlinkedCreators` removed. Creators list + Add creators dialog search code/city in the DB.
 - Library, approvals, invites, tasks and pending accounts were already keyset-paginated (0011). Still bounded/unpaginated: brand team, per-project campaign creators, `brand_shortlist_projects` (brand's own campaign select). Tests: `supabase/tests/0012_pickers.test.sql`.
+
+**P11 — reports (9 Dec 2026).** Migration `0013_reports`: `reports` (billed_creator_fees / billed_mira_fee "as invoiced", PDF path, publish stamps), `report_metrics` (schema.md `spend` → Mira-only `internal_cost`; ≤300 rows), `report_files` (≤30), admin view `report_metrics_calc` (billed vs internal CPV/ROAS), private bucket `reports` (JPEG/PDF ≤10 MB), brand RPCs `brand_reports_page` / `brand_report` / `brand_report_metrics` / `brand_report_files` / `brand_report_pdf`. Brand cost metrics use only billed amounts (D-43); labels are creator codes, post link once published; published reports are frozen (unpublish to edit) and the database refuses publishing without the stored PDF.
+- Admin: project → Reports tab (`?tab=reports&report=id`): header + billed amounts ("Fill from project"), rows (dialog), CSV import (2 MB, column whitelist, zod, preview with row errors) / template / export (formula-safe), screenshots (re-encoded JPEG, no EXIF), Preview = brand RPC data, Publish → `@react-pdf/renderer` PDF (lazy chunk, static Fraunces/DM Sans woff) → bucket. Menu Reports lists all. Brand: Reports list, `/reports/:id` (KPIs, bars, per-creator table, screenshots, PDF via 60 s signed link), Home "Latest report".
+- Tests: `supabase/tests/0013_reports.test.sql` (isolation, drafts hidden, no non-admin writes, anon nothing, no internal fields + billed-only costs), `src/features/reports/reports.test.ts`. db lint clean; advisors: only leaked password protection. Not checked in a browser.
+- Numbers use en-IN grouping like `formatPKR` (D-26: ICU en-PK groups by thousands). No DB reset (DEV has real data). Report notifications: P13. The render chunk is ~470 kB gzip, loaded only on Publish.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

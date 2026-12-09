@@ -1,11 +1,4 @@
-import {
-  ChartNoAxesColumn,
-  House,
-  Settings as SettingsIcon,
-  Store,
-  User,
-  Wallet,
-} from "lucide-react";
+import { House, Settings as SettingsIcon, Store, User, Wallet } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,6 +10,7 @@ import { BrandsPanel } from "@/features/brands/components/BrandsPanel";
 import { CreatorsPanel } from "@/features/creators/components/CreatorsPanel";
 import { MessagesPage } from "@/features/messages/components/MessagesPage";
 import { AdminProjectPage } from "@/features/projects/components/AdminProjectPage";
+import { AdminReportsPage } from "@/features/reports/components/ReportsTab";
 import { ProjectsPanel } from "@/features/projects/components/ProjectsPanel";
 import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
 
@@ -73,9 +67,7 @@ export const Tech = () => (
     <ProjectsPanel services={TECH_SERVICES} newLabel="New tech project" />
   </>
 );
-export const Reports = () => (
-  <PlaceholderPage title="Reports" icon={ChartNoAxesColumn} message="No reports yet." />
-);
+export const Reports = AdminReportsPage;
 export const Money = () => (
   <PlaceholderPage title="Invoices & payouts" icon={Wallet} message="No invoices or payouts yet." />
 );

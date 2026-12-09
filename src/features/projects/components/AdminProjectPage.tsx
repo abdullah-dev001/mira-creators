@@ -1,6 +1,6 @@
 import { Activity, ChevronRight, Folder, Wallet } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -14,6 +14,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { statusLabel } from "@/components/ui/status";
 import { useToast } from "@/components/ui/toast-context";
 import { CreatorsTab } from "@/features/campaigns/components/CreatorsTab";
+import { ReportsTab } from "@/features/reports/components/ReportsTab";
 import { formatDate } from "@/lib/format";
 import { useProject, useProjectStages, useUpdateProject, type ProjectRow } from "../api";
 import { platformLabel, serviceName } from "../format";
@@ -55,7 +56,9 @@ export function AdminProjectPage() {
 
 function ProjectView({ project }: { project: ProjectRow }) {
   const hasCreators = project.service_key === "influencer" || project.service_key === "ugc";
-  const [tab, setTab] = useState(hasCreators ? "creators" : "overview");
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") ?? (hasCreators ? "creators" : "overview");
+  const setTab = (value: string) => setParams({ tab: value }, { replace: true });
   const brief = (project.brief ?? {}) as { platforms?: string[] };
   const platforms = (brief.platforms ?? []).map((p) => platformLabel(p)).join(" + ");
   return (
@@ -103,6 +106,7 @@ function ProjectView({ project }: { project: ProjectRow }) {
             content: <DeliverablesTab project={project} />,
           },
           { value: "files", label: "Files", content: <FilesTab projectId={project.id} /> },
+          { value: "reports", label: "Reports", content: <ReportsTab project={project} /> },
           {
             value: "activity",
             label: "Activity",

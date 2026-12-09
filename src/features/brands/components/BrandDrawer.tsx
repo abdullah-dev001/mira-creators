@@ -13,6 +13,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
 import { ResetPasswordButton } from "@/features/accounts/components/ResetPasswordButton";
+import { MessageButton } from "@/features/messages/components/MessageButton";
 import { AdminBrandServices } from "@/features/services/components/AdminBrandServices";
 import {
   useBrand,
@@ -108,15 +109,18 @@ function LogoRow({ brand }: { brand: Brand }) {
             {brand.city ? ` · ${brand.city}` : ""}
           </span>
         </div>
-        <Button
-          variant="quiet"
-          size="sm"
-          loading={upload.isPending}
-          onClick={() => input.current?.click()}
-        >
-          <ImageUp aria-hidden="true" className="size-4" />
-          Upload logo
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="quiet"
+            size="sm"
+            loading={upload.isPending}
+            onClick={() => input.current?.click()}
+          >
+            <ImageUp aria-hidden="true" className="size-4" />
+            Upload logo
+          </Button>
+          <MessageButton brandId={brand.id} />
+        </div>
         <input
           ref={input}
           type="file"

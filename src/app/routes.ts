@@ -25,6 +25,7 @@ function rolePages(
 const adminPages = rolePages(() => import("@/features/admin/pages"), {
   "": "Home",
   inbox: "Inbox",
+  "inbox/:threadId": "Inbox",
   projects: "Projects",
   "projects/:id": "ProjectDetail",
   brands: "Brands",
@@ -48,6 +49,7 @@ const brandPages = rolePages(() => import("@/features/brand/pages"), {
   services: "Services",
   team: "Team",
   messages: "Messages",
+  "messages/:threadId": "Messages",
   profile: "Profile",
 });
 const creatorPages = rolePages(() => import("@/features/creator/pages"), {
@@ -59,6 +61,7 @@ const creatorPages = rolePages(() => import("@/features/creator/pages"), {
   "media-kit": "MediaKit",
   profile: "Profile",
   messages: "Messages",
+  "messages/:threadId": "Messages",
 });
 
 /** Service pages are lazy: they load (and prerender) as their own chunk. */

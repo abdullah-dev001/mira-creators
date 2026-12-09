@@ -1,7 +1,6 @@
 import {
   ChartNoAxesColumn,
   House,
-  MessageSquare,
   Settings as SettingsIcon,
   Store,
   User,
@@ -16,6 +15,7 @@ import { LeadsPanel } from "@/features/leads/components/LeadsPanel";
 import { PendingAccountsPanel } from "@/features/accounts/components/PendingAccountsPanel";
 import { BrandsPanel } from "@/features/brands/components/BrandsPanel";
 import { CreatorsPanel } from "@/features/creators/components/CreatorsPanel";
+import { MessagesPage } from "@/features/messages/components/MessagesPage";
 import { AdminProjectPage } from "@/features/projects/components/AdminProjectPage";
 import { ProjectsPanel } from "@/features/projects/components/ProjectsPanel";
 import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
@@ -23,9 +23,7 @@ import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
 export const Home = () => (
   <PlaceholderPage title="Home" icon={House} message="Your overview will show here." />
 );
-export const Inbox = () => (
-  <PlaceholderPage title="Inbox" icon={MessageSquare} message="No messages yet." />
-);
+export const Inbox = MessagesPage;
 export const Projects = () => (
   <>
     <h1 className="mb-4 text-h2 sm:sr-only">Campaigns</h1>

@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StageBar } from "@/components/ui/StageBar";
+import { MessageButton } from "@/features/messages/components/MessageButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { statusLabel } from "@/components/ui/status";
@@ -81,6 +82,7 @@ function ProjectView({ project }: { project: ProjectRow }) {
           {!project.visible_to_brand && <Badge tone="muted">Hidden from brand</Badge>}
           {project.start_date && <Badge>Starts {formatDate(project.start_date)}</Badge>}
           {project.due_date && <Badge>Due {formatDate(project.due_date)}</Badge>}
+          <MessageButton brandId={project.brand_id} projectId={project.id} label="Message brand" />
         </div>
       </header>
 

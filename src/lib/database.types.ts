@@ -884,6 +884,76 @@ export type Database = {
           },
         ]
       }
+      message_originals: {
+        Row: {
+          message_id: string
+          original_body: string
+        }
+        ComputedFields: never
+        Insert: {
+          message_id: string
+          original_body: string
+        }
+        Update: {
+          message_id?: string
+          original_body?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_originals_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          attachments: NonNullable<Json>
+          body: string
+          created_at: string
+          id: string
+          sender_id: string | null
+          thread_id: string
+          was_masked: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string | null
+          thread_id: string
+          was_masked?: boolean
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string | null
+          thread_id?: string
+          was_masked?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1123,6 +1193,109 @@ export type Database = {
         }
         Relationships: []
       }
+      thread_reads: {
+        Row: {
+          last_read_at: string
+          thread_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_read_at?: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          last_read_at?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "thread_reads_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "thread_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      threads: {
+        Row: {
+          archived: boolean
+          brand_id: string | null
+          created_at: string
+          created_by: string | null
+          creator_id: string | null
+          id: string
+          kind: string
+          last_message_at: string | null
+          project_id: string | null
+          subject: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          brand_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          creator_id?: string | null
+          id?: string
+          kind: string
+          last_message_at?: string | null
+          project_id?: string | null
+          subject?: string | null
+        }
+        Update: {
+          archived?: boolean
+          brand_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          creator_id?: string | null
+          id?: string
+          kind?: string
+          last_message_at?: string | null
+          project_id?: string | null
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "threads_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "threads_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "threads_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "threads_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1159,6 +1332,10 @@ export type Database = {
       admin_mark_contracted: {
         Args: { p_cc: string; p_signed_on: string }
         Returns: number
+      }
+      admin_open_thread: {
+        Args: { p_brand?: string; p_creator?: string; p_project?: string }
+        Returns: string
       }
       admin_pending_accounts: {
         Args: Record<PropertyKey, never>
@@ -1284,6 +1461,24 @@ export type Database = {
         }
         Returns: number
       }
+      list_threads: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          archived: boolean
+          brand_id: string
+          creator_id: string
+          id: string
+          kind: string
+          last_body: string
+          last_from_me: boolean
+          last_message_at: string
+          project_id: string
+          subtitle: string
+          title: string
+          unread: number
+        }[]
+      }
+      mark_thread_read: { Args: { p_thread: string }; Returns: undefined }
       my_campaigns: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1302,6 +1497,7 @@ export type Database = {
           status: Database["public"]["Enums"]["cc_status"]
         }[]
       }
+      my_default_thread: { Args: Record<PropertyKey, never>; Returns: string }
       my_requested_services: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["service_key"][]
@@ -1328,6 +1524,13 @@ export type Database = {
           status: string
           title: string
           upload_folder: string
+        }[]
+      }
+      my_unread_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          unread_messages: number
+          unread_threads: number
         }[]
       }
       project_stages: {
@@ -1361,6 +1564,20 @@ export type Database = {
       rotate_media_kit_token: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      thread_messages: {
+        Args: { p_limit?: number; p_thread: string }
+        Returns: {
+          attachments: Json
+          body: string
+          created_at: string
+          from_mira: boolean
+          id: string
+          is_me: boolean
+          original_body: string
+          sender_label: string
+          was_masked: boolean
+        }[]
       }
     }
     Enums: {

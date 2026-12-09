@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P09 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P10 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -15,7 +15,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P07 Influencer campaign flow
 - [x] P08 Brand portal
 - [x] P09 Creator portal
-- [ ] P10 Messages
+- [x] P10 Messages
 - [ ] P11 Reports
 - [ ] P12 Money
 - [ ] P13 Notifications + activity
@@ -81,6 +81,11 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Tests: `supabase/tests/0009_portals.test.sql` (+ all older SQL tests pass), `src/features/tasks/tasks.test.ts`. db lint clean; advisors: only leaked password protection (dashboard). Not checked in a browser.
 - Creators cannot edit their handles (P04 trigger kept); "Paid this month" shows "—" until payouts exist (P12). Admin Profile page is still a placeholder. Drafts are not in the Approvals badge (shortlist only).
 - `cc_transition_allowed` now also lets a creator go `contracted → draft_submitted` and `draft_approved → posted` (when every deliverable is live).
+
+**P10 — messages (9 Dec 2026).** Migrations `0010_messages` (threads with the brand↔creator check constraint, messages, `message_originals`, `thread_reads`, `prepare_message` trigger: party check, 4,000 cap, 20/min rate limit, attachments from stored objects, masking via `private.mask_contact_text`; RPCs `list_threads`, `thread_messages`, `mark_thread_read`, `my_unread_counts`, `my_default_thread`, `admin_open_thread`; private bucket `message-files`), `0010b` (wall-clock timestamps for messages/reads). UI in `src/features/messages`: admin Inbox (search, Brands/Creators/Unread filters, masked tag → original), brand/creator Messages ("Mira team" opens straight away; list appears once project threads exist), routes `inbox/:threadId` / `messages/:threadId` (phones: full-screen thread, sticky composer, safe areas), "Message" buttons in brand drawer, creator drawer (with login) and project page. Shell badges use `my_unread_counts()`.
+- Tests: `supabase/tests/0010_messages.test.sql` (+ all older SQL tests pass), `src/features/messages/messages.test.ts`. db lint clean; advisors: only leaked password protection (dashboard). Not checked in a browser.
+- Rate-limit/length/file errors show a friendly line in the composer and the text + files come back. A one-time notice tells a brand/creator their contact details were hidden (localStorage per user).
+- Masking cannot catch everything (e.g. "insta noor dot lawn", numbers spelled out); admin sees originals. Thread pages load the latest 200 messages (no "load older" yet). P13 adds message notifications.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

@@ -1,9 +1,10 @@
-import { ChartNoAxesColumn, FileText, MessageSquare } from "lucide-react";
+import { ChartNoAxesColumn, FileText } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
 import { BrandHome } from "@/features/brand-portal/components/BrandHome";
 import { TeamPage } from "@/features/brand-portal/components/TeamPage";
 import { ApprovalsPage } from "@/features/campaigns/components/ApprovalsPage";
+import { MessagesPage } from "@/features/messages/components/MessagesPage";
 import { ProfilePage } from "@/features/profile/components/ProfilePage";
 import { BrandServices } from "@/features/services/components/BrandServices";
 import {
@@ -33,7 +34,5 @@ export const Services = () => (
   </>
 );
 export const Team = TeamPage;
-export const Messages = () => (
-  <PlaceholderPage title="Messages" icon={MessageSquare} message="No messages yet." />
-);
+export const Messages = MessagesPage;
 export const Profile = () => <ProfilePage />;

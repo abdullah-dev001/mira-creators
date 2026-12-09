@@ -17,6 +17,7 @@ import { statusLabel } from "@/components/ui/status";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
 import { ResetPasswordButton } from "@/features/accounts/components/ResetPasswordButton";
+import { MessageButton } from "@/features/messages/components/MessageButton";
 import {
   CREATOR_STATUSES,
   NICHES,
@@ -96,7 +97,10 @@ function LoginRow({ creator, priv }: { creator: Creator; priv: CreatorPrivate | 
         <p className="flex items-center gap-2 text-sm text-muted">
           <KeyRound aria-hidden="true" className="size-4" /> Has a login
         </p>
-        <ResetPasswordButton userId={creator.user_id} who={creator.code} />
+        <div className="flex flex-wrap gap-2">
+          <MessageButton creatorId={creator.id} />
+          <ResetPasswordButton userId={creator.user_id} who={creator.code} />
+        </div>
       </div>
     );
   }

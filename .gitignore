@@ -7,3 +7,7 @@ dist-ssr
 *.local
 supabase/.temp
 supabase/.branches
+
+# Launch: real data copied from DEV and database backups (personal data, never commit)
+launch-data/
+backups/

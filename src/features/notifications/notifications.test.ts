@@ -29,7 +29,15 @@ describe("safeLink", () => {
 
 describe("PWA scope", () => {
   it("registers only in the app area", () => {
-    for (const p of ["/app", "/app/brand", "/login", "/signup", "/pending", "/forgot-password"]) {
+    for (const p of [
+      "/app",
+      "/app/brand",
+      "/login",
+      "/signup",
+      "/pending",
+      "/forgot-password",
+      "/reset-password",
+    ]) {
       expect(APP_PATH.test(p)).toBe(true);
     }
     for (const p of [

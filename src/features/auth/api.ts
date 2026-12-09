@@ -1,9 +1,9 @@
-import type { Session } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 import { clearRuntimeCaches } from "@/features/pwa/clear";
 import { supabase } from "@/lib/supabase";
-import type { LoginValues, SignupValues } from "./schemas";
+import type { ForgotPasswordValues, LoginValues, SignupValues } from "./schemas";
 import { SessionContext } from "./session-context";
 
 export const authKeys = {
@@ -45,7 +45,11 @@ async function signUp({ email, password, fullName, role }: SignupValues) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, role } },
+    // With "Confirm email" on, the link signs the user in on /login, which moves them on.
+    options: {
+      data: { full_name: fullName, role },
+      emailRedirectTo: `${window.location.origin}/login`,
+    },
   });
   if (error) throw error;
   return { signedIn: Boolean(data.session) };
@@ -56,7 +60,20 @@ async function updatePassword(password: string) {
   if (error) throw error;
 }
 
+/**
+ * Sends the reset email. Unknown addresses are not an error for the caller: the page shows the
+ * same message either way, so nobody can learn whether an email has an account.
+ */
+async function requestPasswordReset({ email }: ForgotPasswordValues) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  // Only a network failure or rate limit is worth telling the user about.
+  if (error && (isAuthRetryableFetchError(error) || error.status === 429)) throw error;
+}
+
 export const useSignIn = () => useMutation({ mutationFn: signIn });
+export const useRequestPasswordReset = () => useMutation({ mutationFn: requestPasswordReset });
 export const useSignUp = () => useMutation({ mutationFn: signUp });
 
 export function useSignOut() {

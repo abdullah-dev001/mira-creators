@@ -85,6 +85,11 @@ export const routes: RouteObject[] = [
         path: "forgot-password",
         lazy: () => import("@/features/auth/pages/ForgotPasswordPage"),
       },
+      // Opened from the reset email (needs VITE_EMAIL_AUTH_ENABLED, see src/lib/config.ts).
+      {
+        path: "reset-password",
+        lazy: () => import("@/features/auth/pages/ResetPasswordPage"),
+      },
       {
         lazy: guard("RequireAuth"),
         children: [

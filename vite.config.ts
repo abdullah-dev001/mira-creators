@@ -1,3 +1,4 @@
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -9,14 +10,15 @@ import { injectThemeScript } from "./scripts/inject-theme.js";
 const themeInit: Plugin = {
   name: "mira-theme-init",
   apply: "serve",
-  transformIndexHtml: injectThemeScript,
+  transformIndexHtml: (html) => injectThemeScript(html),
 };
 
-/** app.html / offline.html are written after this build (prerender), so they get a build revision. */
+/** app.html / offline.html / theme-init.js are written after this build (prerender), so they get a build revision. */
 const BUILD_ID = Date.now().toString(36);
 
 /** App-area navigations: same list as src/features/pwa/paths.ts. */
-const APP_NAV = /^\/(app|login|signup|pending|change-password|forgot-password)(\/|$)/;
+const APP_NAV =
+  /^\/(app|login|signup|pending|change-password|forgot-password|reset-password)(\/|$)/;
 
 /**
  * Service worker (registered only from the app area, see PwaUpdater):
@@ -42,6 +44,7 @@ const pwa = (ssr: boolean) =>
       additionalManifestEntries: [
         { url: "/app.html", revision: BUILD_ID },
         { url: "/offline.html", revision: BUILD_ID },
+        { url: "/theme-init.js", revision: BUILD_ID },
       ],
       navigateFallback: "/app.html",
       navigateFallbackAllowlist: [APP_NAV],
@@ -66,8 +69,29 @@ const pwa = (ssr: boolean) =>
     },
   });
 
+/**
+ * Client build only: which modules ended up in which chunk, for scripts/bundle-report.mjs.
+ * Written outside dist/ so source paths are never deployed.
+ */
+const chunkMap: Plugin = {
+  name: "mira-chunk-map",
+  apply: (_config, env) => env.command === "build" && !env.isSsrBuild,
+  writeBundle(_options, bundle) {
+    const chunks = Object.values(bundle)
+      .filter((c) => c.type === "chunk")
+      .map((c) => ({
+        file: c.fileName,
+        imports: c.imports,
+        dynamicImports: c.dynamicImports,
+        modules: Object.keys(c.modules).map((id) => id.replace(process.cwd() + "/", "")),
+      }));
+    mkdirSync("node_modules/.cache", { recursive: true });
+    writeFileSync("node_modules/.cache/mira-chunks.json", JSON.stringify(chunks));
+  },
+};
+
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), tailwindcss(), themeInit, pwa(Boolean(isSsrBuild))],
+  plugins: [react(), tailwindcss(), themeInit, pwa(Boolean(isSsrBuild)), chunkMap],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

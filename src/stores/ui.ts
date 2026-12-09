@@ -19,7 +19,7 @@ export const useUiStore = create<UiState>()(
       setTheme: (theme) => set({ theme }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
     }),
-    // The key is also read by scripts/theme-init.js.
+    // The key is also read by scripts/theme-init.js (served as /theme-init.js).
     { name: "mira-ui", partialize: (s) => ({ theme: s.theme }) },
   ),
 );

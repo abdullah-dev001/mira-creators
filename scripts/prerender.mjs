@@ -1,7 +1,7 @@
 // Renders every page to static HTML after `vite build` so link previews and search engines see content.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { injectThemeScript } from "./inject-theme.js";
+import { injectThemeScript, themeScript } from "./inject-theme.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = `${root}dist`;
@@ -45,7 +45,11 @@ for (const path of prerenderPaths) {
 
 // Empty, noindex shell for paths that are not prerendered (see vercel.json). Serving the landing
 // HTML there would flash the wrong page; with an empty #root, main.tsx uses createRoot.
-const shell = injectThemeScript(template)
+// Theme script as its own file: the CSP allows no inline scripts. Precached by the service worker
+// (vite.config.ts additionalManifestEntries) so the installed app still paints offline.
+const themeFile = "/theme-init.js";
+await writeFile(`${dist}${themeFile}`, themeScript);
+const shell = injectThemeScript(template, themeFile)
   .replace(marker, "")
   .replace(/\s*<link rel="canonical"[^>]*>/, "")
   .replace(

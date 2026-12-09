@@ -21,7 +21,10 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P13 Notifications + activity
 - [ ] P14 Public website (/brief, /creators/apply + edge functions done in Step 5)
 - [x] P15 PWA
-- [ ] P16 Hardening + launch
+- [ ] P16 Hardening + launch: code part done (Step 13a); the founder runs docs/LAUNCH.md
+  - [x] Cross-role security suite (pgTAP) · [x] CI (fresh DB from zero + tests) · [x] Indexes, lint, advisors
+  - [x] CSP + HSTS · [x] Forgot / reset password (flag OFF) · [x] Bundle report + font subsets · [x] docs/LAUNCH.md
+  - [ ] Launch steps (founder) · [ ] Launch checklist §5 (legal PDFs, device tests, tag v1.0.0)
 
 ## Notes
 (Phase notes go here, newest at the bottom.)
@@ -114,6 +117,13 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - SW registered only from AppRoot on app paths (`src/features/pwa/paths.ts`, same regex as `APP_NAV` in `vite.config.ts`); website bundle has no SW code. Precache: JS/CSS/fonts/icons + `app.html`/`offline.html` (no website HTML; chunks > 1.5 MB such as PDF rendering stay network). App navigations → cached `app.html`; other navigations network-only with offline fallback; `*.supabase.co`, storage/auth/rest paths and `?token=` URLs network-only.
 - "New version available → Refresh" banner (hourly update check), "Install app" in the avatar menu + brand/creator home (Chrome/Edge), iOS Share → Add to Home Screen card (14-day snooze). Logout clears the query cache and non-precache caches. `vercel.json`: `sw.js` no-cache.
 - Not done: IndexedDB query persistence (optional), Lighthouse/installability and device checks (not run, as asked).
+
+**P16 code — hardening + launch guide (9 Dec 2026).** `supabase/tests/0016_cross_role.test.sql`: one pgTAP suite with 151 checks (admin, brand A/B, creator X on A's campaign, creator Y, anon). It covers RLS on every table, definer search_path, RPC columns, list limits 1..100, reports, money, messages and masking, notifications, the media kit token and every storage bucket. Passes on DEV (`db query --remote --yes -f`, always rolled back). `.github/workflows/ci.yml` builds, lints and tests the app, then `supabase start` (every migration from zero), `db lint`, `supabase test db` and the older plain-SQL tests through psql. **It has not run yet:** if the from-zero step fails after the first push, fix it with a new migration.
+- `0016_indexes`: every FK already had an index; the new partial indexes cover the open-due and follow-up filters in admin Today. db lint is clean; advisors show only leaked password protection (Pro), unused-index notes and the private counter table.
+- `vercel.json`: CSP + HSTS + COOP; the theme script is now `/theme-init.js` (precached), so there are no inline scripts. Not checked in a browser, as asked: step L of LAUNCH.md covers that.
+- `VITE_EMAIL_AUTH_ENABLED` (src/lib/config.ts): OFF keeps the WhatsApp reset page. ON: `/forgot-password` sends the email with the same message for every address, and `/reset-password` shows the form only from a recovery link. Signup confirm links land on /login.
+- Fonts: own `@font-face` (latin + latin-ext only). The build ends with `scripts/bundle-report.mjs`: per-role gzip sizes, and it fails if a website page loads app code.
+- `docs/LAUNCH.md` + `scripts/launch/` (review / export-dev / import-prod; data goes to the git-ignored `launch-data/`).
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

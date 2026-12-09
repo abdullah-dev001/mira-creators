@@ -23,6 +23,9 @@ export const changePasswordSchema = z
     message: "The passwords don't match",
   });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type SignupValues = z.infer<typeof signupSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

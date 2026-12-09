@@ -1,7 +1,10 @@
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 
 /** Plain-words messages. None of them may reveal whether an email has an account. */
-export function authErrorMessage(error: unknown, action: "login" | "signup" | "password") {
+export function authErrorMessage(
+  error: unknown,
+  action: "login" | "signup" | "password" | "reset",
+) {
   const { code, status } = (error ?? {}) as { code?: string; status?: number };
 
   if (isAuthRetryableFetchError(error)) {
@@ -16,6 +19,7 @@ export function authErrorMessage(error: unknown, action: "login" | "signup" | "p
     }
     return "We couldn't log you in. Please try again.";
   }
+  if (action === "reset") return "We couldn't send the email. Please try again.";
   if (action === "signup") {
     return "We couldn't create the account. Check your details, or try logging in.";
   }

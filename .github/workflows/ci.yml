@@ -1,0 +1,61 @@
+# Every push: the app builds, lints and tests, and every migration applies cleanly to an EMPTY
+# database (DEV is never reset, so this is the only proof that PROD can be built from zero).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholders: the build only needs the variables to exist.
+      VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Starts a fresh local stack and applies ALL migrations from zero (+ seed.sql).
+      - name: Start Supabase (fresh database, all migrations)
+        run: npx supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - name: Lint the database
+        run: npx supabase db lint --fail-on error
+      # pgTAP suite (cross-role security).
+      - name: supabase test db
+        run: npx supabase test db supabase/tests/0016_cross_role.test.sql
+      # Older plain-SQL checks: each raises "FAIL: ..." on a broken rule and always rolls back.
+      - name: Plain SQL security tests
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          for f in supabase/tests/0*.test.sql; do
+            [ "$f" = "supabase/tests/0016_cross_role.test.sql" ] && continue
+            echo "::group::$f"
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+            echo "::endgroup::"
+          done
+      - if: always()
+        run: npx supabase stop --no-backup

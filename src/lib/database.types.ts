@@ -736,6 +736,194 @@ export type Database = {
           },
         ]
       }
+      invoice_items: {
+        Row: {
+          amount: number | null
+          campaign_creator_id: string | null
+          created_at: string
+          description: string
+          id: string
+          invoice_id: string
+          kind: string
+          qty: number
+          sort: number
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: never
+          campaign_creator_id?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          invoice_id: string
+          kind: string
+          qty?: number
+          sort?: number
+          unit_price: number
+        }
+        Update: {
+          amount?: never
+          campaign_creator_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          invoice_id?: string
+          kind?: string
+          qty?: number
+          sort?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_items_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          agency_fee: number
+          agency_fee_min: number
+          agency_fee_override: number | null
+          agency_fee_override_reason: string | null
+          agency_fee_pct: number
+          amount_paid: number
+          billing_snapshot: Json | null
+          brand_id: string
+          created_at: string
+          creator_fees_total: number
+          discount: number
+          due_date: string | null
+          id: string
+          internal_notes: string | null
+          issue_date: string | null
+          issued_by: string | null
+          notes: string | null
+          number: string | null
+          other_total: number
+          pdf_path: string | null
+          project_id: string | null
+          replaces_invoice_id: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["invoice_status"]
+          total: number
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agency_fee?: number
+          agency_fee_min?: number
+          agency_fee_override?: number | null
+          agency_fee_override_reason?: string | null
+          agency_fee_pct?: number
+          amount_paid?: number
+          billing_snapshot?: Json | null
+          brand_id: string
+          created_at?: string
+          creator_fees_total?: number
+          discount?: number
+          due_date?: string | null
+          id?: string
+          internal_notes?: string | null
+          issue_date?: string | null
+          issued_by?: string | null
+          notes?: string | null
+          number?: string | null
+          other_total?: number
+          pdf_path?: string | null
+          project_id?: string | null
+          replaces_invoice_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          total?: number
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          agency_fee?: number
+          agency_fee_min?: number
+          agency_fee_override?: number | null
+          agency_fee_override_reason?: string | null
+          agency_fee_pct?: number
+          amount_paid?: number
+          billing_snapshot?: Json | null
+          brand_id?: string
+          created_at?: string
+          creator_fees_total?: number
+          discount?: number
+          due_date?: string | null
+          id?: string
+          internal_notes?: string | null
+          issue_date?: string | null
+          issued_by?: string | null
+          notes?: string | null
+          number?: string | null
+          other_total?: number
+          pdf_path?: string | null
+          project_id?: string | null
+          replaces_invoice_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          total?: number
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_issued_by_fkey"
+            columns: ["issued_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_replaces_invoice_id_fkey"
+            columns: ["replaces_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           assigned_to: string | null
@@ -953,6 +1141,211 @@ export type Database = {
             columns: ["thread_id"]
             isOneToOne: false
             referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      money_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: number
+          new_row: Json | null
+          old_row: Json | null
+          row_id: string
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          new_row?: Json | null
+          old_row?: Json | null
+          row_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          new_row?: Json | null
+          old_row?: Json | null
+          row_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          invoice_id: string
+          method: string
+          note: string | null
+          proof_path: string | null
+          received_at: string
+          recorded_by: string | null
+          reference: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          invoice_id: string
+          method: string
+          note?: string | null
+          proof_path?: string | null
+          received_at?: string
+          recorded_by?: string | null
+          reference?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          method?: string
+          note?: string | null
+          proof_path?: string | null
+          received_at?: string
+          recorded_by?: string | null
+          reference?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payouts: {
+        Row: {
+          amount: number
+          campaign_creator_id: string | null
+          created_at: string
+          creator_id: string
+          due_date: string | null
+          id: string
+          method: string | null
+          note: string | null
+          paid_at: string | null
+          paid_by: string | null
+          project_id: string | null
+          proof_path: string | null
+          reference: string | null
+          status: Database["public"]["Enums"]["payout_status"]
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          campaign_creator_id?: string | null
+          created_at?: string
+          creator_id: string
+          due_date?: string | null
+          id?: string
+          method?: string | null
+          note?: string | null
+          paid_at?: string | null
+          paid_by?: string | null
+          project_id?: string | null
+          proof_path?: string | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          campaign_creator_id?: string | null
+          created_at?: string
+          creator_id?: string
+          due_date?: string | null
+          id?: string
+          method?: string | null
+          note?: string | null
+          paid_at?: string | null
+          paid_by?: string | null
+          project_id?: string | null
+          proof_path?: string | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payouts_campaign_creator_id_fkey"
+            columns: ["campaign_creator_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1610,6 +2003,14 @@ export type Database = {
         }[]
       }
       admin_invite_approved: { Args: { p_project: string }; Returns: number }
+      admin_invoice_creator_lines: {
+        Args: { p_invoice: string; p_single?: boolean }
+        Returns: number
+      }
+      admin_issue_invoice: {
+        Args: { p_due_date?: string; p_invoice: string; p_issue_date?: string }
+        Returns: string
+      }
       admin_mark_contracted: {
         Args: { p_cc: string; p_signed_on: string }
         Returns: number
@@ -1617,6 +2018,13 @@ export type Database = {
       admin_open_thread: {
         Args: { p_brand?: string; p_creator?: string; p_project?: string }
         Returns: string
+      }
+      admin_payout_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          owed: number
+          paid_this_month: number
+        }[]
       }
       admin_pending_accounts: {
         Args: Record<PropertyKey, never>
@@ -1649,9 +2057,22 @@ export type Database = {
           internal_notes: string
         }[]
       }
+      admin_project_paid_ratio: {
+        Args: { p_project: string }
+        Returns: {
+          invoiced: number
+          paid: number
+          ratio: number
+        }[]
+      }
+      admin_replace_invoice: { Args: { p_invoice: string }; Returns: string }
       admin_set_cc_status: {
         Args: { p_cc: string; p_to: Database["public"]["Enums"]["cc_status"] }
         Returns: Database["public"]["Enums"]["cc_status"]
+      }
+      admin_set_invoice_pdf: {
+        Args: { p_invoice: string; p_path: string }
+        Returns: undefined
       }
       admin_share_shortlist: {
         Args: { p_cc_ids: string[]; p_project: string }
@@ -1713,6 +2134,76 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+        }[]
+      }
+      brand_invoice: {
+        Args: { p_invoice: string }
+        Returns: {
+          agency_fee: number
+          amount_paid: number
+          balance: number
+          billing: Json
+          brand_name: string
+          creator_fees_total: number
+          discount: number
+          due_date: string
+          has_pdf: boolean
+          id: string
+          issue_date: string
+          notes: string
+          number: string
+          other_total: number
+          project_title: string
+          replaced_by: string
+          replaces: string
+          status: Database["public"]["Enums"]["invoice_status"]
+          total: number
+        }[]
+      }
+      brand_invoice_items: {
+        Args: { p_invoice: string }
+        Returns: {
+          amount: number
+          description: string
+          id: string
+          kind: string
+          qty: number
+          unit_price: number
+        }[]
+      }
+      brand_invoice_payments: {
+        Args: { p_invoice: string }
+        Returns: {
+          amount: number
+          id: string
+          method: string
+          received_at: string
+          reference: string
+        }[]
+      }
+      brand_invoice_pdf: { Args: { p_invoice: string }; Returns: string }
+      brand_invoice_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          balance: number
+          overdue_count: number
+          unpaid_count: number
+        }[]
+      }
+      brand_invoices_page: {
+        Args: { p_cursor?: Json; p_limit?: number; p_status?: string }
+        Returns: {
+          amount_paid: number
+          balance: number
+          due_date: string
+          has_pdf: boolean
+          id: string
+          issue_date: string
+          number: string
+          project_title: string
+          sent_at: string
+          status: Database["public"]["Enums"]["invoice_status"]
+          total: number
         }[]
       }
       brand_public: {
@@ -1877,6 +2368,10 @@ export type Database = {
           member_role: string
         }[]
       }
+      calc_agency_fee: {
+        Args: { p_fees: number; p_min?: number; p_pct?: number }
+        Returns: number
+      }
       creator_add_post_link: {
         Args: { p_deliverable: string; p_url: string }
         Returns: string
@@ -2012,6 +2507,29 @@ export type Database = {
         }[]
       }
       my_default_thread: { Args: Record<PropertyKey, never>; Returns: string }
+      my_payout_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          paid_this_month: number
+          paid_total: number
+          pending: number
+        }[]
+      }
+      my_payouts_page: {
+        Args: { p_cursor?: Json; p_limit?: number }
+        Returns: {
+          amount: number
+          brand_name: string
+          created_at: string
+          due_date: string
+          id: string
+          method: string
+          paid_at: string
+          project_title: string
+          proof_path: string
+          status: Database["public"]["Enums"]["payout_status"]
+        }[]
+      }
       my_requested_services: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["service_key"][]
@@ -2159,6 +2677,7 @@ export type Database = {
         | "reported"
         | "paid"
         | "dropped"
+      invoice_status: "draft" | "sent" | "partially_paid" | "paid" | "void"
       lead_status:
         | "new"
         | "contacted"
@@ -2166,6 +2685,7 @@ export type Database = {
         | "proposal_sent"
         | "won"
         | "lost"
+      payout_status: "pending" | "scheduled" | "paid" | "failed" | "cancelled"
       platform: "instagram" | "tiktok" | "youtube" | "facebook" | "other"
       project_status: "draft" | "active" | "on_hold" | "completed" | "cancelled"
       service_key:
@@ -2326,6 +2846,7 @@ export const Constants = {
         "paid",
         "dropped",
       ],
+      invoice_status: ["draft", "sent", "partially_paid", "paid", "void"],
       lead_status: [
         "new",
         "contacted",
@@ -2334,6 +2855,7 @@ export const Constants = {
         "won",
         "lost",
       ],
+      payout_status: ["pending", "scheduled", "paid", "failed", "cancelled"],
       platform: ["instagram", "tiktok", "youtube", "facebook", "other"],
       project_status: ["draft", "active", "on_hold", "completed", "cancelled"],
       service_key: [

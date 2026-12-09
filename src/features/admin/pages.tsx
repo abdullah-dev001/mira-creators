@@ -1,4 +1,4 @@
-import { House, Settings as SettingsIcon, Store, User, Wallet } from "lucide-react";
+import { House, Settings as SettingsIcon, Store, User } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -9,6 +9,7 @@ import { PendingAccountsPanel } from "@/features/accounts/components/PendingAcco
 import { BrandsPanel } from "@/features/brands/components/BrandsPanel";
 import { CreatorsPanel } from "@/features/creators/components/CreatorsPanel";
 import { MessagesPage } from "@/features/messages/components/MessagesPage";
+import { BillingSettings, MoneyPage } from "@/features/money/components/MoneyPage";
 import { AdminProjectPage } from "@/features/projects/components/AdminProjectPage";
 import { AdminReportsPage } from "@/features/reports/components/ReportsTab";
 import { ProjectsPanel } from "@/features/projects/components/ProjectsPanel";
@@ -68,14 +69,13 @@ export const Tech = () => (
   </>
 );
 export const Reports = AdminReportsPage;
-export const Money = () => (
-  <PlaceholderPage title="Invoices & payouts" icon={Wallet} message="No invoices or payouts yet." />
-);
+export const Money = MoneyPage;
 export const Settings = () => (
   <AdminTabsPage
     title="Settings"
     tabs={[
       { value: "accounts", label: "Pending accounts", content: <PendingAccountsPanel /> },
+      { value: "billing", label: "Billing", content: <BillingSettings /> },
       {
         value: "general",
         label: "General",

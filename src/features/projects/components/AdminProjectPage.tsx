@@ -1,4 +1,4 @@
-import { Activity, ChevronRight, Folder, Wallet } from "lucide-react";
+import { Activity, ChevronRight, Folder } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/Chip";
@@ -14,6 +14,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { statusLabel } from "@/components/ui/status";
 import { useToast } from "@/components/ui/toast-context";
 import { CreatorsTab } from "@/features/campaigns/components/CreatorsTab";
+import { ProjectMoneyTab } from "@/features/money/components/MoneyPage";
 import { ReportsTab } from "@/features/reports/components/ReportsTab";
 import { formatDate } from "@/lib/format";
 import { useProject, useProjectStages, useUpdateProject, type ProjectRow } from "../api";
@@ -119,11 +120,7 @@ function ProjectView({ project }: { project: ProjectRow }) {
           {
             value: "money",
             label: "Money",
-            content: (
-              <Card variant="surface">
-                <EmptyState icon={Wallet} title="Invoices and payouts arrive in P12." />
-              </Card>
-            ),
+            content: <ProjectMoneyTab project={project} />,
           },
         ]}
       />

@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P11 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P12 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -17,7 +17,7 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P09 Creator portal
 - [x] P10 Messages
 - [x] P11 Reports
-- [ ] P12 Money
+- [x] P12 Money
 - [ ] P13 Notifications + activity
 - [ ] P14 Public website (/brief, /creators/apply + edge functions done in Step 5)
 - [ ] P15 PWA
@@ -100,6 +100,10 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Admin: project → Reports tab (`?tab=reports&report=id`): header + billed amounts ("Fill from project"), rows (dialog), CSV import (2 MB, column whitelist, zod, preview with row errors) / template / export (formula-safe), screenshots (re-encoded JPEG, no EXIF), Preview = brand RPC data, Publish → `@react-pdf/renderer` PDF (lazy chunk, static Fraunces/DM Sans woff) → bucket. Menu Reports lists all. Brand: Reports list, `/reports/:id` (KPIs, bars, per-creator table, screenshots, PDF via 60 s signed link), Home "Latest report".
 - Tests: `supabase/tests/0013_reports.test.sql` (isolation, drafts hidden, no non-admin writes, anon nothing, no internal fields + billed-only costs), `src/features/reports/reports.test.ts`. db lint clean; advisors: only leaked password protection. Not checked in a browser.
 - Numbers use en-IN grouping like `formatPKR` (D-26: ICU en-PK groups by thousands). No DB reset (DEV has real data). Report notifications: P13. The render chunk is ~470 kB gzip, loaded only on Publish.
+
+**P12 — money (9 Dec 2026).** Migration `0014_money`: `invoices`, `invoice_items` (creator fee / Mira fee / service / expense / other lines), `payments`, `payouts`, `money_events` (audit log), gap-free `MIRA-YYYY-NNNN` numbers, buckets `invoices` + `payment-proofs` (private, JPEG/PDF ≤10 MB, no delete). Totals and the Mira fee (20 %, min 20,000, override + reason) are computed in the DB; issued invoices are locked, changed only by void + new draft; payments/payouts are voided/cancelled with a reason, never deleted (D-45).
+- Admin: Money (Invoices: keyset list, status/overdue/brand filters, editor drawer with lines per creator or one total, discount, issue → stored PDF, record/void payments with proof, void + new draft; Payouts: owed / paid this month, "Mark paid" shows the creator's bank/JazzCash details and the D-18 warning), project → Money tab (invoices, payouts, margin), Settings → Billing. Brand: Invoices list + `/invoices/:id` (PDF via signed link), Home invoices card. Creator: Payments shows payout history (Paid + date + method + proof) and "Paid this month".
+- Tests: `supabase/tests/0014_money.test.sql` (brand A/B, creator A/B, anon, locked invoices, no non-admin payments, void-only history, fee rules), `src/features/money/money.test.ts`. db lint clean; advisors: only leaked password protection. Not checked in a browser.
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

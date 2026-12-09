@@ -47,6 +47,7 @@ const brandPages = rolePages(() => import("@/features/brand/pages"), {
   "reports/:id": "ReportDetail",
   library: "Library",
   invoices: "Invoices",
+  "invoices/:id": "InvoiceDetail",
   services: "Services",
   team: "Team",
   messages: "Messages",

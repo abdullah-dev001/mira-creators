@@ -1,4 +1,4 @@
-import { CreditCard, IdCard, Mail, Share, X } from "lucide-react";
+import { IdCard, Mail, Share, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +17,8 @@ import {
   useRespondInvite,
   type MyCampaign,
 } from "@/features/campaigns/api";
+import { useMyPayoutTotals } from "@/features/money/api";
+import { CreatorPayoutsCard } from "@/features/money/components/CreatorPayouts";
 import { kitUrl, useMyMediaKit, useMyPrivate } from "@/features/media-kit/api";
 import { formatDate, formatPKRCompact } from "@/lib/format";
 import { flatRows } from "@/lib/pagination";
@@ -220,11 +222,12 @@ function usePayoutLabel() {
   return `${PAYOUT_NAMES[priv.payout_method] ?? priv.payout_method}${last4 ? ` ••• ${last4}` : ""}`;
 }
 
-/** Pending = fees of campaigns from the contract until paid. Paid amounts come with payouts (P12). */
+/** Pending = fees of campaigns from the contract until paid; paid this month from payouts. */
 export function PaymentsCard() {
   const campaigns = useMyCampaigns({ statuses: FEE_PENDING });
   const totals = useMyCampaignTotals();
   const payout = usePayoutLabel();
+  const paid = useMyPayoutTotals();
   const owed = flatRows(campaigns.data).filter((c) => c.creator_fee !== null);
   const pending = totals.data?.pending_fees ?? 0;
 
@@ -252,8 +255,12 @@ export function PaymentsCard() {
             </div>
             <div className="rounded-lg bg-inset p-3.5">
               <p className="text-[13px] text-muted">Paid this month</p>
-              <p className="mt-1 font-serif text-2xl">—</p>
-              <p className="text-[13px] text-muted">From your first payout</p>
+              <p className="mt-1 font-serif text-2xl">
+                {paid.data ? formatPKRCompact(paid.data.paid_this_month) : "—"}
+              </p>
+              <p className="text-[13px] text-muted">
+                {paid.data && paid.data.paid_total > 0 ? "Paid by Mira" : "From your first payout"}
+              </p>
             </div>
           </div>
           {owed.length > 0 && (
@@ -317,16 +324,14 @@ function MediaKitCard() {
   );
 }
 
-/** Payments page: summary now, payout history with P12. */
+/** Payments page: summary + payout history. */
 export function PaymentsPage() {
   return (
     <>
       <h1 className="mb-4 text-h2 sm:sr-only">Payments</h1>
       <div className="grid max-w-3xl items-start gap-4 md:grid-cols-2">
         <PaymentsCard />
-        <Card variant="surface">
-          <EmptyState icon={CreditCard} title="Your payouts will show here once Mira pays you." />
-        </Card>
+        <CreatorPayoutsCard />
       </div>
     </>
   );

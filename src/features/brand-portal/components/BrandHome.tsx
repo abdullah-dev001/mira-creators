@@ -1,4 +1,4 @@
-import { CheckSquare, ChevronRight, FileText, Folder } from "lucide-react";
+import { CheckSquare, ChevronRight, Folder } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -16,6 +16,7 @@ import {
   useStageMap,
 } from "@/features/projects/api";
 import { serviceName } from "@/features/projects/format";
+import { InvoicesHomeCard } from "@/features/money/components/BrandInvoices";
 import { LatestReportCard } from "@/features/reports/components/BrandReports";
 import { ServicesPanel } from "@/features/services/components/BrandServices";
 import { flatRows } from "@/lib/pagination";
@@ -44,10 +45,7 @@ export function BrandHome() {
           <ActiveProjects />
           <div className="grid gap-4 sm:grid-cols-2">
             <LatestReportCard />
-            <Card variant="surface" className="space-y-1">
-              <h2 className={cardTitle}>Invoices</h2>
-              <EmptyState icon={FileText} title="No unpaid invoices." />
-            </Card>
+            <InvoicesHomeCard />
           </div>
         </div>
         <ServicesPanel />

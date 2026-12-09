@@ -1331,6 +1331,24 @@ export type Database = {
       }
       admin_brand_notes: { Args: { p_brand: string }; Returns: string }
       admin_convert_lead_to_brand: { Args: { p_lead: string }; Returns: string }
+      admin_creator_picker: {
+        Args: {
+          p_cursor?: Json
+          p_limit?: number
+          p_search?: string
+          p_status?: string
+          p_unlinked?: boolean
+        }
+        Returns: {
+          city: string
+          code: string
+          has_login: boolean
+          id: string
+          instagram_handle: string
+          legal_name: string
+          status: string
+        }[]
+      }
       admin_invite_approved: { Args: { p_project: string }; Returns: number }
       admin_mark_contracted: {
         Args: { p_cc: string; p_signed_on: string }

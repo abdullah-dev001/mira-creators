@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { flatRows } from "@/lib/pagination";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/toast-context";
@@ -28,7 +30,8 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
   const [open, setOpen] = useState(false);
   const [filters, setFilters] = useState<CreatorFilters>({ ...NO_FILTERS, status: "active" });
   const [picked, setPicked] = useState<string[]>([]);
-  const creators = useCreators(filters);
+  const [search, setSearch] = useState("");
+  const creators = useCreators({ ...filters, search: useDebouncedValue(search) });
   const add = useAddCampaignCreators(project.id);
   const toast = useToast();
   const loaded = flatRows(creators.data);
@@ -56,6 +59,14 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
 
   return (
     <Dialog title="Add creators" open={open} onOpenChange={setOpen} trigger={trigger}>
+      <Input
+        type="search"
+        aria-label="Search creators"
+        placeholder="Search code or city"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="mb-2"
+      />
       <div className="grid grid-cols-3 gap-2">
         {(
           [

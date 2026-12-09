@@ -3,8 +3,10 @@ import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { flatRows } from "@/lib/pagination";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -29,8 +31,10 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function CreatorsPanel() {
   const [filters, setFilters] = useState<CreatorFilters>(NO_FILTERS);
   const [openId, setOpenId] = useState<string | null>(null);
-  const creators = useCreators(filters);
-  const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
+  const [search, setSearch] = useState("");
+  const debounced = useDebouncedValue(search);
+  const creators = useCreators({ ...filters, search: debounced });
+  const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS) || debounced.trim() !== "";
   const set = (key: keyof CreatorFilters) => (e: ChangeEvent<HTMLSelectElement>) =>
     setFilters((f) => ({ ...f, [key]: e.target.value }));
 
@@ -62,6 +66,14 @@ export function CreatorsPanel() {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <Input
+          type="search"
+          aria-label="Search creators"
+          placeholder="Search code or city"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="col-span-2 sm:w-56"
+        />
         <FilterSelect label="City" value={filters.city} onChange={set("city")} options={CITIES} />
         <FilterSelect
           label="Niche"
@@ -98,7 +110,10 @@ export function CreatorsPanel() {
           <option value="no">Not vetted</option>
         </Select>
         {filtered && (
-          <Button variant="quiet" size="sm" onClick={() => setFilters(NO_FILTERS)}>
+          <Button variant="quiet" size="sm" onClick={() => {
+              setFilters(NO_FILTERS);
+              setSearch("");
+            }}>
             Clear filters
           </Button>
         )}

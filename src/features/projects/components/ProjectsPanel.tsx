@@ -11,7 +11,7 @@ import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { statusLabel } from "@/components/ui/status";
-import { useBrandOptions } from "@/features/brands/api";
+import { BrandPicker } from "@/features/brands/components/BrandPicker";
 import { StatusFilter } from "@/features/leads/components/parts";
 import type { ServiceKey } from "@/features/services/api";
 import {
@@ -40,7 +40,6 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
   const [brandId, setBrandId] = useState("all");
   const [status, setStatus] = useState<ProjectStatus | "all">("all");
   const [stage, setStage] = useState("all");
-  const brands = useBrandOptions();
   const stagesOfService = useProjectStages(service === "all" ? undefined : service);
   const projects = useProjects({
     services: service === "all" ? services : [service],
@@ -97,12 +96,16 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
             options={services.map((s) => [s, serviceName(s)])}
           />
         )}
-        <FilterSelect
-          label="Brand"
-          value={brandId}
-          onChange={setBrandId}
-          options={(brands.data ?? []).map((b) => [b.id, b.name])}
-        />
+        <div className="flex items-center gap-2 text-sm text-muted">
+          <span className="w-14 shrink-0 sm:w-auto">Brand</span>
+          <BrandPicker
+            aria-label="Brand"
+            className="flex-1 sm:w-56 sm:flex-none"
+            emptyLabel="All brands"
+            value={brandId === "all" ? "" : brandId}
+            onChange={(id) => setBrandId(id || "all")}
+          />
+        </div>
         <StatusFilter
           label="Status"
           statuses={[...PROJECT_STATUSES]}

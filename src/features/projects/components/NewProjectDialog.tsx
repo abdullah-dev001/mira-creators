@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -9,7 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toast-context";
-import { useBrandOptions } from "@/features/brands/api";
+import { BrandPicker } from "@/features/brands/components/BrandPicker";
 import type { ServiceKey } from "@/features/services/api";
 import { useCreateProject } from "../api";
 import { BRIEF_FIELDS, parseBrief, type BriefDraft } from "../briefs";
@@ -50,7 +50,6 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
   const [step, setStep] = useState(0);
   const [brief, setBrief] = useState<BriefDraft>({});
   const [briefErrors, setBriefErrors] = useState<Record<string, string>>({});
-  const brands = useBrandOptions();
   const create = useCreateProject();
   const toast = useToast();
   const navigate = useNavigate();
@@ -71,7 +70,6 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
     },
   });
   const service = useWatch({ control, name: "service_key" }) as ServiceKey | undefined;
-  const activeBrands = (brands.data ?? []).filter((b) => b.status !== "ended");
 
   async function next() {
     if (await trigger(STEP_FIELDS[step])) setStep((s) => s + 1);
@@ -123,14 +121,13 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
       {step === 0 && (
         <Field label="Brand" error={errors.brand_id?.message}>
           {(c) => (
-            <Select {...c} {...register("brand_id")} disabled={brands.isPending}>
-              <option value="">{brands.isPending ? "Loading brands…" : "Choose a brand"}</option>
-              {activeBrands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
+            <Controller
+              control={control}
+              name="brand_id"
+              render={({ field }) => (
+                <BrandPicker {...c} inline hideEnded value={field.value} onChange={field.onChange} />
+              )}
+            />
           )}
         </Field>
       )}

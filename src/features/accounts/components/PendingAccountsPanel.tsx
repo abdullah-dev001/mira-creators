@@ -8,12 +8,13 @@ import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { flatRows } from "@/lib/pagination";
-import { Field, FieldError } from "@/components/ui/Field";
+import { Field } from "@/components/ui/Field";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toast-context";
-import { useBrandOptions } from "@/features/brands/api";
-import { CITIES, useUnlinkedCreators } from "@/features/creators/api";
+import { BrandPicker } from "@/features/brands/components/BrandPicker";
+import { CITIES } from "@/features/creators/api";
+import { CreatorPicker } from "@/features/creators/components/CreatorPicker";
 import {
   useApproveAccount,
   usePendingAccounts,
@@ -107,8 +108,6 @@ function ApproveDialog({
 
 function ApproveForm({ account, onDone }: { account: PendingAccount; onDone: () => void }) {
   const isBrand = account.role === "brand";
-  const brands = useBrandOptions();
-  const creators = useUnlinkedCreators(!isBrand);
   const approve = useApproveAccount();
   const toast = useToast();
   const [brandId, setBrandId] = useState("");
@@ -144,35 +143,20 @@ function ApproveForm({ account, onDone }: { account: PendingAccount; onDone: () 
           hint="No brand yet? Create it under Brands & leads first."
           error={error ?? undefined}
         >
-          {(c) => (
-            <Select
-              {...c}
-              value={brandId}
-              onChange={(e) => setBrandId(e.target.value)}
-              disabled={brands.isPending}
-            >
-              <option value="">{brands.isPending ? "Loading…" : "Choose a brand"}</option>
-              {brands.data?.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          )}
+          {(c) => <BrandPicker {...c} inline value={brandId} onChange={(id) => setBrandId(id)} />}
         </Field>
       ) : (
         <>
           <Field label="Creator profile">
             {(c) => (
-              <Select {...c} value={creatorId} onChange={(e) => setCreatorId(e.target.value)}>
-                <option value="new">Create a new creator profile</option>
-                {creators.data?.map((cr) => (
-                  <option key={cr.id} value={cr.id}>
-                    Link to {cr.code}
-                    {cr.city ? ` (${cr.city})` : ""}
-                  </option>
-                ))}
-              </Select>
+              <CreatorPicker
+                {...c}
+                inline
+                unlinked
+                fixed={[{ id: "new", label: "Create a new creator profile" }]}
+                value={creatorId}
+                onChange={(id) => setCreatorId(id || "new")}
+              />
             )}
           </Field>
           {creatorId === "new" && (
@@ -190,9 +174,6 @@ function ApproveForm({ account, onDone }: { account: PendingAccount; onDone: () 
             </Field>
           )}
         </>
-      )}
-      {(brands.isError || creators.isError) && (
-        <FieldError>Could not load the list. Close and try again.</FieldError>
       )}
       <Button variant="solid" fullWidth loading={approve.isPending} onClick={submit}>
         Approve

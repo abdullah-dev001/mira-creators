@@ -93,6 +93,9 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Tests: `supabase/tests/0011_pagination.test.sql` (limit caps, keyset, brand/creator isolation), `src/lib/pagination.test.ts`; 0010 test scoped to its own threads (DEV has real ones). All SQL tests pass; db lint clean; advisors: only leaked password protection. Not checked in a browser.
 - Still unpaginated (bounded/aggregate): brand team, admin campaign creators tab (per project), `brand_shortlist_projects`, `my_unread_counts`; pickers (brands, unlinked creators) show the first 100.
 
+**Searchable pickers (9 Dec 2026).** Migration `0012_pickers`: admin-only `admin_creator_picker(search, status, unlinked, cursor, limit)` (code, city, legal name, handle; keyset on code; limit 1..100) + trigram indexes. `AsyncPicker` (combobox, debounced DB search, 20 a page, "More results") with `BrandPicker` / `CreatorPicker`; used in New project, Projects brand filter, Approve account (brand + unlinked creator). `useBrandOptions`/`useUnlinkedCreators` removed. Creators list + Add creators dialog search code/city in the DB.
+- Library, approvals, invites, tasks and pending accounts were already keyset-paginated (0011). Still bounded/unpaginated: brand team, per-project campaign creators, `brand_shortlist_projects` (brand's own campaign select). Tests: `supabase/tests/0012_pickers.test.sql`.
+
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:
 `update public.profiles set role='admin', status='active' where id = (select id from auth.users where email='YOUR_EMAIL');`

@@ -32,6 +32,8 @@ export type CreatorFilters = {
   platform: string;
   status: string;
   vetted: "all" | "yes" | "no";
+  /** Code or city, searched in the database. */
+  search: string;
 };
 export const NO_FILTERS: CreatorFilters = {
   city: "",
@@ -40,6 +42,7 @@ export const NO_FILTERS: CreatorFilters = {
   platform: "",
   status: "",
   vetted: "all",
+  search: "",
 };
 
 export const creatorKeys = {
@@ -59,14 +62,17 @@ async function fetchCreators(f: CreatorFilters, cursor: CreatorCursor | null) {
   if (f.platform) q = q.contains("platforms", [f.platform as Platform]);
   if (f.status) q = q.eq("status", f.status);
   if (f.vetted !== "all") q = q.eq("vetted", f.vetted === "yes");
-  if (cursor) {
-    q = q.or(
-      keysetFilter([
+  const term = f.search.trim().replace(/[%_,()"\\]/g, " ").trim();
+  const searchOr = term ? `code.ilike.%${term}%,city.ilike.%${term}%` : "";
+  const keyset = cursor
+    ? keysetFilter([
         { column: "code", value: cursor.code, ascending: true },
         { column: "id", value: cursor.id, ascending: true },
-      ]),
-    );
-  }
+      ])
+    : "";
+  // One `or` param: both conditions must hold, so wrap them in and(or(…),or(…)).
+  if (searchOr && keyset) q = q.or(`and(or(${searchOr}),or(${keyset}))`);
+  else if (searchOr || keyset) q = q.or(searchOr || keyset);
   const { data, error } = await q;
   if (error) throw error;
   return toPage(data, PAGE_SIZE, (r) => ({ code: r.code, id: r.id }));
@@ -156,19 +162,31 @@ export function useSaveCreatorAdmin(id: string) {
   });
 }
 
-/** Creators without a login, for linking a pending creator account (first 100 by code). */
-export const useUnlinkedCreators = (enabled: boolean) =>
-  useQuery({
-    queryKey: [...creatorKeys.all, "unlinked"],
-    enabled,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("creators")
-        .select("id, code, city")
-        .is("user_id", null)
-        .order("code")
-        .limit(100);
+export type CreatorOption =
+  Database["public"]["Functions"]["admin_creator_picker"]["Returns"][number];
+type PickerCursor = { code: string; id: string };
+
+/**
+ * Admin creator picker: search code, city, legal name or handle in the database
+ * (admin_creator_picker RPC), keyset on (code, id), 20 a page.
+ */
+export const useCreatorPicker = (
+  search: string,
+  opts: { unlinked?: boolean; status?: CreatorStatus } = {},
+) =>
+  useInfiniteQuery({
+    queryKey: [...creatorKeys.all, "picker", search.trim(), opts] as const,
+    staleTime: 60_000,
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc("admin_creator_picker", {
+        p_search: search.trim() || undefined,
+        p_status: opts.status,
+        p_unlinked: opts.unlinked ?? false,
+        p_cursor: (pageParam as PickerCursor | null) ?? undefined,
+        p_limit: 20,
+      });
       if (error) throw error;
-      return data;
+      return toPage(data, 20, (r) => ({ code: r.code, id: r.id }));
     },
   });

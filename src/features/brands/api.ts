@@ -72,20 +72,39 @@ export const useBrands = (filters: BrandFilters) =>
     ...pageParams,
   });
 
-/** Brand pickers (filters, new project, approve account): id + name, first 100 by name. */
-export const useBrandOptions = () =>
-  useQuery({
-    queryKey: brandKeys.options(),
+/** Rows per page in searchable pickers. */
+export const PICKER_SIZE = 20;
+
+export type BrandOption = Pick<Brand, "id" | "name" | "status" | "city">;
+
+/** Searchable brand picker: name/city ilike in the database, keyset on (name, id), 20 a page. */
+export const useBrandPicker = (search: string, opts: { hideEnded?: boolean } = {}) =>
+  useInfiniteQuery({
+    queryKey: [...brandKeys.options(), search.trim(), Boolean(opts.hideEnded)] as const,
     staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const cursor = pageParam as BrandCursor | null;
+      let q = supabase
         .from("brands")
-        .select("id, name, status")
+        .select("id, name, status, city")
         .order("name")
         .order("id")
-        .limit(100);
+        .limit(PICKER_SIZE);
+      if (opts.hideEnded) q = q.neq("status", "ended");
+      const term = search.trim().replace(/[%_,()"\\]/g, " ").trim();
+      const searchOr = term ? `name.ilike.%${term}%,city.ilike.%${term}%` : "";
+      const keyset = cursor
+        ? keysetFilter([
+            { column: "name", value: cursor.name, ascending: true },
+            { column: "id", value: cursor.id, ascending: true },
+          ])
+        : "";
+      if (searchOr && keyset) q = q.or(`and(or(${searchOr}),or(${keyset}))`);
+      else if (searchOr || keyset) q = q.or(searchOr || keyset);
+      const { data, error } = await q;
       if (error) throw error;
-      return data;
+      return toPage(data as BrandOption[], PICKER_SIZE, (r) => ({ name: r.name, id: r.id }));
     },
   });
 

@@ -19,6 +19,8 @@ type Props<Row> = {
   isLoading?: boolean;
   isError?: boolean;
   onRetry?: () => void;
+  /** Under the rows, e.g. <LoadMore /> for paginated lists. */
+  footer?: ReactNode;
 };
 
 /** A table from 640px, stacked cards below, with loading, empty and error states. */
@@ -31,6 +33,7 @@ export function ResponsiveList<Row>({
   isLoading,
   isError,
   onRetry,
+  footer,
 }: Props<Row>) {
   if (isLoading) {
     return (
@@ -97,6 +100,7 @@ export function ResponsiveList<Row>({
           </li>
         ))}
       </ul>
+      {footer}
     </>
   );
 }

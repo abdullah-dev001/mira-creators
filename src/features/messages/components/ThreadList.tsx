@@ -1,5 +1,4 @@
 import { MessageSquare, Search } from "lucide-react";
-import { useState } from "react";
 import { NavLink } from "react-router";
 import { CountBadge } from "@/components/layout/CountBadge";
 import { Avatar } from "@/components/ui/Avatar";
@@ -7,39 +6,51 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
-import type { Thread } from "../api";
+import type { Thread, ThreadFilter } from "../api";
 import { listTime } from "../format";
 
-const FILTERS = [
+const FILTERS: { value: ThreadFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "brand_admin", label: "Brands" },
   { value: "creator_admin", label: "Creators" },
   { value: "unread", label: "Unread" },
-] as const;
-type Filter = (typeof FILTERS)[number]["value"];
+];
 
 type Props = {
-  threads: Thread[] | undefined;
-  isPending: boolean;
-  isError: boolean;
-  onRetry: () => void;
+  /** Loaded pages, already filtered and searched by the database. */
+  threads: Thread[];
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    refetch: () => unknown;
+    hasNextPage: boolean;
+    isFetchingNextPage: boolean;
+    fetchNextPage: () => unknown;
+  };
+  filter: ThreadFilter;
+  onFilter: (f: ThreadFilter) => void;
+  search: string;
+  onSearch: (s: string) => void;
+  filtered: boolean;
   base: string;
   isAdmin: boolean;
 };
 
-export function ThreadList({ threads, isPending, isError, onRetry, base, isAdmin }: Props) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
-
-  const q = query.trim().toLowerCase();
-  const shown = (threads ?? []).filter((t) => {
-    if (filter === "unread" && t.unread === 0) return false;
-    if ((filter === "brand_admin" || filter === "creator_admin") && t.kind !== filter) return false;
-    if (q && !`${t.title} ${t.subtitle ?? ""}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
+export function ThreadList({
+  threads: shown,
+  query: list,
+  filter,
+  onFilter: setFilter,
+  search: query,
+  onSearch: setQuery,
+  filtered,
+  base,
+  isAdmin,
+}: Props) {
+  const { isPending, isError } = list;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -95,7 +106,7 @@ export function ThreadList({ threads, isPending, isError, onRetry, base, isAdmin
           <EmptyState
             title="Could not load conversations."
             action={
-              <Button variant="outline" size="sm" onClick={onRetry}>
+              <Button variant="outline" size="sm" onClick={() => list.refetch()}>
                 Try again
               </Button>
             }
@@ -104,7 +115,7 @@ export function ThreadList({ threads, isPending, isError, onRetry, base, isAdmin
           <EmptyState
             icon={MessageSquare}
             title={
-              threads?.length
+              filtered
                 ? "No conversations match."
                 : isAdmin
                   ? "No conversations yet. Start one from a brand, creator or project."
@@ -112,13 +123,16 @@ export function ThreadList({ threads, isPending, isError, onRetry, base, isAdmin
             }
           />
         ) : (
-          <ul className="p-2">
-            {shown.map((t) => (
-              <li key={t.id}>
-                <ThreadRow thread={t} href={`${base}/${t.id}`} isAdmin={isAdmin} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="p-2">
+              {shown.map((t) => (
+                <li key={t.id}>
+                  <ThreadRow thread={t} href={`${base}/${t.id}`} isAdmin={isAdmin} />
+                </li>
+              ))}
+            </ul>
+            <LoadMore {...list} />
+          </>
         )}
       </div>
     </div>

@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/api";
 import { projectKeys } from "@/features/projects/api";
 import { MAX_FILE_BYTES, readMime, watermarkSample } from "@/features/projects/files";
 import type { Database } from "@/lib/database.types";
+import { PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 import type { CcStatus } from "./format";
 import type { CampaignCreatorValues } from "./schemas";
@@ -21,7 +22,7 @@ export type CampaignCreator = Tables["campaign_creators"]["Row"] & {
 type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null };
 /** Generated RPC types mark every column non-null; these can be null. */
 export type ShortlistCard = Nullable<
-  Functions["brand_shortlist"]["Returns"][number],
+  Functions["brand_shortlist_page"]["Returns"][number],
   | "city"
   | "tier"
   | "follower_range"
@@ -33,7 +34,7 @@ export type ShortlistCard = Nullable<
 >;
 export type ShortlistProject = Functions["brand_shortlist_projects"]["Returns"][number];
 export type MyCampaign = Nullable<
-  Functions["my_campaigns"]["Returns"][number],
+  Functions["my_campaigns_page"]["Returns"][number],
   | "brand_logo_url"
   | "creator_fee"
   | "deliverables_summary"
@@ -42,14 +43,22 @@ export type MyCampaign = Nullable<
   | "brief_override"
   | "invited_at"
   | "responded_at"
+  | "next_draft_due"
 >;
 export type Decision = "approve" | "pass" | "undo";
 
 export const campaignKeys = {
   creators: (projectId: string) => ["campaign-creators", projectId] as const,
+  /** Prefix of every shortlist page query of a project. */
   shortlist: (projectId: string) => ["shortlist", projectId] as const,
+  shortlistPage: (projectId: string, statuses: CcStatus[] | null) =>
+    ["shortlist", projectId, statuses ?? "all"] as const,
   shortlistProjects: ["shortlist-projects"] as const,
+  /** Prefix of every creator campaign query (lists, current, totals). */
   myCampaigns: ["my-campaigns"] as const,
+  myCampaignList: (filter: MyCampaignFilter) => ["my-campaigns", "list", filter] as const,
+  myCurrent: ["my-campaigns", "current"] as const,
+  myTotals: ["my-campaigns", "totals"] as const,
   sampleUrl: (path: string) => ["sample-url", path] as const,
 };
 
@@ -261,16 +270,23 @@ export function useShortlistProjects() {
   });
 }
 
-export const useBrandShortlist = (projectId: string | null) =>
-  useQuery({
-    queryKey: campaignKeys.shortlist(projectId ?? ""),
+type ShortlistCursor = { code: string; id: string };
+
+/** Pages of a project's shortlist by creator code; `statuses` filters in the database. */
+export const useBrandShortlist = (projectId: string | null, statuses: CcStatus[] | null = null) =>
+  useInfiniteQuery({
+    queryKey: campaignKeys.shortlistPage(projectId ?? "", statuses),
     enabled: Boolean(projectId),
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("brand_shortlist", {
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc("brand_shortlist_page", {
         p_project: projectId as string,
+        p_statuses: statuses ?? undefined,
+        p_cursor: (pageParam as ShortlistCursor | null) ?? undefined,
+        p_limit: PAGE_SIZE,
       });
       if (error) throw error;
-      return data as ShortlistCard[];
+      return toPage(data as ShortlistCard[], PAGE_SIZE, (r) => ({ code: r.code, id: r.cc_id }));
     },
   });
 
@@ -294,13 +310,12 @@ export function useDecideCreator(projectId: string) {
     },
     onMutate: async ({ ccId, decision }) => {
       await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<ShortlistCard[]>(key);
-      client.setQueryData<ShortlistCard[]>(key, (rows) =>
-        rows?.map((r) => (r.cc_id === ccId ? { ...r, status: DECIDED[decision] } : r)),
+      const rollback = patchPages<ShortlistCard>(client, key, (r) =>
+        r.cc_id === ccId ? { ...r, status: DECIDED[decision] } : r,
       );
-      return { previous };
+      return { rollback };
     },
-    onError: (_e, _v, context) => client.setQueryData(key, context?.previous),
+    onError: (_e, _v, context) => context?.rollback(),
     onSettled: () => {
       client.invalidateQueries({ queryKey: key });
       client.invalidateQueries({ queryKey: campaignKeys.shortlistProjects });
@@ -310,17 +325,67 @@ export function useDecideCreator(projectId: string) {
 
 // Creator -------------------------------------------------------------------------------------------
 
-/** The creator's campaigns from the invite on (badge refresh every 60 s). */
-export function useMyCampaigns() {
+export type MyCampaignFilter = { statuses: CcStatus[] | null; cc?: string; limit?: number };
+type CampaignCursor = { at: string; id: string };
+
+async function fetchMyCampaigns(f: MyCampaignFilter, cursor: CampaignCursor | null) {
+  const limit = f.limit ?? PAGE_SIZE;
+  const { data, error } = await supabase.rpc("my_campaigns_page", {
+    p_statuses: f.statuses ?? undefined,
+    p_cc: f.cc,
+    p_cursor: cursor ?? undefined,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return toPage(data as MyCampaign[], limit, (r) => ({ at: r.sort_at, id: r.cc_id }));
+}
+
+/** Pages of the creator's campaigns from the invite on (newest invite first). */
+export function useMyCampaigns(filter: MyCampaignFilter) {
+  const me = useMe().data;
+  return useInfiniteQuery({
+    queryKey: campaignKeys.myCampaignList(filter),
+    enabled: isActive("creator", me),
+    ...pageParams,
+    queryFn: ({ pageParam }) => fetchMyCampaigns(filter, pageParam as CampaignCursor | null),
+  });
+}
+
+/** One campaign of the creator (task page). */
+export function useMyCampaign(ccId: string) {
   const me = useMe().data;
   return useQuery({
-    queryKey: campaignKeys.myCampaigns,
+    queryKey: [...campaignKeys.myCampaigns, "one", ccId],
+    enabled: isActive("creator", me) && Boolean(ccId),
+    queryFn: async () => (await fetchMyCampaigns({ statuses: null, cc: ccId }, null)).rows[0] ?? null,
+  });
+}
+
+/** The campaign Home shows first (changes needed, approved, earliest post date). */
+export function useMyCurrentCampaign() {
+  const me = useMe().data;
+  return useQuery({
+    queryKey: campaignKeys.myCurrent,
+    enabled: isActive("creator", me),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_current_campaign");
+      if (error) throw error;
+      return ((data as MyCampaign[])[0] ?? null) as MyCampaign | null;
+    },
+  });
+}
+
+/** Invite badge + pending fees (refreshed every 60 s). */
+export function useMyCampaignTotals() {
+  const me = useMe().data;
+  return useQuery({
+    queryKey: campaignKeys.myTotals,
     enabled: isActive("creator", me),
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("my_campaigns");
+      const { data, error } = await supabase.rpc("my_campaign_totals");
       if (error) throw error;
-      return data as MyCampaign[];
+      return data[0] ?? { invited: 0, pending_count: 0, pending_fees: 0 };
     },
   });
 }
@@ -338,15 +403,13 @@ export function useRespondInvite() {
     },
     onMutate: async ({ ccId, answer }) => {
       await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<MyCampaign[]>(key);
-      client.setQueryData<MyCampaign[]>(key, (rows) =>
-        rows?.map((r) =>
-          r.cc_id === ccId ? { ...r, status: answer === "accept" ? "accepted" : "declined" } : r,
-        ),
+      const status: CcStatus = answer === "accept" ? "accepted" : "declined";
+      const rollback = patchPages<MyCampaign>(client, key, (r) =>
+        r.cc_id === ccId ? { ...r, status } : r,
       );
-      return { previous };
+      return { rollback };
     },
-    onError: (_e, _v, context) => client.setQueryData(key, context?.previous),
+    onError: (_e, _v, context) => context?.rollback(),
     onSettled: () => client.invalidateQueries({ queryKey: key }),
   });
 }

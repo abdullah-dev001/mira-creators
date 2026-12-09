@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -17,7 +19,8 @@ export function ApplicationsPanel() {
   const [status, setStatus] = useState<ApplicationStatus | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const applications = useApplications(status);
-  const open = applications.data?.find((a) => a.id === openId) ?? null;
+  const rows = flatRows(applications.data);
+  const open = rows.find((a) => a.id === openId) ?? null;
 
   const columns: Column<CreatorApplication>[] = [
     {
@@ -54,12 +57,13 @@ export function ApplicationsPanel() {
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Creator applications"
-          rows={applications.data ?? []}
+          rows={rows}
           columns={columns}
           rowKey={(a) => a.id}
           isLoading={applications.isPending}
           isError={applications.isError}
           onRetry={() => applications.refetch()}
+          footer={<LoadMore {...applications} />}
           empty={
             <EmptyState
               title={

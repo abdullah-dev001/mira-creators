@@ -38,12 +38,19 @@ export const OPEN_WORK: MyCampaign["status"][] = [
 ];
 /** Fee is owed (not paid yet) once the creator is contracted. */
 export const FEE_PENDING: MyCampaign["status"][] = [...OPEN_WORK, "posted", "reported"];
+/** Work that is finished (posted onward). */
+export const DONE_WORK = WORK_STATUSES.filter((s) => !OPEN_WORK.includes(s));
 
 /** "Draft due in 2 days", "Draft due today", "Draft 3 days late"; null when nothing is due. */
 export function dueLabel(tasks: Task[], now = new Date()) {
   const open = tasks.filter((t) => t.can_upload && t.due_date);
   if (!open.length) return null;
-  const due = open.map((t) => t.due_date as string).sort()[0];
+  return dueText(open.map((t) => t.due_date as string).sort()[0], now);
+}
+
+/** The same text from the earliest open due date (my_campaigns_page.next_draft_due). */
+export function dueText(due: string | null, now = new Date()) {
+  if (!due) return null;
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const [y, m, d] = due.split("-").map(Number);
   const days = Math.round((new Date(y, m - 1, d).getTime() - today) / 86_400_000);

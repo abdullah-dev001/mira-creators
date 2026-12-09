@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { campaignKeys } from "@/features/campaigns/api";
 import { FILE_TYPES, MAX_FILE_BYTES, readMime, stripImageMetadata } from "@/features/projects/files";
 import type { Database } from "@/lib/database.types";
+import { PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 
-type Row = Database["public"]["Functions"]["my_tasks"]["Returns"][number];
+type Row = Database["public"]["Functions"]["my_tasks_page"]["Returns"][number];
 type NullableColumns =
   | "platform"
   | "due_date"
@@ -33,16 +34,27 @@ export type Task = Omit<Row, "files" | NullableColumns> & {
 
 export const taskKeys = {
   all: ["my-tasks"] as const,
+  list: (ccId: string) => ["my-tasks", ccId] as const,
   draftUrl: (path: string) => ["my-draft-url", path] as const,
 };
 
-export const useMyTasks = () =>
-  useQuery({
-    queryKey: taskKeys.all,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("my_tasks");
+type TaskCursor = { due: string; at: string; id: string };
+
+/** Pages of one campaign's deliverables (due date first, undated last). */
+export const useMyTasks = (ccId: string) =>
+  useInfiniteQuery({
+    queryKey: taskKeys.list(ccId),
+    enabled: Boolean(ccId),
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc("my_tasks_page", {
+        p_cc: ccId,
+        p_cursor: (pageParam as TaskCursor | null) ?? undefined,
+        p_limit: PAGE_SIZE,
+      });
       if (error) throw error;
-      return data as unknown as Task[];
+      const rows = data as unknown as (Task & { sort_due: string; sort_at: string })[];
+      return toPage(rows, PAGE_SIZE, (r) => ({ due: r.sort_due, at: r.sort_at, id: r.id }));
     },
   });
 
@@ -144,13 +156,12 @@ export function useAddPostLink() {
     // Shown at once; rolled back if the database refuses.
     onMutate: async ({ id, url }) => {
       await client.cancelQueries({ queryKey: taskKeys.all });
-      const previous = client.getQueryData<Task[]>(taskKeys.all);
-      client.setQueryData<Task[]>(taskKeys.all, (rows) =>
-        rows?.map((t) => (t.id === id ? { ...t, published_url: url, status: "published" } : t)),
+      const rollback = patchPages<Task>(client, taskKeys.all, (t) =>
+        t.id === id ? { ...t, published_url: url, status: "published" } : t,
       );
-      return { previous };
+      return { rollback };
     },
-    onError: (_e, _v, context) => client.setQueryData(taskKeys.all, context?.previous),
+    onError: (_e, _v, context) => context?.rollback(),
     onSettled: invalidate,
   });
 }

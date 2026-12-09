@@ -9,7 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toast-context";
-import { useBrands } from "@/features/brands/api";
+import { useBrandOptions } from "@/features/brands/api";
 import type { ServiceKey } from "@/features/services/api";
 import { useCreateProject } from "../api";
 import { BRIEF_FIELDS, parseBrief, type BriefDraft } from "../briefs";
@@ -50,7 +50,7 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
   const [step, setStep] = useState(0);
   const [brief, setBrief] = useState<BriefDraft>({});
   const [briefErrors, setBriefErrors] = useState<Record<string, string>>({});
-  const brands = useBrands({ status: "all", search: "" });
+  const brands = useBrandOptions();
   const create = useCreateProject();
   const toast = useToast();
   const navigate = useNavigate();

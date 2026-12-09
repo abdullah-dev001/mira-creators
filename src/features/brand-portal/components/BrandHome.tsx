@@ -11,14 +11,15 @@ import { useMe } from "@/features/auth/api";
 import { useShortlistProjects } from "@/features/campaigns/api";
 import {
   stageProgress,
-  useBrandDeliverables,
+  useBrandReviewCounts,
   useProjects,
   useStageMap,
 } from "@/features/projects/api";
 import { serviceName } from "@/features/projects/format";
 import { ServicesPanel } from "@/features/services/components/BrandServices";
+import { flatRows } from "@/lib/pagination";
 
-const ALL = { services: "all", brandId: "all", status: "all", stage: "all" } as const;
+const ACTIVE = { services: "all", brandId: "all", status: "active", stage: "all" } as const;
 const cardTitle = "font-sans text-base font-bold tracking-body";
 
 const today = () =>
@@ -59,7 +60,7 @@ export function BrandHome() {
 
 function NeedsAction() {
   const shortlists = useShortlistProjects();
-  const drafts = useBrandDeliverables(null);
+  const drafts = useBrandReviewCounts();
   const items = [
     ...(shortlists.data ?? [])
       .filter((p) => p.pending > 0)
@@ -69,20 +70,14 @@ function NeedsAction() {
         title: `${p.pending} creator${p.pending === 1 ? "" : "s"} to approve`,
         sub: p.title,
       })),
-    ...Object.values(
-      (drafts.data ?? [])
-        .filter((d) => d.status === "sent_to_brand")
-        .reduce<Record<string, { title: string; n: number; id: string }>>((acc, d) => {
-          acc[d.project_id] ??= { title: d.project_title, n: 0, id: d.project_id };
-          acc[d.project_id].n += 1;
-          return acc;
-        }, {}),
-    ).map((p) => ({
-      key: `d-${p.id}`,
-      to: `/app/brand/approvals?tab=drafts&project=${p.id}`,
-      title: `${p.n} draft${p.n === 1 ? "" : "s"} to review`,
-      sub: p.title,
-    })),
+    ...(drafts.data ?? [])
+      .filter((p) => p.to_review > 0)
+      .map((p) => ({
+        key: `d-${p.project_id}`,
+        to: `/app/brand/approvals?tab=drafts&project=${p.project_id}`,
+        title: `${p.to_review} draft${p.to_review === 1 ? "" : "s"} to review`,
+        sub: p.project_title,
+      })),
   ];
   const loading = shortlists.isPending || drafts.isPending;
   const failed = shortlists.isError || drafts.isError;
@@ -136,8 +131,9 @@ function NeedsAction() {
 }
 
 function ActiveProjects() {
-  const projects = useProjects(ALL);
-  const active = (projects.data ?? []).filter((p) => p.status === "active");
+  // First page only (newest activity first); "See all" opens the full list.
+  const projects = useProjects(ACTIVE);
+  const active = flatRows(projects.data).slice(0, 6);
   const stageMap = useStageMap(active.map((p) => p.service_key));
   return (
     <Card variant="surface" className="space-y-3">

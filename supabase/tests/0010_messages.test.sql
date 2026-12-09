@@ -238,11 +238,18 @@ select public.t_raises(format($$insert into public.messages (thread_id, body) va
 -- Admin ------------------------------------------------------------------------------------------
 
 select public.t_as('00000000-0000-4000-f910-000000000001');
-select public.t_check((select count(*) = 5 from public.list_threads()), 'admin sees all threads');
+-- Only this test's threads (DEV also holds real ones).
+select public.t_check((select count(*) = 5 from public.list_threads() l
+                       join public.threads t on t.id = l.id
+                       where t.brand_id::text like '00000000-0000-4000-d910-%'
+                          or t.creator_id::text like '00000000-0000-4000-e910-%'),
+  'admin sees all threads');
 select public.t_check((select original_body = 'Our number is 0300 123 4567, email ceo@brand.pk'
   from public.thread_messages((select id from t_ids where label = 'brandA')) where was_masked),
   'admin sees the original');
-select public.t_check((select count(*) = 2 from public.message_originals),
+select public.t_check((select count(*) = 2 from public.message_originals o
+                       join public.messages m on m.id = o.message_id
+                       where m.sender_id::text like '00000000-0000-4000-f910-%'),
   'admin reads message_originals');
 insert into public.messages (thread_id, body) values
   ((select id from t_ids where label = 'brandA'), 'Reach us at hello@miracreators.online');

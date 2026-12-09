@@ -653,6 +653,7 @@ export type Database = {
           id: string
           internal_feedback: string | null
           kind: string
+          list_at: string | null
           platform: Database["public"]["Enums"]["platform"] | null
           project_id: string
           published_at: string | null
@@ -676,6 +677,7 @@ export type Database = {
           id?: string
           internal_feedback?: string | null
           kind?: string
+          list_at?: never
           platform?: Database["public"]["Enums"]["platform"] | null
           project_id: string
           published_at?: string | null
@@ -698,6 +700,7 @@ export type Database = {
           id?: string
           internal_feedback?: string | null
           kind?: string
+          list_at?: never
           platform?: Database["public"]["Enums"]["platform"] | null
           project_id?: string
           published_at?: string | null
@@ -1348,6 +1351,17 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
         }[]
       }
+      admin_pending_accounts_page: {
+        Args: { p_cursor?: Json; p_limit?: number }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       admin_project_internal: {
         Args: { p_project: string }
         Returns: {
@@ -1392,6 +1406,37 @@ export type Database = {
           updated_at: string
         }[]
       }
+      brand_deliverables_page: {
+        Args: {
+          p_cursor?: Json
+          p_kind?: string
+          p_limit?: number
+          p_platform?: Database["public"]["Enums"]["platform"]
+          p_project?: string
+          p_statuses?: string[]
+        }
+        Returns: {
+          brand_feedback: string
+          caption: string
+          current_version: number
+          due_date: string
+          files: Json
+          id: string
+          kind: string
+          platform: Database["public"]["Enums"]["platform"]
+          project_id: string
+          project_slug: string
+          project_title: string
+          published_at: string
+          published_url: string
+          reviewed_at: string
+          scheduled_for: string
+          sort_at: string
+          status: string
+          title: string
+          updated_at: string
+        }[]
+      }
       brand_public: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1401,12 +1446,44 @@ export type Database = {
           name: string
         }[]
       }
+      brand_review_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved: number
+          project_id: string
+          project_title: string
+          to_review: number
+        }[]
+      }
       brand_review_deliverable: {
         Args: { p_decision: string; p_deliverable: string; p_feedback?: string }
         Returns: string
       }
       brand_shortlist: {
         Args: { p_project: string }
+        Returns: {
+          audience_women_pct: number
+          cc_id: string
+          city: string
+          code: string
+          creator_fee: number
+          deliverables_summary: string
+          engagement_band: string
+          follower_range: string
+          niches: string[]
+          post_by: string
+          sample_paths: string[]
+          status: Database["public"]["Enums"]["cc_status"]
+          tier: string
+        }[]
+      }
+      brand_shortlist_page: {
+        Args: {
+          p_cursor?: Json
+          p_limit?: number
+          p_project: string
+          p_statuses?: Database["public"]["Enums"]["cc_status"][]
+        }
         Returns: {
           audience_women_pct: number
           cc_id: string
@@ -1478,7 +1555,39 @@ export type Database = {
           unread: number
         }[]
       }
+      list_threads_page: {
+        Args: {
+          p_cursor?: Json
+          p_filter?: string
+          p_limit?: number
+          p_search?: string
+          p_thread?: string
+        }
+        Returns: {
+          archived: boolean
+          brand_id: string
+          creator_id: string
+          id: string
+          kind: string
+          last_body: string
+          last_from_me: boolean
+          last_message_at: string
+          project_id: string
+          sort_at: string
+          subtitle: string
+          title: string
+          unread: number
+        }[]
+      }
       mark_thread_read: { Args: { p_thread: string }; Returns: undefined }
+      my_campaign_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          invited: number
+          pending_count: number
+          pending_fees: number
+        }[]
+      }
       my_campaigns: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1495,6 +1604,55 @@ export type Database = {
           promo_code: string
           responded_at: string
           status: Database["public"]["Enums"]["cc_status"]
+        }[]
+      }
+      my_campaigns_page: {
+        Args: {
+          p_cc?: string
+          p_cursor?: Json
+          p_limit?: number
+          p_statuses?: Database["public"]["Enums"]["cc_status"][]
+        }
+        Returns: {
+          brand_logo_url: string
+          brand_name: string
+          brief: Json
+          brief_override: string
+          cc_id: string
+          creator_fee: number
+          deliverables_summary: string
+          invited_at: string
+          live_count: number
+          next_draft_due: string
+          post_by: string
+          project_title: string
+          promo_code: string
+          responded_at: string
+          sort_at: string
+          status: Database["public"]["Enums"]["cc_status"]
+          task_count: number
+        }[]
+      }
+      my_current_campaign: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          brand_logo_url: string
+          brand_name: string
+          brief: Json
+          brief_override: string
+          cc_id: string
+          creator_fee: number
+          deliverables_summary: string
+          invited_at: string
+          live_count: number
+          next_draft_due: string
+          post_by: string
+          project_title: string
+          promo_code: string
+          responded_at: string
+          sort_at: string
+          status: Database["public"]["Enums"]["cc_status"]
+          task_count: number
         }[]
       }
       my_default_thread: { Args: Record<PropertyKey, never>; Returns: string }
@@ -1521,6 +1679,32 @@ export type Database = {
           published_at: string
           published_url: string
           scheduled_for: string
+          status: string
+          title: string
+          upload_folder: string
+        }[]
+      }
+      my_tasks_page: {
+        Args: { p_cc?: string; p_cursor?: Json; p_limit?: number }
+        Returns: {
+          brand_name: string
+          can_post: boolean
+          can_upload: boolean
+          caption: string
+          cc_id: string
+          creator_feedback: string
+          current_version: number
+          due_date: string
+          files: Json
+          id: string
+          kind: string
+          platform: Database["public"]["Enums"]["platform"]
+          project_title: string
+          published_at: string
+          published_url: string
+          scheduled_for: string
+          sort_at: string
+          sort_due: string
           status: string
           title: string
           upload_folder: string
@@ -1567,6 +1751,25 @@ export type Database = {
       }
       thread_messages: {
         Args: { p_limit?: number; p_thread: string }
+        Returns: {
+          attachments: Json
+          body: string
+          created_at: string
+          from_mira: boolean
+          id: string
+          is_me: boolean
+          original_body: string
+          sender_label: string
+          was_masked: boolean
+        }[]
+      }
+      thread_messages_page: {
+        Args: {
+          p_after?: Json
+          p_cursor?: Json
+          p_limit?: number
+          p_thread: string
+        }
         Returns: {
           attachments: Json
           body: string

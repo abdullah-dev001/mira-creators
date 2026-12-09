@@ -4,12 +4,14 @@ import { Link } from "react-router";
 import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { Progress } from "@/components/ui/Progress";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { statusLabel } from "@/components/ui/status";
-import { useBrands } from "@/features/brands/api";
+import { useBrandOptions } from "@/features/brands/api";
 import { StatusFilter } from "@/features/leads/components/parts";
 import type { ServiceKey } from "@/features/services/api";
 import {
@@ -38,7 +40,7 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
   const [brandId, setBrandId] = useState("all");
   const [status, setStatus] = useState<ProjectStatus | "all">("all");
   const [stage, setStage] = useState("all");
-  const brands = useBrands({ status: "all", search: "" });
+  const brands = useBrandOptions();
   const stagesOfService = useProjectStages(service === "all" ? undefined : service);
   const projects = useProjects({
     services: service === "all" ? services : [service],
@@ -46,7 +48,8 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
     status,
     stage: service === "all" ? "all" : stage,
   });
-  const stageMap = useStageMap((projects.data ?? []).map((p) => p.service_key));
+  const rows = flatRows(projects.data);
+  const stageMap = useStageMap(rows.map((p) => p.service_key));
   const filtered = brandId !== "all" || status !== "all" || stage !== "all";
 
   const columns: Column<ProjectRow>[] = [
@@ -121,12 +124,13 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Projects"
-          rows={projects.data ?? []}
+          rows={rows}
           columns={columns}
           rowKey={(p) => p.id}
           isLoading={projects.isPending}
           isError={projects.isError}
           onRetry={() => projects.refetch()}
+          footer={<LoadMore {...projects} />}
           empty={
             <EmptyState
               icon={Folder}

@@ -6,11 +6,13 @@ import { Badge } from "@/components/ui/Chip";
 import { DateText } from "@/components/ui/DateText";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { Field, FieldError } from "@/components/ui/Field";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toast-context";
-import { useBrands } from "@/features/brands/api";
+import { useBrandOptions } from "@/features/brands/api";
 import { CITIES, useUnlinkedCreators } from "@/features/creators/api";
 import {
   useApproveAccount,
@@ -70,12 +72,13 @@ export function PendingAccountsPanel() {
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Pending accounts"
-          rows={pending.data ?? []}
+          rows={flatRows(pending.data)}
           columns={columns}
           rowKey={(a) => a.id}
           isLoading={pending.isPending}
           isError={pending.isError}
           onRetry={() => pending.refetch()}
+          footer={<LoadMore {...pending} />}
           empty={<EmptyState icon={UserCheck} title="No accounts waiting." />}
         />
       </Card>
@@ -104,7 +107,7 @@ function ApproveDialog({
 
 function ApproveForm({ account, onDone }: { account: PendingAccount; onDone: () => void }) {
   const isBrand = account.role === "brand";
-  const brands = useBrands({ status: "all", search: "" });
+  const brands = useBrandOptions();
   const creators = useUnlinkedCreators(!isBrand);
   const approve = useApproveAccount();
   const toast = useToast();

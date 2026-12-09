@@ -6,13 +6,20 @@ import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/toast-context";
 import { useMe } from "@/features/auth/api";
-import { useMyCampaigns, useRespondInvite, type MyCampaign } from "@/features/campaigns/api";
+import {
+  useMyCampaignTotals,
+  useMyCampaigns,
+  useRespondInvite,
+  type MyCampaign,
+} from "@/features/campaigns/api";
 import { kitUrl, useMyMediaKit, useMyPrivate } from "@/features/media-kit/api";
 import { formatDate, formatPKRCompact } from "@/lib/format";
+import { flatRows } from "@/lib/pagination";
 import { FEE_PENDING } from "../format";
 import { CurrentTaskCard } from "./TasksPages";
 import { CopyButton } from "./parts";
@@ -82,8 +89,9 @@ function InstallHint() {
 }
 
 function NewInvites() {
-  const campaigns = useMyCampaigns();
-  const open = (campaigns.data ?? []).filter((c) => c.status === "invited");
+  // Same query as the Invites page; the filter also hides an invite once answered (optimistic).
+  const campaigns = useMyCampaigns({ statuses: ["invited"] });
+  const open = flatRows(campaigns.data).filter((c) => c.status === "invited");
   return (
     <section aria-labelledby="new-invites" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -214,17 +222,16 @@ function usePayoutLabel() {
 
 /** Pending = fees of campaigns from the contract until paid. Paid amounts come with payouts (P12). */
 export function PaymentsCard() {
-  const campaigns = useMyCampaigns();
+  const campaigns = useMyCampaigns({ statuses: FEE_PENDING });
+  const totals = useMyCampaignTotals();
   const payout = usePayoutLabel();
-  const owed = (campaigns.data ?? []).filter(
-    (c) => FEE_PENDING.includes(c.status) && c.creator_fee !== null,
-  );
-  const pending = owed.reduce((n, c) => n + (c.creator_fee ?? 0), 0);
+  const owed = flatRows(campaigns.data).filter((c) => c.creator_fee !== null);
+  const pending = totals.data?.pending_fees ?? 0;
 
   return (
     <Card variant="surface" className="space-y-4">
       <h2 className={cardTitle}>Payments</h2>
-      {campaigns.isPending ? (
+      {campaigns.isPending || totals.isPending ? (
         <Skeleton className="h-24" />
       ) : campaigns.isError ? (
         <EmptyState
@@ -259,6 +266,9 @@ export function PaymentsCard() {
                   </span>
                 </li>
               ))}
+              <li>
+                <LoadMore {...campaigns} />
+              </li>
             </ul>
           )}
           <p className="text-[13px] text-muted">

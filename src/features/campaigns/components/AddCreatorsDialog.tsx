@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/toast-context";
@@ -29,12 +31,13 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
   const creators = useCreators(filters);
   const add = useAddCampaignCreators(project.id);
   const toast = useToast();
-  const options = (creators.data ?? []).filter((c) => !existing.includes(c.id));
+  const loaded = flatRows(creators.data);
+  const options = loaded.filter((c) => !existing.includes(c.id));
   const set = (key: keyof CreatorFilters) => (e: ChangeEvent<HTMLSelectElement>) =>
     setFilters((f) => ({ ...f, [key]: e.target.value }));
 
   const submit = () => {
-    const chosen = (creators.data ?? []).filter((c) => picked.includes(c.id));
+    const chosen = loaded.filter((c) => picked.includes(c.id));
     add.mutate(
       chosen.map((c) => ({
         creator_id: c.id,
@@ -87,7 +90,7 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
               </Button>
             }
           />
-        ) : options.length === 0 ? (
+        ) : options.length === 0 && !creators.hasNextPage ? (
           <EmptyState icon={Users} title="No more active creators match." />
         ) : (
           <fieldset>
@@ -110,6 +113,7 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
                 }
               />
             ))}
+            <LoadMore {...creators} />
           </fieldset>
         )}
       </div>

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/lib/database.types";
+import { keysetFilter, PAGE_SIZE, pageParams, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 import { useMe } from "@/features/auth/api";
 
@@ -24,24 +25,38 @@ export type BrandFilters = { status: BrandStatus | "all"; search: string };
 export const brandKeys = {
   all: ["brands"] as const,
   list: (filters: BrandFilters) => ["brands", filters] as const,
+  options: () => ["brands", "options"] as const,
   detail: (id: string) => ["brand", id] as const,
   notes: (id: string) => ["brand", id, "notes"] as const,
   members: (id: string) => ["brand", id, "members"] as const,
   mine: (userId: string) => ["brand", "mine", userId] as const,
 };
 
-async function fetchBrands({ status, search }: BrandFilters) {
+type BrandCursor = { name: string; id: string };
+
+/** Sorted by name; search (name or city) and status run in the database. */
+async function fetchBrands({ status, search }: BrandFilters, cursor: BrandCursor | null) {
   let q = supabase
     .from("brands")
     .select(`${COLUMNS}, brand_services(service_key, status)`)
     .order("name")
-    .limit(500);
+    .order("id")
+    .limit(PAGE_SIZE);
   if (status !== "all") q = q.eq("status", status);
-  const term = search.trim().replace(/[%_,()]/g, " ");
-  if (term) q = q.or(`name.ilike.%${term}%,city.ilike.%${term}%`);
+  const term = search.trim().replace(/[%_,()"\\]/g, " ").trim();
+  const searchOr = term ? `name.ilike.%${term}%,city.ilike.%${term}%` : "";
+  const keyset = cursor
+    ? keysetFilter([
+        { column: "name", value: cursor.name, ascending: true },
+        { column: "id", value: cursor.id, ascending: true },
+      ])
+    : "";
+  // One `or` param: both conditions must hold, so wrap them in and(or(…),or(…)).
+  if (searchOr && keyset) q = q.or(`and(or(${searchOr}),or(${keyset}))`);
+  else if (searchOr || keyset) q = q.or(searchOr || keyset);
   const { data, error } = await q;
   if (error) throw error;
-  return data as BrandListRow[];
+  return toPage(data as BrandListRow[], PAGE_SIZE, (r) => ({ name: r.name, id: r.id }));
 }
 
 async function fetchBrand(id: string) {
@@ -51,7 +66,28 @@ async function fetchBrand(id: string) {
 }
 
 export const useBrands = (filters: BrandFilters) =>
-  useQuery({ queryKey: brandKeys.list(filters), queryFn: () => fetchBrands(filters) });
+  useInfiniteQuery({
+    queryKey: brandKeys.list(filters),
+    queryFn: ({ pageParam }) => fetchBrands(filters, pageParam as BrandCursor | null),
+    ...pageParams,
+  });
+
+/** Brand pickers (filters, new project, approve account): id + name, first 100 by name. */
+export const useBrandOptions = () =>
+  useQuery({
+    queryKey: brandKeys.options(),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("brands")
+        .select("id, name, status")
+        .order("name")
+        .order("id")
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
 
 export const useBrand = (id: string | null) =>
   useQuery({

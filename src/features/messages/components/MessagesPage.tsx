@@ -1,4 +1,5 @@
 import { MessageSquare } from "lucide-react";
+import { useDeferredValue, useState } from "react";
 import { useParams } from "react-router";
 import { messagesPath, navHref } from "@/app/nav";
 import { Button } from "@/components/ui/Button";
@@ -6,7 +7,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useMe } from "@/features/auth/api";
 import { cn } from "@/lib/cn";
-import { useDefaultThread, useThreads } from "../api";
+import { flatRows } from "@/lib/pagination";
+import { useDefaultThread, useThreadInfo, useThreads, type ThreadFilter } from "../api";
 import { Conversation } from "./Conversation";
 import { ThreadList } from "./ThreadList";
 
@@ -22,12 +24,17 @@ export function MessagesPage() {
   const { threadId } = useParams();
   const base = navHref(role, messagesPath(role));
   const defaultThread = useDefaultThread(!isAdmin);
-  const threads = useThreads();
-  const all = threads.data ?? [];
+  const [filter, setFilter] = useState<ThreadFilter>("all");
+  const [query, setQuery] = useState("");
+  const search = useDeferredValue(query);
+  const threads = useThreads({ filter, search: isAdmin ? search : "" });
+  const all = flatRows(threads.data);
+  const filtered = filter !== "all" || search.trim() !== "";
 
-  const single = !isAdmin && all.length <= 1;
+  const single = !isAdmin && !filtered && all.length <= 1 && !threads.hasNextPage;
   const activeId = threadId ?? (single ? (all[0]?.id ?? defaultThread.data ?? undefined) : undefined);
-  const active = all.find((t) => t.id === activeId);
+  const info = useThreadInfo(all.some((t) => t.id === activeId) ? undefined : activeId);
+  const active = all.find((t) => t.id === activeId) ?? info.data ?? undefined;
   const loadingSingle = single && !activeId && (threads.isPending || defaultThread.isPending);
   const failedSingle = single && !activeId && (threads.isError || defaultThread.isError);
 
@@ -44,10 +51,13 @@ export function MessagesPage() {
           )}
         >
           <ThreadList
-            threads={threads.data}
-            isPending={threads.isPending}
-            isError={threads.isError}
-            onRetry={() => threads.refetch()}
+            threads={all}
+            query={threads}
+            filter={filter}
+            onFilter={setFilter}
+            search={query}
+            onSearch={setQuery}
+            filtered={filtered}
             base={base}
             isAdmin={isAdmin}
           />

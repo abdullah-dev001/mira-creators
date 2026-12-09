@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { Progress } from "@/components/ui/Progress";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -12,9 +13,13 @@ import { StageBar } from "@/components/ui/StageBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { statusLabel } from "@/components/ui/status";
 import { useBrandShortlist } from "@/features/campaigns/api";
+import { PLATFORMS } from "@/features/creators/api";
+import { flatRows } from "@/lib/pagination";
 import {
+  DELIVERABLE_KINDS,
   stageProgress,
   useBrandDeliverables,
+  useBrandReviewCounts,
   useProject,
   useProjects,
   useProjectStages,
@@ -47,7 +52,8 @@ function Retry({ title, onRetry }: { title: string; onRetry: () => void }) {
 /** Brand: every visible project of their brand (RLS does the filtering). */
 export function BrandProjectsList() {
   const projects = useProjects(ALL);
-  const stageMap = useStageMap((projects.data ?? []).map((p) => p.service_key));
+  const rows = flatRows(projects.data);
+  const stageMap = useStageMap(rows.map((p) => p.service_key));
   return (
     <>
       <h1 className="mb-4 text-h2 sm:sr-only">Campaigns</h1>
@@ -59,13 +65,14 @@ export function BrandProjectsList() {
         </div>
       ) : projects.isError ? (
         <Retry title="Could not load your campaigns." onRetry={() => projects.refetch()} />
-      ) : projects.data.length === 0 ? (
+      ) : rows.length === 0 ? (
         <Card variant="surface">
           <EmptyState icon={Folder} title="No campaigns or projects yet." />
         </Card>
       ) : (
+        <>
         <ul className="grid gap-3 md:grid-cols-2">
-          {projects.data.map((p) => (
+          {rows.map((p) => (
             <li key={p.id}>
               <Link to={`/app/brand/campaigns/${p.id}`} className="block">
                 <Card variant="surface" className="space-y-3 hover:border-accent">
@@ -95,6 +102,8 @@ export function BrandProjectsList() {
             </li>
           ))}
         </ul>
+        <LoadMore {...projects} />
+        </>
       )}
     </>
   );
@@ -105,7 +114,8 @@ export function BrandProjectPage() {
   const { id = "" } = useParams();
   const project = useProject(id);
   const stages = useProjectStages(project.data?.service_key);
-  const deliverables = useBrandDeliverables(id);
+  const deliverables = useBrandDeliverables({ project: id });
+  const items = flatRows(deliverables.data);
 
   if (project.isPending) {
     return (
@@ -152,18 +162,21 @@ export function BrandProjectPage() {
             <Skeleton className="h-48" />
           ) : deliverables.isError ? (
             <Retry title="Could not load content." onRetry={() => deliverables.refetch()} />
-          ) : deliverables.data.length === 0 ? (
+          ) : items.length === 0 ? (
             <Card variant="surface">
               <EmptyState icon={ListChecks} title="Nothing to review yet." />
             </Card>
           ) : (
-            <ul className="space-y-3">
-              {deliverables.data.map((d) => (
-                <li key={d.id}>
-                  <BrandReviewCard deliverable={d} projectId={id} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="space-y-3">
+                {items.map((d) => (
+                  <li key={d.id}>
+                    <BrandReviewCard deliverable={d} />
+                  </li>
+                ))}
+              </ul>
+              <LoadMore {...deliverables} />
+            </>
           )}
         </section>
         <div className="space-y-4">
@@ -177,12 +190,26 @@ export function BrandProjectPage() {
   );
 }
 
-const CREATOR_STATUS_HIDDEN = ["suggested", "brand_passed", "declined", "dropped"];
+/** Everything a brand sees except suggested / passed / declined / dropped. */
+const CREATOR_STATUS_SHOWN = [
+  "shortlisted",
+  "brand_approved",
+  "invited",
+  "accepted",
+  "contracted",
+  "drafting",
+  "draft_submitted",
+  "changes_requested",
+  "draft_approved",
+  "posted",
+  "reported",
+  "paid",
+] as const;
 
 /** Creators on this project, by code only (brand_shortlist never returns names or handles). */
 function ProjectCreators({ projectId }: { projectId: string }) {
-  const shortlist = useBrandShortlist(projectId);
-  const rows = (shortlist.data ?? []).filter((c) => !CREATOR_STATUS_HIDDEN.includes(c.status));
+  const shortlist = useBrandShortlist(projectId, [...CREATOR_STATUS_SHOWN]);
+  const rows = flatRows(shortlist.data);
   return (
     <Card variant="surface" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -220,6 +247,9 @@ function ProjectCreators({ projectId }: { projectId: string }) {
               <StatusBadge status={c.status} />
             </li>
           ))}
+          <li>
+            <LoadMore {...shortlist} />
+          </li>
         </ul>
       )}
     </Card>
@@ -230,36 +260,31 @@ const LIBRARY: DeliverableStatus[] = ["approved_brand", "published"];
 
 /** Brand: approved and published content, filters, downloads of finals, live post links. */
 export function ContentLibrary() {
-  const all = useBrandDeliverables(null);
   const [filters, setFilters] = useState({ project: "", platform: "", kind: "" });
-  const library = (all.data ?? []).filter((d) => LIBRARY.includes(d.status as DeliverableStatus));
-  const items = library.filter(
-    (d) =>
-      (!filters.project || d.project_id === filters.project) &&
-      (!filters.platform || d.platform === filters.platform) &&
-      (!filters.kind || d.kind === filters.kind),
-  );
-  const projects = [...new Map(library.map((d) => [d.project_id, d.project_title])).entries()];
-  const platforms = [...new Set(library.map((d) => d.platform).filter(Boolean))] as string[];
-  const kinds = [...new Set(library.map((d) => d.kind))];
+  const all = useBrandDeliverables({ statuses: LIBRARY, ...filters });
+  const counts = useBrandReviewCounts();
+  const items = flatRows(all.data);
+  const projects = (counts.data ?? []).filter((p) => p.approved > 0);
+  const hasLibrary = projects.length > 0;
+  const filtered = Boolean(filters.project || filters.platform || filters.kind);
   const set = (key: keyof typeof filters) => (e: ChangeEvent<HTMLSelectElement>) =>
     setFilters((f) => ({ ...f, [key]: e.target.value }));
   return (
     <>
       <h1 className="mb-4 text-h2 sm:sr-only">Content library</h1>
-      {library.length > 0 && (
+      {(hasLibrary || filtered) && (
         <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:max-w-3xl">
           <Select aria-label="Project" value={filters.project} onChange={set("project")}>
             <option value="">All projects</option>
-            {projects.map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
+            {projects.map((p) => (
+              <option key={p.project_id} value={p.project_id}>
+                {p.project_title}
               </option>
             ))}
           </Select>
           <Select aria-label="Platform" value={filters.platform} onChange={set("platform")}>
             <option value="">All platforms</option>
-            {platforms.map((p) => (
+            {PLATFORMS.map((p) => (
               <option key={p} value={p}>
                 {platformLabel(p)}
               </option>
@@ -267,7 +292,7 @@ export function ContentLibrary() {
           </Select>
           <Select aria-label="Type" value={filters.kind} onChange={set("kind")}>
             <option value="">All types</option>
-            {kinds.map((k) => (
+            {DELIVERABLE_KINDS.map((k) => (
               <option key={k} value={k}>
                 {kindLabel(k)}
               </option>
@@ -287,18 +312,21 @@ export function ContentLibrary() {
           <EmptyState
             icon={Library}
             title={
-              library.length ? "Nothing matches these filters." : "Approved content will show here."
+              filtered ? "Nothing matches these filters." : "Approved content will show here."
             }
           />
         </Card>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((d) => (
-            <li key={d.id}>
-              <LibraryCard d={d} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((d) => (
+              <li key={d.id}>
+                <LibraryCard d={d} />
+              </li>
+            ))}
+          </ul>
+          <LoadMore {...all} />
+        </>
       )}
     </>
   );

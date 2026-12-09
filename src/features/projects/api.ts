@@ -1,7 +1,14 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useMe } from "@/features/auth/api";
 import type { ServiceKey } from "@/features/services/api";
 import type { Database } from "@/lib/database.types";
+import { keysetFilter, PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 import {
   FILE_TYPES,
@@ -67,7 +74,7 @@ export type BrandFile = {
   mime: string | null;
   created_at: string;
 };
-type BrandRow = Functions["brand_deliverables"]["Returns"][number];
+type BrandRow = Functions["brand_deliverables_page"]["Returns"][number];
 /** Generated RPC types mark every column non-null; these can be null. */
 type NullableBrandColumns =
   | "platform"
@@ -130,31 +137,51 @@ export const projectKeys = {
   internal: (id: string) => ["project", id, "internal"] as const,
   stages: (service: ServiceKey) => ["project-stages", service] as const,
   deliverables: (projectId: string) => ["deliverables", projectId] as const,
-  brandDeliverables: (projectId: string | null) =>
-    ["brand-deliverables", projectId ?? "all"] as const,
+  brandDeliverables: (filters: BrandDeliverableFilters) => ["brand-deliverables", filters] as const,
+  reviewCounts: ["brand-deliverables", "counts"] as const,
   fileUrl: (path: string, download?: string) => ["file-url", path, download ?? ""] as const,
 };
 
 // Projects ------------------------------------------------------------------------------------------
 
-async function fetchProjects({ services, brandId, status, stage }: ProjectFilters) {
+type ProjectCursor = { updated_at: string; id: string };
+
+/** Last updated first; every filter runs in the database. */
+async function fetchProjects(
+  { services, brandId, status, stage }: ProjectFilters,
+  cursor: ProjectCursor | null,
+  limit = PAGE_SIZE,
+) {
   let q = supabase
     .from("projects")
     .select(`${COLUMNS}, brands(name)`)
     .is("archived_at", null)
     .order("updated_at", { ascending: false })
-    .limit(500);
+    .order("id", { ascending: false })
+    .limit(limit);
+  if (cursor) {
+    q = q.or(
+      keysetFilter([
+        { column: "updated_at", value: cursor.updated_at, ascending: false },
+        { column: "id", value: cursor.id, ascending: false },
+      ]),
+    );
+  }
   if (services !== "all") q = q.in("service_key", services);
   if (brandId !== "all") q = q.eq("brand_id", brandId);
   if (status !== "all") q = q.eq("status", status);
   if (stage !== "all") q = q.eq("stage", stage);
   const { data, error } = await q;
   if (error) throw error;
-  return data as ProjectRow[];
+  return toPage(data as ProjectRow[], limit, (r) => ({ updated_at: r.updated_at, id: r.id }));
 }
 
 export const useProjects = (filters: ProjectFilters) =>
-  useQuery({ queryKey: projectKeys.list(filters), queryFn: () => fetchProjects(filters) });
+  useInfiniteQuery({
+    queryKey: projectKeys.list(filters),
+    queryFn: ({ pageParam }) => fetchProjects(filters, pageParam as ProjectCursor | null),
+    ...pageParams,
+  });
 
 export const useProject = (id: string) =>
   useQuery({
@@ -296,19 +323,40 @@ export function useChannelProjects() {
 
 // Deliverables (admin) ------------------------------------------------------------------------------
 
+type DeliverableCursor = { list_at: string; created_at: string; id: string };
+
+/** Scheduled first (list_at = scheduled_for, or "infinity" when unscheduled), then created. */
 export const useDeliverables = (projectId: string) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: projectKeys.deliverables(projectId),
-    queryFn: async () => {
-      const { data, error } = await supabase
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const cursor = pageParam as DeliverableCursor | null;
+      let q = supabase
         .from("deliverables")
         .select("*, deliverable_files(*)")
         .eq("project_id", projectId)
-        .order("scheduled_for", { ascending: true, nullsFirst: false })
+        .order("list_at")
         .order("created_at")
-        .order("version", { referencedTable: "deliverable_files", ascending: false });
+        .order("id")
+        .order("version", { referencedTable: "deliverable_files", ascending: false })
+        .limit(PAGE_SIZE);
+      if (cursor) {
+        q = q.or(
+          keysetFilter([
+            { column: "list_at", value: cursor.list_at, ascending: true },
+            { column: "created_at", value: cursor.created_at, ascending: true },
+            { column: "id", value: cursor.id, ascending: true },
+          ]),
+        );
+      }
+      const { data, error } = await q;
       if (error) throw error;
-      return data as DeliverableWithFiles[];
+      return toPage(data as DeliverableWithFiles[], PAGE_SIZE, (r) => ({
+        list_at: r.list_at ?? "infinity",
+        created_at: r.created_at,
+        id: r.id,
+      }));
     },
   });
 
@@ -436,25 +484,51 @@ export const useFileUrl = (path: string | null, download?: string) =>
 
 // Brand ----------------------------------------------------------------------------------------------
 
-export const useBrandDeliverables = (projectId: string | null) =>
-  useQuery({
-    queryKey: projectKeys.brandDeliverables(projectId),
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc(
-        "brand_deliverables",
-        projectId ? { p_project: projectId } : {},
-      );
+export type BrandDeliverableFilters = {
+  project?: string | null;
+  statuses?: DeliverableStatus[];
+  platform?: string;
+  kind?: string;
+};
+type BrandCursor = { at: string; id: string };
+
+/** Pages of what the brand may see (brand_deliverables_page); filters run in the database. */
+export const useBrandDeliverables = (filters: BrandDeliverableFilters) =>
+  useInfiniteQuery({
+    queryKey: projectKeys.brandDeliverables(filters),
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc("brand_deliverables_page", {
+        p_project: filters.project || undefined,
+        p_statuses: filters.statuses,
+        p_platform: (filters.platform || undefined) as BrandRow["platform"] | undefined,
+        p_kind: filters.kind || undefined,
+        p_cursor: (pageParam as BrandCursor | null) ?? undefined,
+        p_limit: PAGE_SIZE,
+      });
       if (error) throw error;
-      return data as unknown as BrandDeliverable[];
+      const rows = data as unknown as (BrandDeliverable & { sort_at: string })[];
+      return toPage(rows, PAGE_SIZE, (r) => ({ at: r.sort_at, id: r.id }));
+    },
+  });
+
+/** Per project: drafts waiting for the brand + approved content (tab counts, Home, filters). */
+export const useBrandReviewCounts = () =>
+  useQuery({
+    queryKey: projectKeys.reviewCounts,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("brand_review_counts");
+      if (error) throw error;
+      return data;
     },
   });
 
 export type ReviewDecision = "approved_brand" | "changes_requested";
 
 /** Approve / request changes, shown at once (optimistic) and rolled back on error. */
-export function useReviewDeliverable(projectId: string | null) {
+export function useReviewDeliverable() {
   const client = useQueryClient();
-  const key = projectKeys.brandDeliverables(projectId);
+  const key = ["brand-deliverables"];
   return useMutation({
     mutationFn: async (v: { id: string; decision: ReviewDecision; feedback?: string }) => {
       const { error } = await supabase.rpc("brand_review_deliverable", {
@@ -466,17 +540,12 @@ export function useReviewDeliverable(projectId: string | null) {
     },
     onMutate: async (v) => {
       await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<BrandDeliverable[]>(key);
-      client.setQueryData<BrandDeliverable[]>(key, (rows) =>
-        rows?.map((d) =>
-          d.id === v.id
-            ? { ...d, status: v.decision, brand_feedback: v.feedback?.trim() || null }
-            : d,
-        ),
+      const rollback = patchPages<BrandDeliverable>(client, key, (d) =>
+        d.id === v.id ? { ...d, status: v.decision, brand_feedback: v.feedback?.trim() || null } : d,
       );
-      return { previous };
+      return { rollback };
     },
-    onError: (_e, _v, context) => client.setQueryData(key, context?.previous),
-    onSettled: () => client.invalidateQueries({ queryKey: ["brand-deliverables"] }),
+    onError: (_e, _v, context) => context?.rollback(),
+    onSettled: () => client.invalidateQueries({ queryKey: key }),
   });
 }

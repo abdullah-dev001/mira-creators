@@ -4,22 +4,31 @@ import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { IconButton } from "@/components/ui/IconButton";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/toast-context";
-import { useBrandDeliverables } from "@/features/projects/api";
+import {
+  useBrandDeliverables,
+  useBrandReviewCounts,
+  type DeliverableStatus,
+} from "@/features/projects/api";
 import { BrandReviewCard } from "@/features/projects/components/BrandReviewCard";
 import { ServicesPanel } from "@/features/services/components/BrandServices";
 import { cn } from "@/lib/cn";
+import { flatRows } from "@/lib/pagination";
+import { useMediaQuery } from "@/lib/use-media-query";
 import {
   useBrandShortlist,
   useDecideCreator,
   useShortlistProjects,
   type Decision,
   type ShortlistCard as CardData,
+  type ShortlistProject,
 } from "../api";
+import type { CcStatus } from "../format";
 import { ShortlistCard } from "./ShortlistCard";
 
 type Tab = "creators" | "drafts" | "approved";
@@ -28,14 +37,14 @@ type Tab = "creators" | "drafts" | "approved";
 export function ApprovalsPage() {
   const [params, setParams] = useSearchParams();
   const shortlists = useShortlistProjects();
-  const deliverables = useBrandDeliverables(null);
+  const reviewCounts = useBrandReviewCounts();
   const tab = (["creators", "drafts", "approved"] as const).find((t) => t === params.get("tab"))
     ?? "creators";
-  const rows = deliverables.data ?? [];
+  const perProject = reviewCounts.data ?? [];
   const counts = {
     creators: (shortlists.data ?? []).reduce((n, p) => n + p.pending, 0),
-    drafts: rows.filter((d) => d.status === "sent_to_brand").length,
-    approved: rows.filter((d) => APPROVED.includes(d.status)).length,
+    drafts: perProject.reduce((n, p) => n + p.to_review, 0),
+    approved: perProject.reduce((n, p) => n + p.approved, 0),
   };
   const label = (t: Tab, name: string) => (counts[t] ? `${name} · ${counts[t]}` : name);
 
@@ -64,17 +73,20 @@ export function ApprovalsPage() {
   );
 }
 
-const APPROVED = ["approved_brand", "published"];
+const APPROVED: DeliverableStatus[] = ["approved_brand", "published"];
 
 /** Drafts Mira sent for review (approve / request changes), or what was approved already. */
 function DraftApprovals({ mode }: { mode: "drafts" | "approved" }) {
   const [params] = useSearchParams();
-  const all = useBrandDeliverables(null);
   const project = params.get("project");
-  const items = (all.data ?? []).filter(
-    (d) =>
-      (mode === "drafts" ? d.status === "sent_to_brand" : APPROVED.includes(d.status)) &&
-      (!project || mode === "approved" || d.project_id === project),
+  const statuses: DeliverableStatus[] = mode === "drafts" ? ["sent_to_brand"] : APPROVED;
+  const all = useBrandDeliverables({
+    statuses,
+    project: mode === "drafts" ? project : null,
+  });
+  // The database filters; this also drops a draft the moment it is approved (optimistic).
+  const items = flatRows(all.data).filter((d) =>
+    statuses.includes(d.status as DeliverableStatus),
   );
   return (
     <div className="space-y-4">
@@ -106,14 +118,17 @@ function DraftApprovals({ mode }: { mode: "drafts" | "approved" }) {
           />
         </Card>
       ) : (
-        <ul className="space-y-3">
-          {items.map((d) => (
-            <li key={d.id} className="space-y-1.5">
-              <p className="text-xs font-semibold text-muted">{d.project_title}</p>
-              <BrandReviewCard deliverable={d} projectId={null} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-3">
+            {items.map((d) => (
+              <li key={d.id} className="space-y-1.5">
+                <p className="text-xs font-semibold text-muted">{d.project_title}</p>
+                <BrandReviewCard deliverable={d} />
+              </li>
+            ))}
+          </ul>
+          <LoadMore {...all} />
+        </>
       )}
     </div>
   );
@@ -188,11 +203,7 @@ function CreatorApprovals() {
                 ))}
               </Select>
             )}
-            <Shortlist
-              key={project.project_id}
-              projectId={project.project_id}
-              pending={project.pending}
-            />
+            <Shortlist key={project.project_id} project={project} />
           </>
         )}
       </div>
@@ -200,28 +211,44 @@ function CreatorApprovals() {
   );
 }
 
-function Shortlist({ projectId, pending }: { projectId: string; pending: number }) {
-  const shortlist = useBrandShortlist(projectId);
+/** Statuses counted as "approved" by brand_shortlist_projects (picked, from then on). */
+const PICKED: CcStatus[] = [
+  "brand_approved",
+  "invited",
+  "accepted",
+  "declined",
+  "contracted",
+  "drafting",
+  "draft_submitted",
+  "changes_requested",
+  "draft_approved",
+  "posted",
+  "reported",
+  "paid",
+];
+
+function useDecide(projectId: string) {
   const decide = useDecideCreator(projectId);
   const toast = useToast();
-  const onDecide = (card: CardData) => (decision: Decision) =>
+  return (card: CardData) => (decision: Decision) =>
     decide.mutate(
       { ccId: card.cc_id, decision },
       { onError: () => toast("Could not save your choice. Try again.", "danger") },
     );
-  const cards = shortlist.data ?? [];
-  const toDecide = cards.filter((c) => c.status === "shortlisted").length;
+}
+
+function Shortlist({ project }: { project: ShortlistProject }) {
+  const phone = useMediaQuery("(max-width: 639px)");
+  const toDecide = project.pending;
 
   return (
     <>
       <header className="space-y-1.5">
         <h1 className="text-h2">
           <span className="sm:hidden">
-            {shortlist.isPending
-              ? `${pending} creators need your yes`
-              : toDecide === 0
-                ? "All decided"
-                : `${toDecide} creator${toDecide === 1 ? "" : "s"} need${toDecide === 1 ? "s" : ""} your yes`}
+            {toDecide === 0
+              ? "All decided"
+              : `${toDecide} creator${toDecide === 1 ? "" : "s"} need${toDecide === 1 ? "s" : ""} your yes`}
           </span>
           <span className="hidden sm:inline">Choose your creators</span>
         </h1>
@@ -230,73 +257,96 @@ function Shortlist({ projectId, pending }: { projectId: string; pending: number 
           Mira; you see them when posts go live.
         </p>
       </header>
+      {phone ? <Stack project={project} /> : <ShortlistGrid projectId={project.project_id} />}
+    </>
+  );
+}
 
-      {shortlist.isPending ? (
-        <div role="status" aria-label="Loading creators" className="grid gap-4 sm:grid-cols-2">
-          <Skeleton className="h-80" />
-          <Skeleton className="hidden h-80 sm:block" />
-        </div>
-      ) : shortlist.isError ? (
-        <Card variant="surface">
-          <EmptyState
-            title="Could not load the shortlist."
-            action={
-              <Button variant="outline" size="sm" onClick={() => shortlist.refetch()}>
-                Try again
-              </Button>
-            }
-          />
-        </Card>
-      ) : cards.length === 0 ? (
-        <Card variant="surface">
-          <EmptyState icon={CheckSquare} title="No creators on this shortlist yet." />
-        </Card>
-      ) : (
-        <>
-          <ul aria-label="Shortlist" className="hidden gap-4 sm:grid xl:grid-cols-2">
-            {cards.map((card) => (
-              <li key={card.cc_id}>
-                <ShortlistCard card={card} layout="grid" onDecide={onDecide(card)} />
-              </li>
-            ))}
-          </ul>
-          <div className="sm:hidden">
-            <Stack cards={cards} onDecide={onDecide} />
-          </div>
-        </>
-      )}
+function ShortlistState({
+  query,
+  empty,
+}: {
+  query: { isPending: boolean; isError: boolean; refetch: () => unknown };
+  empty: string;
+}) {
+  if (query.isPending) {
+    return (
+      <div role="status" aria-label="Loading creators" className="grid gap-4 sm:grid-cols-2">
+        <Skeleton className="h-80" />
+        <Skeleton className="hidden h-80 sm:block" />
+      </div>
+    );
+  }
+  if (query.isError) {
+    return (
+      <Card variant="surface">
+        <EmptyState
+          title="Could not load the shortlist."
+          action={
+            <Button variant="outline" size="sm" onClick={() => query.refetch()}>
+              Try again
+            </Button>
+          }
+        />
+      </Card>
+    );
+  }
+  return (
+    <Card variant="surface">
+      <EmptyState icon={CheckSquare} title={empty} />
+    </Card>
+  );
+}
+
+/** From 640px: every card in a grid, pages of 30. */
+function ShortlistGrid({ projectId }: { projectId: string }) {
+  const shortlist = useBrandShortlist(projectId);
+  const onDecide = useDecide(projectId);
+  const cards = flatRows(shortlist.data);
+  if (shortlist.isPending || shortlist.isError || cards.length === 0) {
+    return <ShortlistState query={shortlist} empty="No creators on this shortlist yet." />;
+  }
+  return (
+    <>
+      <ul aria-label="Shortlist" className="grid gap-4 xl:grid-cols-2">
+        {cards.map((card) => (
+          <li key={card.cc_id}>
+            <ShortlistCard card={card} layout="grid" onDecide={onDecide(card)} />
+          </li>
+        ))}
+      </ul>
+      <LoadMore {...shortlist} />
     </>
   );
 }
 
 type Filter = "decide" | "approved" | "all";
+const FILTER_STATUSES: Record<Filter, CcStatus[] | null> = {
+  decide: ["shortlisted"],
+  approved: PICKED,
+  all: null,
+};
 
-/** Phone: one card at a time, swipe or arrows for the next. */
-function Stack({
-  cards,
-  onDecide,
-}: {
-  cards: CardData[];
-  onDecide: (card: CardData) => (d: Decision) => void;
-}) {
-  const counts = {
-    decide: cards.filter((c) => c.status === "shortlisted").length,
-    approved: cards.filter((c) => c.status === "brand_approved").length,
-    all: cards.length,
-  };
+/** Phone: one card at a time, swipe or arrows for the next. Filters run in the database. */
+function Stack({ project }: { project: ShortlistProject }) {
+  const counts = { decide: project.pending, approved: project.approved, all: project.total };
   const [filter, setFilter] = useState<Filter>(counts.decide ? "decide" : "all");
   const [index, setIndex] = useState(0);
   const touchX = useRef<number | null>(null);
-  const shown = cards.filter((c) =>
-    filter === "decide"
-      ? c.status === "shortlisted"
-      : filter === "approved"
-        ? c.status === "brand_approved"
-        : true,
-  );
+  const statuses = FILTER_STATUSES[filter];
+  const shortlist = useBrandShortlist(project.project_id, statuses);
+  const onDecide = useDecide(project.project_id);
+  // Also drops a card from "To decide" the moment it is decided (optimistic update).
+  const shown = flatRows(shortlist.data).filter((c) => !statuses || statuses.includes(c.status));
   const at = Math.min(index, Math.max(shown.length - 1, 0));
   const card = shown[at];
-  const go = (step: number) => setIndex(Math.min(Math.max(at + step, 0), shown.length - 1));
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = shortlist;
+  const go = (step: number) => {
+    const next = Math.min(Math.max(at + step, 0), shown.length - 1);
+    // Near the end of what is loaded: fetch the next page.
+    if (next >= shown.length - 3 && hasNextPage && !isFetchingNextPage) fetchNextPage();
+    setIndex(next);
+  };
 
   return (
     <div className="space-y-4">
@@ -347,18 +397,20 @@ function Stack({
               <ChevronLeft aria-hidden="true" className="size-5" />
             </IconButton>
             <p aria-live="polite" className="text-sm text-muted">
-              {at + 1} of {shown.length}
+              {at + 1} of {counts[filter] > shown.length ? counts[filter] : shown.length}
               {shown.length > 1 ? " · swipe for next" : ""}
             </p>
             <IconButton
               aria-label="Next creator"
-              disabled={at >= shown.length - 1}
+              disabled={at >= shown.length - 1 && !hasNextPage}
               onClick={() => go(1)}
             >
               <ChevronRight aria-hidden="true" className="size-5" />
             </IconButton>
           </div>
         </>
+      ) : shortlist.isPending || shortlist.isError ? (
+        <ShortlistState query={shortlist} empty="" />
       ) : (
         <Card variant="surface">
           <EmptyState

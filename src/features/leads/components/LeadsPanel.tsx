@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { LEAD_STATUSES, useLeads, type Lead, type LeadStatus } from "../api";
@@ -18,7 +20,8 @@ export function LeadsPanel() {
   const [openId, setOpenId] = useState<string | null>(null);
   const leads = useLeads({ status, source, service });
   const filtered = status !== "all" || source !== "" || service !== "";
-  const open = leads.data?.find((l) => l.id === openId) ?? null;
+  const rows = flatRows(leads.data);
+  const open = rows.find((l) => l.id === openId) ?? null;
 
   const columns: Column<Lead>[] = [
     {
@@ -79,12 +82,13 @@ export function LeadsPanel() {
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Leads"
-          rows={leads.data ?? []}
+          rows={rows}
           columns={columns}
           rowKey={(l) => l.id}
           isLoading={leads.isPending}
           isError={leads.isError}
           onRetry={() => leads.refetch()}
+          footer={<LoadMore {...leads} />}
           empty={
             <EmptyState title={filtered ? "No leads match these filters." : "No leads yet."} />
           }

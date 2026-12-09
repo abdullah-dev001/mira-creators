@@ -2,7 +2,9 @@ import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { flatRows } from "@/lib/pagination";
 import { useDeliverables } from "../api";
 import { FilePreview } from "./FilePreview";
 
@@ -31,10 +33,10 @@ export function FilesTab({ projectId }: { projectId: string }) {
       </Card>
     );
   }
-  const files = deliverables.data.flatMap((d) =>
+  const files = flatRows(deliverables.data).flatMap((d) =>
     d.deliverable_files.map((f) => ({ ...f, deliverableTitle: d.title })),
   );
-  if (files.length === 0) {
+  if (files.length === 0 && !deliverables.hasNextPage) {
     return (
       <Card variant="surface">
         <EmptyState icon={Paperclip} title="No files yet. Add them from a deliverable." />
@@ -42,6 +44,7 @@ export function FilesTab({ projectId }: { projectId: string }) {
     );
   }
   return (
+    <>
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {files.map((f) => (
         <li key={f.id}>
@@ -52,5 +55,7 @@ export function FilesTab({ projectId }: { projectId: string }) {
         </li>
       ))}
     </ul>
+    <LoadMore {...deliverables} />
+    </>
   );
 }

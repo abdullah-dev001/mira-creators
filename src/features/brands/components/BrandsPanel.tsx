@@ -3,6 +3,8 @@ import { useDeferredValue, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StatusFilter } from "@/features/leads/components/parts";
@@ -76,12 +78,13 @@ export function BrandsPanel() {
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Brands"
-          rows={brands.data ?? []}
+          rows={flatRows(brands.data)}
           columns={columns}
           rowKey={(b) => b.id}
           isLoading={brands.isPending}
           isError={brands.isError}
           onRetry={() => brands.refetch()}
+          footer={<LoadMore {...brands} />}
           empty={
             <EmptyState icon={Store} title={filtered ? "No brands match." : "No brands yet."} />
           }

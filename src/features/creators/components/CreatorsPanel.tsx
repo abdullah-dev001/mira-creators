@@ -3,6 +3,8 @@ import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -107,12 +109,13 @@ export function CreatorsPanel() {
       <Card variant="surface" className="p-0">
         <ResponsiveList
           label="Creators"
-          rows={creators.data ?? []}
+          rows={flatRows(creators.data)}
           columns={columns}
           rowKey={(c) => c.id}
           isLoading={creators.isPending}
           isError={creators.isError}
           onRetry={() => creators.refetch()}
+          footer={<LoadMore {...creators} />}
           empty={
             <EmptyState icon={Users} title={filtered ? "No creators match." : "No creators yet."} />
           }

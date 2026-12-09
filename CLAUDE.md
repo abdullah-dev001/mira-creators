@@ -30,6 +30,7 @@ No Docker, no local Supabase. Two hosted projects: **DEV** (`mira-dev`, linked) 
 10. Videos are never uploaded to Supabase: they are Google Drive public links stored in `external_url`; brands only get links from Mira's own Drive (decision D-14). Supabase Storage = images/PDFs ≤ 10 MB.
 11. No prices or packages on the public website.
 12. DEV now holds REAL data (website leads + creator applications from the live site). Never run db:reset or delete data on DEV. Only additive migrations.
+13. Every list that can grow is paginated server-side (keyset/cursor, not offset), 25–50 per page, with filters and search done in the DB. No unbounded selects.
 
 ## Code conventions
 - Feature folders: `src/features/<name>/{api.ts, schemas.ts, components/, pages/}`.

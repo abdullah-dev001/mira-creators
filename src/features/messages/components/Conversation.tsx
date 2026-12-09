@@ -8,7 +8,13 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useMe } from "@/features/auth/api";
 import { cn } from "@/lib/cn";
-import { useMarkRead, useThreadMessages, type Thread } from "../api";
+import {
+  messagesOf,
+  useMarkRead,
+  useNewMessages,
+  useThreadMessages,
+  type Thread,
+} from "../api";
 import { MASKED_NOTICE, dayLabel, startsGroup } from "../format";
 import { Composer } from "./Composer";
 import { MessageItem } from "./MessageItem";
@@ -26,8 +32,10 @@ export function Conversation({ threadId, thread, fullScreen, backHref }: Props) 
   const me = useMe().data;
   const isAdmin = me?.role === "admin";
   const messages = useThreadMessages(threadId);
+  useNewMessages(threadId, messages.isSuccess);
   const { mutate: markRead } = useMarkRead();
-  const list = messages.data ?? [];
+  const list = messagesOf(messages.data);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = messages;
 
   // Mark read when the newest message changes while the conversation is on screen.
   const newest = list.at(-1);
@@ -42,7 +50,25 @@ export function Conversation({ threadId, thread, fullScreen, backHref }: Props) 
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el && (nearBottom.current || newest?.is_me)) el.scrollTop = el.scrollHeight;
-  }, [list.length, newest?.is_me]);
+  }, [newest?.id, newest?.is_me]);
+
+  // Older messages: "Load older" or reaching the top. The view keeps its place: after the
+  // older page is put above, the scroll offset grows by exactly the height that was added.
+  const anchor = useRef<{ height: number; top: number } | null>(null);
+  const oldestId = list[0]?.id;
+  const loadOlder = () => {
+    const el = scroller.current;
+    if (!el || !hasNextPage || isFetchingNextPage) return;
+    anchor.current = { height: el.scrollHeight, top: el.scrollTop };
+    fetchNextPage();
+  };
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    const a = anchor.current;
+    if (!el || !a || isFetchingNextPage) return;
+    el.scrollTop = el.scrollHeight - a.height + a.top;
+    anchor.current = null;
+  }, [oldestId, isFetchingNextPage]);
 
   const noticeKey = `mira:masked-notice:${me?.id ?? ""}`;
   const [noticeSeen, setNoticeSeen] = useState(() => localStorage.getItem(noticeKey) === "1");
@@ -91,6 +117,7 @@ export function Conversation({ threadId, thread, fullScreen, backHref }: Props) 
         onScroll={(e) => {
           const el = e.currentTarget;
           nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          if (el.scrollTop < 80) loadOlder();
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3"
       >
@@ -125,6 +152,14 @@ export function Conversation({ threadId, thread, fullScreen, backHref }: Props) 
             }
           />
         ) : (
+          <>
+          {hasNextPage && (
+            <div className="flex justify-center pt-3">
+              <Button variant="quiet" size="sm" loading={isFetchingNextPage} onClick={loadOlder}>
+                Load older
+              </Button>
+            </div>
+          )}
           <ol aria-label="Messages">
             {list.map((m, i) => {
               const prev = list[i - 1];
@@ -147,6 +182,7 @@ export function Conversation({ threadId, thread, fullScreen, backHref }: Props) 
               );
             })}
           </ol>
+          </>
         )}
       </div>
 

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/lib/database.types";
+import { PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 import { brandKeys } from "@/features/brands/api";
 import { creatorKeys } from "@/features/creators/api";
@@ -7,19 +8,26 @@ import type { CreateUserInput } from "../../../supabase/functions/_shared/create
 import { useTempPassword } from "./temp-password-store";
 
 export type PendingAccount =
-  Database["public"]["Functions"]["admin_pending_accounts"]["Returns"][number];
+  Database["public"]["Functions"]["admin_pending_accounts_page"]["Returns"][number];
 
 export const accountKeys = {
   pending: ["pending-accounts"] as const,
 };
 
+type PendingCursor = { at: string; id: string };
+
+/** Oldest sign-up first, in pages. */
 export const usePendingAccounts = () =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: accountKeys.pending,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_pending_accounts");
+    ...pageParams,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc("admin_pending_accounts_page", {
+        p_cursor: (pageParam as PendingCursor | null) ?? undefined,
+        p_limit: PAGE_SIZE,
+      });
       if (error) throw error;
-      return data;
+      return toPage(data, PAGE_SIZE, (r) => ({ at: r.created_at, id: r.id }));
     },
   });
 
@@ -120,9 +128,9 @@ export function useRejectAccount() {
 
 async function removePending(client: ReturnType<typeof useQueryClient>, userId: string) {
   await client.cancelQueries({ queryKey: accountKeys.pending });
-  const before = client.getQueryData<PendingAccount[]>(accountKeys.pending);
-  client.setQueryData<PendingAccount[]>(accountKeys.pending, (rows) =>
-    rows?.filter((r) => r.id !== userId),
-  );
-  return { rollback: () => client.setQueryData(accountKeys.pending, before) };
+  return {
+    rollback: patchPages<PendingAccount>(client, accountKeys.pending, (r) =>
+      r.id === userId ? null : r,
+    ),
+  };
 }

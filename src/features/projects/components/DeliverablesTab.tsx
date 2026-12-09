@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
+import { flatRows } from "@/lib/pagination";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/toast-context";
@@ -27,7 +29,7 @@ export function DeliverablesTab({ project }: { project: ProjectRow }) {
   );
   const [openId, setOpenId] = useState<string | null>(null);
   const deliverables = useDeliverables(project.id);
-  const rows = deliverables.data ?? [];
+  const rows = flatRows(deliverables.data);
   const open = rows.find((d) => d.id === openId) ?? null;
 
   const columns: Column<DeliverableWithFiles>[] = [
@@ -98,19 +100,23 @@ export function DeliverablesTab({ project }: { project: ProjectRow }) {
             isLoading={deliverables.isPending}
             isError={deliverables.isError}
             onRetry={() => deliverables.refetch()}
+            footer={<LoadMore {...deliverables} />}
             empty={<EmptyState icon={ListChecks} title="No deliverables yet." />}
           />
         </Card>
       ) : (
-        <DeliverableCalendar
-          items={rows.map((d) => ({
-            id: d.id,
-            title: d.title,
-            status: d.status,
-            when: d.scheduled_for,
-          }))}
-          onOpen={setOpenId}
-        />
+        <>
+          <DeliverableCalendar
+            items={rows.map((d) => ({
+              id: d.id,
+              title: d.title,
+              status: d.status,
+              when: d.scheduled_for,
+            }))}
+            onOpen={setOpenId}
+          />
+          <LoadMore {...deliverables} />
+        </>
       )}
 
       <DeliverableDrawer

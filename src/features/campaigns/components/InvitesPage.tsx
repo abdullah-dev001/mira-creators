@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -11,14 +12,41 @@ import { useToast } from "@/components/ui/toast-context";
 import { Detail, PlainText } from "@/features/leads/components/parts";
 import { briefEntries } from "@/features/projects/briefs";
 import { formatDate } from "@/lib/format";
+import { flatRows } from "@/lib/pagination";
+import type { CcStatus } from "../format";
 import { useMyCampaigns, useRespondInvite, type MyCampaign } from "../api";
 
 /** Creator: open invites (accept / decline) and earlier answers. Brand name + brief only. */
+/** Every status a creator sees except "invited" (answered invites and campaigns after them). */
+const ANSWERED: CcStatus[] = [
+  "accepted",
+  "declined",
+  "contracted",
+  "drafting",
+  "draft_submitted",
+  "changes_requested",
+  "draft_approved",
+  "posted",
+  "reported",
+  "paid",
+  "dropped",
+];
+
 export function InvitesPage() {
-  const campaigns = useMyCampaigns();
-  const all = campaigns.data ?? [];
-  const open = all.filter((c) => c.status === "invited");
-  const answered = all.filter((c) => c.status !== "invited");
+  const openQuery = useMyCampaigns({ statuses: ["invited"] });
+  const answeredQuery = useMyCampaigns({ statuses: ANSWERED });
+  // The status filter also moves an invite out of "waiting" the moment it is answered.
+  const open = flatRows(openQuery.data).filter((c) => c.status === "invited");
+  const answered = flatRows(answeredQuery.data);
+  const campaigns = {
+    isPending: openQuery.isPending || answeredQuery.isPending,
+    isError: openQuery.isError || answeredQuery.isError,
+    refetch: () => {
+      openQuery.refetch();
+      answeredQuery.refetch();
+    },
+  };
+  const all = [...open, ...answered];
   return (
     <>
       <h1 className="mb-4 text-h2 sm:sr-only">Invites</h1>
@@ -47,13 +75,19 @@ export function InvitesPage() {
           <section aria-labelledby="open-invites" className="space-y-3">
             <h2 id="open-invites" className="font-sans text-base font-bold tracking-body">
               Waiting for your answer · {open.length}
+              {openQuery.hasNextPage ? "+" : ""}
             </h2>
             {open.length === 0 ? (
               <Card variant="surface">
                 <EmptyState icon={Mail} title="You have answered every invite." />
               </Card>
             ) : (
-              open.map((c) => <InviteCard key={c.cc_id} campaign={c} />)
+              <>
+                {open.map((c) => (
+                  <InviteCard key={c.cc_id} campaign={c} />
+                ))}
+                <LoadMore {...openQuery} />
+              </>
             )}
           </section>
           {answered.length > 0 && (
@@ -72,6 +106,7 @@ export function InvitesPage() {
                   </li>
                 ))}
               </ul>
+              <LoadMore {...answeredQuery} />
             </section>
           )}
         </div>

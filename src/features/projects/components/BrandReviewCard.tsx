@@ -15,14 +15,8 @@ import { reviewFeedbackSchema } from "../schemas";
 import { FilePreview } from "./FilePreview";
 
 /** One deliverable sent to the brand: preview + Approve / Request changes while it waits. */
-export function BrandReviewCard({
-  deliverable: d,
-  projectId,
-}: {
-  deliverable: BrandDeliverable;
-  projectId: string | null;
-}) {
-  const review = useReviewDeliverable(projectId);
+export function BrandReviewCard({ deliverable: d }: { deliverable: BrandDeliverable }) {
+  const review = useReviewDeliverable();
   const toast = useToast();
   const waiting = d.status === "sent_to_brand";
   const latest = d.files[0];

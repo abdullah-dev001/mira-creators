@@ -6,14 +6,21 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Chip";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useMyCampaigns, type MyCampaign } from "@/features/campaigns/api";
+import {
+  useMyCampaign,
+  useMyCampaigns,
+  useMyCurrentCampaign,
+  type MyCampaign,
+} from "@/features/campaigns/api";
 import { CampaignBrief } from "@/features/campaigns/components/InvitesPage";
 import { formatDate } from "@/lib/format";
-import { useMyTasks, type Task } from "../api";
-import { currentCampaign, dueLabel, OPEN_WORK, WORK_STATUSES } from "../format";
+import { flatRows } from "@/lib/pagination";
+import { useMyTasks } from "../api";
+import { DONE_WORK, dueText, OPEN_WORK, WORK_STATUSES } from "../format";
 import { DraftUploadDialog } from "./DraftUpload";
 import { CopyButton, DeliverableItem, InfoTile } from "./parts";
 
@@ -32,28 +39,32 @@ function Retry({ title, onRetry }: { title: string; onRetry: () => void }) {
   );
 }
 
-const tasksOf = (tasks: Task[] | undefined, ccId: string) =>
-  (tasks ?? []).filter((t) => t.cc_id === ccId);
-
 /** Creator: campaigns from the contract on, open work first. */
 export function TasksPage() {
-  const campaigns = useMyCampaigns();
-  const tasks = useMyTasks();
-  const work = (campaigns.data ?? []).filter((c) => WORK_STATUSES.includes(c.status));
-  const open = work.filter((c) => OPEN_WORK.includes(c.status));
-  const done = work.filter((c) => !OPEN_WORK.includes(c.status));
+  const openQuery = useMyCampaigns({ statuses: OPEN_WORK });
+  const doneQuery = useMyCampaigns({ statuses: DONE_WORK });
+  const open = flatRows(openQuery.data);
+  const done = flatRows(doneQuery.data);
+  const isPending = openQuery.isPending || doneQuery.isPending;
+  const isError = openQuery.isError || doneQuery.isError;
 
   return (
     <>
       <h1 className="mb-4 text-h2 sm:sr-only">Tasks</h1>
-      {campaigns.isPending ? (
+      {isPending ? (
         <div role="status" aria-label="Loading tasks" className="space-y-3">
           <Skeleton className="h-24" />
           <Skeleton className="h-24" />
         </div>
-      ) : campaigns.isError ? (
-        <Retry title="Could not load your tasks." onRetry={() => campaigns.refetch()} />
-      ) : work.length === 0 ? (
+      ) : isError ? (
+        <Retry
+          title="Could not load your tasks."
+          onRetry={() => {
+            openQuery.refetch();
+            doneQuery.refetch();
+          }}
+        />
+      ) : open.length + done.length === 0 ? (
         <Card variant="surface">
           <EmptyState
             icon={CheckSquare}
@@ -63,22 +74,24 @@ export function TasksPage() {
       ) : (
         <div className="max-w-2xl space-y-6">
           {[
-            { title: "Active", list: open },
-            { title: "Done", list: done },
+            { title: "Active", list: open, query: openQuery },
+            { title: "Done", list: done, query: doneQuery },
           ].map(
-            ({ title, list }) =>
+            ({ title, list, query }) =>
               list.length > 0 && (
                 <section key={title} className="space-y-3">
                   <h2 className="font-sans text-base font-bold tracking-body">
                     {title} · {list.length}
+                    {query.hasNextPage ? "+" : ""}
                   </h2>
                   <ul className="space-y-3">
                     {list.map((c) => (
                       <li key={c.cc_id}>
-                        <TaskRow campaign={c} tasks={tasksOf(tasks.data, c.cc_id)} />
+                        <TaskRow campaign={c} />
                       </li>
                     ))}
                   </ul>
+                  <LoadMore {...query} />
                 </section>
               ),
           )}
@@ -88,9 +101,8 @@ export function TasksPage() {
   );
 }
 
-function TaskRow({ campaign: c, tasks }: { campaign: MyCampaign; tasks: Task[] }) {
-  const due = dueLabel(tasks);
-  const live = tasks.filter((t) => t.status === "published").length;
+function TaskRow({ campaign: c }: { campaign: MyCampaign }) {
+  const due = OPEN_WORK.includes(c.status) ? dueText(c.next_draft_due) : null;
   return (
     <Link to={`/app/creator/tasks/${c.cc_id}`} className="block">
       <Card variant="surface" className="flex items-center gap-3 hover:border-accent">
@@ -101,9 +113,9 @@ function TaskRow({ campaign: c, tasks }: { campaign: MyCampaign; tasks: Task[] }
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {due ? <Badge tone="warning">{due}</Badge> : <StatusBadge status={c.status} />}
-            {tasks.length > 0 && (
+            {c.task_count > 0 && (
               <span className="text-xs text-muted">
-                {live} of {tasks.length} live
+                {c.live_count} of {c.task_count} live
               </span>
             )}
           </div>
@@ -117,12 +129,12 @@ function TaskRow({ campaign: c, tasks }: { campaign: MyCampaign; tasks: Task[] }
 /** Creator: one campaign — brief, deliverables checklist, drafts, post links. */
 export function TaskDetailPage() {
   const { ccId = "" } = useParams();
-  const campaigns = useMyCampaigns();
-  const tasks = useMyTasks();
-  const c = campaigns.data?.find((x) => x.cc_id === ccId);
-  const mine = tasksOf(tasks.data, ccId);
+  const campaign = useMyCampaign(ccId);
+  const tasks = useMyTasks(ccId);
+  const c = campaign.data;
+  const mine = flatRows(tasks.data);
 
-  if (campaigns.isPending) {
+  if (campaign.isPending) {
     return (
       <div role="status" aria-label="Loading task" className="space-y-4">
         <Skeleton className="h-10 w-2/3" />
@@ -131,8 +143,8 @@ export function TaskDetailPage() {
       </div>
     );
   }
-  if (campaigns.isError) {
-    return <Retry title="Could not load this task." onRetry={() => campaigns.refetch()} />;
+  if (campaign.isError) {
+    return <Retry title="Could not load this task." onRetry={() => campaign.refetch()} />;
   }
   if (!c || !WORK_STATUSES.includes(c.status)) {
     return (
@@ -181,6 +193,7 @@ export function TaskDetailPage() {
                 <DeliverableItem key={t.id} task={t} />
               ))}
             </ul>
+            <LoadMore {...tasks} />
           </Card>
         )}
       </section>
@@ -220,16 +233,16 @@ function CampaignFacts({ campaign: c }: { campaign: MyCampaign }) {
 
 /** Home: the task to look at first, with "Upload draft" and "Brief". */
 export function CurrentTaskCard() {
-  const campaigns = useMyCampaigns();
-  const tasks = useMyTasks();
+  const current = useMyCurrentCampaign();
+  const c = current.data ?? null;
+  const tasks = useMyTasks(c?.cc_id ?? "");
   const [upload, setUpload] = useState(false);
   const [brief, setBrief] = useState(false);
 
-  if (campaigns.isPending) return <Skeleton className="h-72" />;
-  if (campaigns.isError) {
-    return <Retry title="Could not load your task." onRetry={() => campaigns.refetch()} />;
+  if (current.isPending) return <Skeleton className="h-72" />;
+  if (current.isError) {
+    return <Retry title="Could not load your task." onRetry={() => current.refetch()} />;
   }
-  const c = currentCampaign(campaigns.data);
   if (!c) {
     return (
       <Card variant="surface">
@@ -237,9 +250,9 @@ export function CurrentTaskCard() {
       </Card>
     );
   }
-  const mine = tasksOf(tasks.data, c.cc_id);
+  const mine = flatRows(tasks.data);
   const next = mine.find((t) => t.can_upload);
-  const due = dueLabel(mine);
+  const due = dueText(c.next_draft_due);
   const platforms = [...new Set(mine.map((t) => t.platform).filter(Boolean))];
 
   return (

@@ -1,6 +1,6 @@
 import type { BadgeKey } from "@/app/nav";
 import { useMe } from "@/features/auth/api";
-import { useMyCampaigns, useShortlistProjects } from "@/features/campaigns/api";
+import { useMyCampaignTotals, useShortlistProjects } from "@/features/campaigns/api";
 import { useMyBrandName } from "@/features/brands/api";
 import { useUnreadCounts } from "@/features/messages/api";
 import { useChannelProjects } from "@/features/projects/api";
@@ -21,7 +21,7 @@ export function useChannels(): Channel[] {
 /** Counts per menu item: brand approvals and creator invites (P07), unread messages (P10). */
 export function useBadges(): Partial<Record<BadgeKey, number>> {
   const approvals = useShortlistProjects().data?.reduce((n, p) => n + p.pending, 0) ?? 0;
-  const invites = useMyCampaigns().data?.filter((c) => c.status === "invited").length ?? 0;
+  const invites = useMyCampaignTotals().data?.invited ?? 0;
   const unread = useUnreadCounts().data?.unread_messages ?? 0;
   return { approvals, invites, inbox: unread, messages: unread };
 }

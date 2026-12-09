@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/lib/database.types";
+import { keysetFilter, PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 import { brandKeys } from "@/features/brands/api";
 import { creatorKeys } from "@/features/creators/api";
@@ -29,9 +30,16 @@ export const APPLICATION_STATUSES: ApplicationStatus[] = [
 export type LeadPatch = Pick<Tables["leads"]["Update"], "status" | "next_follow_up" | "notes">;
 export type ApplicationPatch = { status?: ApplicationStatus; notes?: string | null };
 
-const LIST_LIMIT = 200;
-
 export type LeadFilters = { status: LeadStatus | "all"; source: string; service: string };
+
+/** Lists are newest first; the cursor is the last row's (created_at, id). */
+type Cursor = { created_at: string; id: string };
+const cursorOf = (r: Cursor): Cursor => ({ created_at: r.created_at, id: r.id });
+const after = (c: Cursor) =>
+  keysetFilter([
+    { column: "created_at", value: c.created_at, ascending: false },
+    { column: "id", value: c.id, ascending: false },
+  ]);
 
 export const leadKeys = {
   all: ["leads"] as const,
@@ -43,51 +51,49 @@ export const applicationKeys = {
   list: (status: ApplicationStatus | "all") => ["creator-applications", "list", status] as const,
 };
 
-async function fetchLeads({ status, source, service }: LeadFilters) {
+async function fetchLeads({ status, source, service }: LeadFilters, cursor: Cursor | null) {
   let q = supabase
     .from("leads")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(LIST_LIMIT);
+    .order("id", { ascending: false })
+    .limit(PAGE_SIZE);
   if (status !== "all") q = q.eq("status", status);
   if (source) q = q.eq("source", source);
   if (service) q = q.eq("service_key", service as NonNullable<Lead["service_key"]>);
+  if (cursor) q = q.or(after(cursor));
   const { data, error } = await q;
   if (error) throw error;
-  return data;
+  return toPage(data, PAGE_SIZE, cursorOf);
 }
 
-async function fetchApplications(status: ApplicationStatus | "all") {
+async function fetchApplications(status: ApplicationStatus | "all", cursor: Cursor | null) {
   let q = supabase
     .from("creator_applications")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(LIST_LIMIT);
+    .order("id", { ascending: false })
+    .limit(PAGE_SIZE);
   if (status !== "all") q = q.eq("status", status);
+  if (cursor) q = q.or(after(cursor));
   const { data, error } = await q;
   if (error) throw error;
-  return data;
+  return toPage(data, PAGE_SIZE, cursorOf);
 }
 
 export const useLeads = (filters: LeadFilters) =>
-  useQuery({ queryKey: leadKeys.list(filters), queryFn: () => fetchLeads(filters) });
+  useInfiniteQuery({
+    queryKey: leadKeys.list(filters),
+    queryFn: ({ pageParam }) => fetchLeads(filters, pageParam as Cursor | null),
+    ...pageParams,
+  });
 
 export const useApplications = (status: ApplicationStatus | "all") =>
-  useQuery({ queryKey: applicationKeys.list(status), queryFn: () => fetchApplications(status) });
-
-/** Patches one row in every cached list under `prefix`; returns a rollback. */
-function patchCachedRows<Row extends { id: string }>(
-  client: ReturnType<typeof useQueryClient>,
-  prefix: QueryKey,
-  id: string,
-  patch: Partial<Row>,
-) {
-  const before = client.getQueriesData<Row[]>({ queryKey: prefix });
-  client.setQueriesData<Row[]>({ queryKey: prefix }, (rows) =>
-    rows?.map((r) => (r.id === id ? { ...r, ...patch } : r)),
-  );
-  return () => before.forEach(([key, rows]) => client.setQueryData(key, rows));
-}
+  useInfiniteQuery({
+    queryKey: applicationKeys.list(status),
+    queryFn: ({ pageParam }) => fetchApplications(status, pageParam as Cursor | null),
+    ...pageParams,
+  });
 
 export function useUpdateLead() {
   const client = useQueryClient();
@@ -98,7 +104,9 @@ export function useUpdateLead() {
     },
     onMutate: async ({ id, patch }) => {
       await client.cancelQueries({ queryKey: leadKeys.all });
-      return { rollback: patchCachedRows<Lead>(client, leadKeys.all, id, patch as Partial<Lead>) };
+      return { rollback: patchPages<Lead>(client, leadKeys.all, (r) =>
+          r.id === id ? { ...r, ...(patch as Partial<Lead>) } : r,
+        ), };
     },
     onError: (_err, _vars, ctx) => ctx?.rollback(),
     onSettled: () => client.invalidateQueries({ queryKey: leadKeys.all }),
@@ -115,7 +123,9 @@ export function useUpdateApplication() {
     onMutate: async ({ id, patch }) => {
       await client.cancelQueries({ queryKey: applicationKeys.all });
       return {
-        rollback: patchCachedRows<CreatorApplication>(client, applicationKeys.all, id, patch),
+        rollback: patchPages<CreatorApplication>(client, applicationKeys.all, (r) =>
+          r.id === id ? { ...r, ...patch } : r,
+        ),
       };
     },
     onError: (_err, _vars, ctx) => ctx?.rollback(),

@@ -87,6 +87,12 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Rate-limit/length/file errors show a friendly line in the composer and the text + files come back. A one-time notice tells a brand/creator their contact details were hidden (localStorage per user).
 - Masking cannot catch everything (e.g. "insta noor dot lawn", numbers spelled out); admin sees originals. Thread pages load the latest 200 messages (no "load older" yet). P13 adds message notifications.
 
+**Pagination (9 Dec 2026).** Migration `0011_pagination`: keyset RPCs `list_threads_page`, `thread_messages_page`, `my_campaigns_page`, `my_current_campaign`, `my_campaign_totals`, `my_tasks_page`, `brand_shortlist_page`, `brand_deliverables_page`, `brand_review_counts`, `admin_pending_accounts_page` (each `(p_cursor jsonb, p_limit)`, limit clamped 1..100, same access checks as the RPC it pages; old RPCs kept for the deployed app). Table lists (leads, applications, brands, creators, projects, deliverables) page with PostgREST keyset filters (RLS untouched); indexes for every sort + filter, `deliverables.list_at` generated sort column, pg_trgm on brand name/city.
+- Client: `src/lib/pagination.ts` (`keysetFilter`, `toPage`, `patchPages`), `LoadMore` (button; auto on phones), `useInfiniteQuery` everywhere, 30 per page. Messages: latest 30, "Load older" + auto at top with scroll kept, poll fetches only newer rows (30 s overlap, de-duplicated). Inbox filter/search in the DB. Badges/totals from count RPCs.
+- `0011b`: `next_creator_code` truncated "100" to "10" (lpad) — fixed; the 100th creator of a city would have failed.
+- Tests: `supabase/tests/0011_pagination.test.sql` (limit caps, keyset, brand/creator isolation), `src/lib/pagination.test.ts`; 0010 test scoped to its own threads (DEV has real ones). All SQL tests pass; db lint clean; advisors: only leaked password protection. Not checked in a browser.
+- Still unpaginated (bounded/aggregate): brand team, admin campaign creators tab (per project), `brand_shortlist_projects`, `my_unread_counts`; pickers (brands, unlinked creators) show the first 100.
+
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:
 `update public.profiles set role='admin', status='active' where id = (select id from auth.users where email='YOUR_EMAIL');`

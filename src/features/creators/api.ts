@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/lib/database.types";
+import { keysetFilter, PAGE_SIZE, pageParams, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
 
 type Tables = Database["public"]["Tables"];
@@ -47,17 +48,28 @@ export const creatorKeys = {
   detail: (id: string) => ["creator", id] as const,
 };
 
-async function fetchCreators(f: CreatorFilters) {
-  let q = supabase.from("creators").select("*").order("code").limit(500);
+type CreatorCursor = { code: string; id: string };
+
+/** Sorted by code; every filter runs in the database. */
+async function fetchCreators(f: CreatorFilters, cursor: CreatorCursor | null) {
+  let q = supabase.from("creators").select("*").order("code").order("id").limit(PAGE_SIZE);
   if (f.city) q = q.ilike("city", f.city);
   if (f.niche) q = q.contains("niches", [f.niche]);
   if (f.tier) q = q.eq("tier", f.tier);
   if (f.platform) q = q.contains("platforms", [f.platform as Platform]);
   if (f.status) q = q.eq("status", f.status);
   if (f.vetted !== "all") q = q.eq("vetted", f.vetted === "yes");
+  if (cursor) {
+    q = q.or(
+      keysetFilter([
+        { column: "code", value: cursor.code, ascending: true },
+        { column: "id", value: cursor.id, ascending: true },
+      ]),
+    );
+  }
   const { data, error } = await q;
   if (error) throw error;
-  return data;
+  return toPage(data, PAGE_SIZE, (r) => ({ code: r.code, id: r.id }));
 }
 
 /** Admin only: public row, private row and admin row (the last two null until first saved). */
@@ -74,7 +86,11 @@ async function fetchCreator(id: string) {
 }
 
 export const useCreators = (filters: CreatorFilters) =>
-  useQuery({ queryKey: creatorKeys.list(filters), queryFn: () => fetchCreators(filters) });
+  useInfiniteQuery({
+    queryKey: creatorKeys.list(filters),
+    queryFn: ({ pageParam }) => fetchCreators(filters, pageParam as CreatorCursor | null),
+    ...pageParams,
+  });
 
 export const useCreator = (id: string | null) =>
   useQuery({
@@ -140,7 +156,7 @@ export function useSaveCreatorAdmin(id: string) {
   });
 }
 
-/** Creators without a login, for linking a pending creator account. */
+/** Creators without a login, for linking a pending creator account (first 100 by code). */
 export const useUnlinkedCreators = (enabled: boolean) =>
   useQuery({
     queryKey: [...creatorKeys.all, "unlinked"],
@@ -151,7 +167,7 @@ export const useUnlinkedCreators = (enabled: boolean) =>
         .select("id, code, city")
         .is("user_id", null)
         .order("code")
-        .limit(500);
+        .limit(100);
       if (error) throw error;
       return data;
     },

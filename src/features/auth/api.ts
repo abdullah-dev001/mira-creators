@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
+import { clearRuntimeCaches } from "@/features/pwa/clear";
 import { supabase } from "@/lib/supabase";
 import type { LoginValues, SignupValues } from "./schemas";
 import { SessionContext } from "./session-context";
@@ -66,7 +67,11 @@ export function useSignOut() {
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
     },
-    onSuccess: () => queryClient.clear(),
+    // Nothing from this user stays on the device: query cache + service-worker runtime caches.
+    onSuccess: async () => {
+      queryClient.clear();
+      await clearRuntimeCaches();
+    },
   });
 }
 

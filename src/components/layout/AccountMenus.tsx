@@ -1,27 +1,14 @@
-import { Bell } from "lucide-react";
 import { useNavigate } from "react-router";
 import { nav, navHref } from "@/app/nav";
 import { Avatar } from "@/components/ui/Avatar";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { IconButton } from "@/components/ui/IconButton";
 import { useSignOut } from "@/features/auth/api";
 import type { Profile } from "@/features/auth/redirect";
+import { useInstallPrompt } from "@/features/pwa/install";
 import { cn } from "@/lib/cn";
 import { useUiStore } from "@/stores/ui";
 
-/** Placeholder until notifications exist (P13). */
-export function NotificationsMenu({ className }: { className?: string }) {
-  return (
-    <Dropdown
-      trigger={
-        <IconButton aria-label="Notifications" className={className}>
-          <Bell aria-hidden="true" className="size-[18px]" />
-        </IconButton>
-      }
-      items={[{ label: "No notifications yet", disabled: true, onSelect: () => {} }]}
-    />
-  );
-}
+export { NotificationsMenu } from "@/features/notifications/components/NotificationsMenu";
 
 type Props = {
   me: Profile;
@@ -34,6 +21,7 @@ type Props = {
 export function UserMenu({ me, shape = "circle", phone = false, className }: Props) {
   const navigate = useNavigate();
   const signOut = useSignOut();
+  const install = useInstallPrompt();
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
 
@@ -72,6 +60,7 @@ export function UserMenu({ me, shape = "circle", phone = false, className }: Pro
               },
             ]
           : []),
+        ...(install ? [{ label: "Install app", onSelect: () => void install() }] : []),
         { label: "Log out", onSelect: () => signOut.mutate() },
       ]}
     />

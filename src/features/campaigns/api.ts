@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/api";
+import { notificationKeys } from "@/features/notifications/api";
 import { projectKeys } from "@/features/projects/api";
 import { MAX_FILE_BYTES, readMime, watermarkSample } from "@/features/projects/files";
 import type { Database } from "@/lib/database.types";
@@ -319,6 +320,7 @@ export function useDecideCreator(projectId: string) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: key });
       client.invalidateQueries({ queryKey: campaignKeys.shortlistProjects });
+      client.invalidateQueries({ queryKey: notificationKeys.badges });
     },
   });
 }
@@ -410,6 +412,9 @@ export function useRespondInvite() {
       return { rollback };
     },
     onError: (_e, _v, context) => context?.rollback(),
-    onSettled: () => client.invalidateQueries({ queryKey: key }),
+    onSettled: () => {
+      client.invalidateQueries({ queryKey: key });
+      client.invalidateQueries({ queryKey: notificationKeys.badges });
+    },
   });
 }

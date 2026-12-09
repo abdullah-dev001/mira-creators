@@ -1,4 +1,5 @@
 import { Outlet } from "react-router";
+import { PwaUpdater } from "@/features/pwa/components/PwaUpdater";
 import { SessionProvider } from "@/features/auth/components/SessionProvider";
 import { Providers } from "./providers";
 
@@ -11,6 +12,7 @@ export function Component() {
       <SessionProvider>
         <meta name="robots" content="noindex" />
         <Outlet />
+        <PwaUpdater />
       </SessionProvider>
     </Providers>
   );

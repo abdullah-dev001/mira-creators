@@ -48,7 +48,25 @@ for (const path of prerenderPaths) {
 const shell = injectThemeScript(template)
   .replace(marker, "")
   .replace(/\s*<link rel="canonical"[^>]*>/, "")
-  .replace("</head>", '  <meta name="robots" content="noindex" />\n  </head>');
+  .replace(
+    /<meta name="theme-color"[^>]*>/,
+    '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF6F1" />\n' +
+      '    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161015" />',
+  )
+  .replace(
+    "</head>",
+    // Install metadata lives only here: the website pages are not an installable app.
+    [
+      '  <meta name="robots" content="noindex" />',
+      '<link rel="manifest" href="/manifest.webmanifest" />',
+      '<meta name="apple-mobile-web-app-capable" content="yes" />',
+      '<meta name="mobile-web-app-capable" content="yes" />',
+      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
+      '<meta name="apple-mobile-web-app-title" content="Mira" />',
+      "</head>",
+    ].join("\n    "),
+  );
+if (!shell.includes('rel="manifest"')) throw new Error("app.html: manifest link missing");
 await writeFile(`${dist}/app.html`, shell);
 console.log("Wrote app.html");
 

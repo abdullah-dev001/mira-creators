@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { statusLabel } from "@/components/ui/status";
 import { useBrandShortlist } from "@/features/campaigns/api";
 import { PLATFORMS } from "@/features/creators/api";
+import { ActivityTimeline } from "@/features/notifications/components/ActivityTimeline";
 import { flatRows } from "@/lib/pagination";
 import {
   DELIVERABLE_KINDS,
@@ -184,6 +185,12 @@ export function BrandProjectPage() {
             <ProjectCreators projectId={id} />
           )}
           <BriefCard project={p} />
+          <section aria-labelledby="activity-h" className="space-y-3">
+            <h2 id="activity-h" className="font-sans text-base font-bold tracking-body">
+              Activity
+            </h2>
+            <ActivityTimeline projectId={id} />
+          </section>
         </div>
       </div>
     </div>

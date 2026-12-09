@@ -6,6 +6,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/api";
+import { notificationKeys } from "@/features/notifications/api";
 import {
   FILE_TYPES,
   MAX_FILE_BYTES,
@@ -253,7 +254,10 @@ export function useMarkRead() {
         t.id === threadId ? { ...t, unread: 0 } : t,
       );
     },
-    onSettled: () => client.invalidateQueries({ queryKey: messageKeys.unread() }),
+    onSettled: () => {
+      client.invalidateQueries({ queryKey: messageKeys.unread() });
+      client.invalidateQueries({ queryKey: notificationKeys.badges });
+    },
   });
 }
 

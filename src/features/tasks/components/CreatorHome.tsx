@@ -1,11 +1,10 @@
-import { IdCard, Mail, Share, X } from "lucide-react";
+import { IdCard, Mail } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -17,6 +16,7 @@ import {
   useRespondInvite,
   type MyCampaign,
 } from "@/features/campaigns/api";
+import { InstallCard } from "@/features/pwa/components/InstallCard";
 import { useMyPayoutTotals } from "@/features/money/api";
 import { CreatorPayoutsCard } from "@/features/money/components/CreatorPayouts";
 import { kitUrl, useMyMediaKit, useMyPrivate } from "@/features/media-kit/api";
@@ -27,7 +27,6 @@ import { CurrentTaskCard } from "./TasksPages";
 import { CopyButton } from "./parts";
 
 const cardTitle = "font-sans text-base font-bold tracking-body";
-const HINT_KEY = "mira-install-hint-dismissed";
 
 const today = () =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(
@@ -46,7 +45,7 @@ export function CreatorHome() {
       </header>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
-          <InstallHint />
+          <InstallCard />
           <CurrentTaskCard />
           <NewInvites />
         </div>
@@ -56,37 +55,6 @@ export function CreatorHome() {
         </div>
       </div>
     </>
-  );
-}
-
-/** iPhone only, not installed yet, until dismissed. Real install logic comes with the PWA (P15). */
-function InstallHint() {
-  const [hidden, setHidden] = useState(() => {
-    if (typeof window === "undefined") return true;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const installed =
-      window.matchMedia?.("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    return !ios || installed || localStorage.getItem(HINT_KEY) === "1";
-  });
-  if (hidden) return null;
-  return (
-    <div className="flex items-start gap-3 rounded-xl border border-dashed border-border bg-surface p-4">
-      <Share aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted" />
-      <p className="flex-1 text-sm">
-        Add Mira to your home screen to get alerts. Tap Share, then{" "}
-        <b className="font-semibold">Add to Home Screen</b>.
-      </p>
-      <IconButton
-        aria-label="Dismiss"
-        onClick={() => {
-          localStorage.setItem(HINT_KEY, "1");
-          setHidden(true);
-        }}
-      >
-        <X aria-hidden="true" className="size-4" />
-      </IconButton>
-    </div>
   );
 }
 

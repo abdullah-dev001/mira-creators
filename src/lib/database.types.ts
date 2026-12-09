@@ -39,6 +39,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          meta: NonNullable<Json>
+          project_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          meta?: NonNullable<Json>
+          project_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          meta?: NonNullable<Json>
+          project_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_log_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           created_at: string
@@ -1179,6 +1228,48 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -2078,6 +2169,15 @@ export type Database = {
         Args: { p_cc_ids: string[]; p_project: string }
         Returns: number
       }
+      admin_today: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          follow_ups_due: number
+          overdue_deliverables: number
+          overdue_invoices: number
+          payouts_due: number
+        }[]
+      }
       brand_decide_creator: {
         Args: { p_cc: string; p_decision: string }
         Returns: Database["public"]["Enums"]["cc_status"]
@@ -2431,6 +2531,15 @@ export type Database = {
         }[]
       }
       mark_thread_read: { Args: { p_thread: string }; Returns: undefined }
+      my_badges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approvals: number
+          invites: number
+          unread_messages: number
+          unread_notifications: number
+        }[]
+      }
       my_campaign_totals: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2589,6 +2698,16 @@ export type Database = {
         Returns: {
           unread_messages: number
           unread_threads: number
+        }[]
+      }
+      project_activity_page: {
+        Args: { p_cursor?: Json; p_limit?: number; p_project: string }
+        Returns: {
+          action: string
+          actor_label: string
+          created_at: string
+          id: string
+          meta: Json
         }[]
       }
       project_stages: {

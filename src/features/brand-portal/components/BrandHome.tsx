@@ -16,6 +16,7 @@ import {
   useStageMap,
 } from "@/features/projects/api";
 import { serviceName } from "@/features/projects/format";
+import { InstallCard } from "@/features/pwa/components/InstallCard";
 import { InvoicesHomeCard } from "@/features/money/components/BrandInvoices";
 import { LatestReportCard } from "@/features/reports/components/BrandReports";
 import { ServicesPanel } from "@/features/services/components/BrandServices";
@@ -41,6 +42,7 @@ export function BrandHome() {
       </header>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
+          <InstallCard />
           <NeedsAction />
           <ActiveProjects />
           <div className="grid gap-4 sm:grid-cols-2">

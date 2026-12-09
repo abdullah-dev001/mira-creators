@@ -1,7 +1,8 @@
-import { House, Settings as SettingsIcon, Store, User } from "lucide-react";
+import { Settings as SettingsIcon, Store, User } from "lucide-react";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AdminToday } from "@/features/notifications/components/AdminToday";
 import { AdminTabsPage } from "@/features/leads/components/AdminTabsPage";
 import { ApplicationsPanel } from "@/features/leads/components/ApplicationsPanel";
 import { LeadsPanel } from "@/features/leads/components/LeadsPanel";
@@ -15,9 +16,7 @@ import { AdminReportsPage } from "@/features/reports/components/ReportsTab";
 import { ProjectsPanel } from "@/features/projects/components/ProjectsPanel";
 import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
 
-export const Home = () => (
-  <PlaceholderPage title="Home" icon={House} message="Your overview will show here." />
-);
+export const Home = AdminToday;
 export const Inbox = MessagesPage;
 export const Projects = () => (
   <>

@@ -1,4 +1,4 @@
-import { Activity, ChevronRight, Folder } from "lucide-react";
+import { ChevronRight, Folder } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/Chip";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ActivityTimeline } from "@/features/notifications/components/ActivityTimeline";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StageBar } from "@/components/ui/StageBar";
 import { MessageButton } from "@/features/messages/components/MessageButton";
@@ -111,11 +112,7 @@ function ProjectView({ project }: { project: ProjectRow }) {
           {
             value: "activity",
             label: "Activity",
-            content: (
-              <Card variant="surface">
-                <EmptyState icon={Activity} title="Activity arrives with notifications (P13)." />
-              </Card>
-            ),
+            content: <ActivityTimeline projectId={project.id} />,
           },
           {
             value: "money",

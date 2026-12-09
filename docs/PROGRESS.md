@@ -2,7 +2,7 @@
 
 Claude Code updates this after every phase: tick the box and write 3–6 lines (what now exists, anything skipped, anything the next phase must know).
 
-**Current focus: app build, step by step.** P00–P12 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
+**Current focus: app build, step by step.** P00–P13, P15 and Step 5 (website lead capture, part of P14) are done; the founder picks the next phase.
 
 - [x] W1 Website landing page (includes slim setup)
 - [x] P00 Project setup
@@ -18,9 +18,9 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - [x] P10 Messages
 - [x] P11 Reports
 - [x] P12 Money
-- [ ] P13 Notifications + activity
+- [x] P13 Notifications + activity
 - [ ] P14 Public website (/brief, /creators/apply + edge functions done in Step 5)
-- [ ] P15 PWA
+- [x] P15 PWA
 - [ ] P16 Hardening + launch
 
 ## Notes
@@ -104,6 +104,16 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 **P12 — money (9 Dec 2026).** Migration `0014_money`: `invoices`, `invoice_items` (creator fee / Mira fee / service / expense / other lines), `payments`, `payouts`, `money_events` (audit log), gap-free `MIRA-YYYY-NNNN` numbers, buckets `invoices` + `payment-proofs` (private, JPEG/PDF ≤10 MB, no delete). Totals and the Mira fee (20 %, min 20,000, override + reason) are computed in the DB; issued invoices are locked, changed only by void + new draft; payments/payouts are voided/cancelled with a reason, never deleted (D-45).
 - Admin: Money (Invoices: keyset list, status/overdue/brand filters, editor drawer with lines per creator or one total, discount, issue → stored PDF, record/void payments with proof, void + new draft; Payouts: owed / paid this month, "Mark paid" shows the creator's bank/JazzCash details and the D-18 warning), project → Money tab (invoices, payouts, margin), Settings → Billing. Brand: Invoices list + `/invoices/:id` (PDF via signed link), Home invoices card. Creator: Payments shows payout history (Paid + date + method + proof) and "Paid this month".
 - Tests: `supabase/tests/0014_money.test.sql` (brand A/B, creator A/B, anon, locked invoices, no non-admin payments, void-only history, fee rules), `src/features/money/money.test.ts`. db lint clean; advisors: only leaked password protection. Not checked in a browser.
+
+**P13 — notifications + activity (9 Dec 2026).** Migration `0015_notifications_activity`: `notifications` (own rows only; client may update `read_at` only, no insert/delete) and `activity_log` (admin table; brands via `project_activity_page()` allow-list, whitelisted meta, no actor ids). One trigger function per event: shortlist shared (statement-level, "N creators need your approval"), brand decision, invite, invite answer, draft submitted, sent to brand, content approved/changes, report published, invoice issued, payout paid, new message (merged while unread), new lead, new application, stage changes. RPCs `my_badges()` (all nav counts + unread, key `['badges']`), `admin_today()`.
+- UI `src/features/notifications`: bell with unread count (60 s poll while visible) opening a drawer/bottom sheet (keyset list, mark read on click, "Mark all read"), admin Home = "Today" (unread + overdue deliverables/invoices, follow-ups, payouts due), project Activity tab (admin) and Activity section on the brand campaign page.
+- Tests: `supabase/tests/0015_notifications_activity.test.sql` (+ all older SQL tests pass), `src/features/notifications/notifications.test.ts`. db lint clean; advisors: only leaked password protection. Not checked in a browser. No reset (DEV has real data).
+- The bell is a drawer on every size (not a separate mobile page). Web push / email copies are still "later".
+
+**P15 — PWA (9 Dec 2026).** `vite-plugin-pwa` (generateSW, `registerType: 'prompt'`); own `public/manifest.webmanifest` (start_url `/app`, scope `/`, icons in `public/icons/`) linked only from `app.html` with the Apple tags (added in `scripts/prerender.mjs`), plus `public/offline.html`.
+- SW registered only from AppRoot on app paths (`src/features/pwa/paths.ts`, same regex as `APP_NAV` in `vite.config.ts`); website bundle has no SW code. Precache: JS/CSS/fonts/icons + `app.html`/`offline.html` (no website HTML; chunks > 1.5 MB such as PDF rendering stay network). App navigations → cached `app.html`; other navigations network-only with offline fallback; `*.supabase.co`, storage/auth/rest paths and `?token=` URLs network-only.
+- "New version available → Refresh" banner (hourly update check), "Install app" in the avatar menu + brand/creator home (Chrome/Edge), iOS Share → Add to Home Screen card (14-day snooze). Logout clears the query cache and non-precache caches. `vercel.json`: `sw.js` no-cache.
+- Not done: IndexedDB query persistence (optional), Lighthouse/installability and device checks (not run, as asked).
 
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:

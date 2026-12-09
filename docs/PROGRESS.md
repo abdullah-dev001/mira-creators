@@ -125,6 +125,10 @@ Claude Code updates this after every phase: tick the box and write 3–6 lines (
 - Fonts: own `@font-face` (latin + latin-ext only). The build ends with `scripts/bundle-report.mjs`: per-role gzip sizes, and it fails if a website page loads app code.
 - `docs/LAUNCH.md` + `scripts/launch/` (review / export-dev / import-prod; data goes to the git-ignored `launch-data/`).
 
+**Guide fixes (9 Dec 2026).** The 27 "Possible issues" in `docs/guide/flows.md`, each marked fixed or won't fix there. Migrations `0017`–`0017d`: suspension cuts access at once (sessions deleted; every brand/creator policy, RPC, aggregate and storage rule checks `is_active`), `admin_set_account_status` / `admin_remove_brand_member`, one payout per campaign creator on approved_brand or posted (backfilled), `creator_private` row with every creator, niche mapping, projects hidden by default, manual leads, `admin_identity_hits`, `admin_overdue_project_ids`.
+- Tests: `supabase/tests/0017_guide_fixes.test.sql` (213 checks, incl. a loop over every table / RPC / bucket for a suspended brand member and creator); vitest for the PDF metadata strip, rate card and deliverable status steps.
+- Frontend: pdf-lib strips PDF metadata on every upload (lazy chunk); confirm dialogs on deletes; creator-name warning on brand-facing text; rate card; New lead; brand bell on phones; real admin Profile; brand drawer Projects / Invoices.
+
 ## How to create the first admin
 Sign up normally, then run in the Supabase SQL editor:
 `update public.profiles set role='admin', status='active' where id = (select id from auth.users where email='YOUR_EMAIL');`

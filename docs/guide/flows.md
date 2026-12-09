@@ -43,7 +43,7 @@ Contents
 - [ ] In "Private — admin only" check Legal name, Instagram, Phone, Email came from the application.
   Expected: filled in (accepting creates the private row).
 - [ ] (Extra) **Add creator** → city Lahore → open the new code.
-  Expected: Private shows "Not saved yet". Save it once, or that creator can't add payout details (Possible issues #26).
+  Expected: the Private card already exists (empty fields); the creator can add payout details at once.
 
 ### A3. Create login
 👤 Admin
@@ -66,7 +66,7 @@ Contents
 ### A5. Profile, payout details, media kit
 👤 Creator
 - [ ] Avatar → **Profile & rates**. Change Phone, **Save**.
-  Expected: "Profile saved". (No rates on this page — see Possible issues.)
+  Expected: "Profile saved". "Your rates" shows the rate card Mira set (read only).
 - [ ] Menu **Media kit**. Check "What brands see".
   Expected: "Brands see you as Creator LH-08…", follower range not exact count.
 - [ ] In "Private": Payout method **JazzCash**, Account title, number `03001234567`. **Save private details**.
@@ -136,7 +136,6 @@ Contents
 - [ ] Deliverable drawer → Files → Add file: Source **Drive link** (from **Mira's own Drive**), Kind **Watermarked preview**, version 2 → **Add file**.
 - [ ] **Send to brand**.
   Expected: button only works once a preview/final exists. Status Sent to brand. Brand gets "Content ready for your review".
-- [ ] Creators tab → LH-08 → **Draft approved**. (Needed for the automatic payout — see Possible issues #4.)
 👤 Brand
 - [ ] **Approvals** → Drafts → card → **Approve**.
   Expected: "Approved". Card moves to Approved tab. Admin gets "<Brand> approved LH-08 · Reel".
@@ -150,7 +149,7 @@ Contents
 - [ ] Paste a real `https://www.instagram.com/reel/…` → **Save post link**.
   Expected: "Post link saved". "Your live post" + "Change link". Badge "Live". Tasks → moves to "Done".
 👤 Admin
-- [ ] CC status **Posted**. Money → **Payouts** → "To pay" shows LH-08 · PKR 50,000, due in 7 days.
+- [ ] Money → **Payouts** → "To pay" shows LH-08 · PKR 50,000 once (made when the brand approved the draft, or when the post went live, whichever came first; never twice).
 👤 Brand
 - [ ] Campaign shows LH-08 "Live". Content library shows the item with "View the live post".
 
@@ -237,7 +236,7 @@ Contents
 - [ ] **Request changes** → empty → **Send to Mira**.
   Expected: error asking for text.
 - [ ] Type "Brighter light please" → **Send to Mira**.
-  Expected: "Sent to the Mira team". Admin gets "<Brand> asked for changes on …"; deliverable drawer shows Brand feedback.
+  Expected: "Sent to the Mira team". Admin gets "<Brand> asked for changes on …"; the deliverable is back to "In review" with Brand feedback. The creator gets nothing until Mira writes "Feedback for the creator" and sets Changes requested.
 - [ ] After Mira sends a new version: **Approve**.
   Expected: "Approved". Approved tab lists it with "Your feedback".
 
@@ -290,7 +289,7 @@ Contents
 - [ ] Open `/app/admin`.
   Expected: "New for you" (up to 12 unread) and "Overdue and due".
 - [ ] Make one of each due: a lead with follow-up today, a deliverable with due date yesterday, an issued invoice with due date yesterday, a payout due today.
-  Expected: four rows with counts. Each link opens the right screen (see Possible issues #1, #2).
+  Expected: four rows with counts. Deliverables → Projects with "Late deliverables only"; Creator payouts → Money on the Payouts tab.
 - [ ] Clear them.
   Expected: "Nothing overdue." / "You're all caught up."
 
@@ -349,7 +348,9 @@ Contents
 - [ ] `/signup` as a new brand person.
   Expected: `/pending` page; any `/app/...` URL also goes to `/pending`.
 - [ ] Admin → Settings → Pending accounts → **Reject**.
-  Expected: "Account rejected". That person now sees "Account suspended" + "Log out" on every app page.
+  Expected: confirm first, then "Account rejected". That person now sees "Account suspended" + "Log out" on every app page.
+- [ ] Admin → Brands → TEST Brand → Members → **Suspend** a member who is logged in on a phone.
+  Expected: on the phone, within a minute (or on the next tap), nothing loads any more and the "Account suspended" screen shows. **Reactivate** → they can log in again.
 - [ ] Approve a pending brand signup without picking a brand.
   Expected: "Pick the brand this person belongs to."
 
@@ -396,7 +397,7 @@ Contents
 - [ ] Notification texts.
   Expected: codes only ("<code>"), "Content ready for your review".
 - [ ] File names: download a final file / PDF from Content library.
-  Expected: no creator name in the file name or image metadata (images re-encoded). PDFs: see Possible issues #17.
+  Expected: no creator name in the file name or metadata. Images are re-encoded; PDFs say "Mira Creators" for title / author / creator / producer and have no XMP.
 - [ ] Image URLs (open in new tab).
   Expected: storage paths with ids, no names.
 - [ ] Browser DevTools → Network: inspect `brand_shortlist` and other responses.
@@ -444,32 +445,32 @@ Contents
 
 ## Possible issues
 
-Found while reading the code. Not fixed. Each needs a decision or a small fix.
+Found while reading the code, then fixed on 2026-12-09 (migrations 0017–0017d, test `supabase/tests/0017_guide_fixes.test.sql`). Each item says what changed.
 
-1. **Today → "Creator payouts due" opens the wrong tab.** The link is `/app/admin/money?tab=payouts`, but Money keeps its tab in memory, not in the URL, so it opens Invoices (`src/features/money/components/MoneyPage.tsx:19`).
-2. **Today → "Deliverables past due" goes to the full Campaigns list,** not a list of the late deliverables.
-3. **"Profile & rates" has no rates.** The creator `rate_card` has no screen anywhere (D-32).
-4. **Creator status does not follow deliverable approval.** Brand approval does not set the creator to "Draft approved". The post link only moves the creator to "Posted" (and makes the payout) if admin clicked "Draft approved" first. If admin forgets, no automatic payout.
-5. **Brand "Request changes" shows "Changes needed" to the creator with no notification and no text** until admin writes "Feedback for the creator".
-6. **Brand Approvals badge counts only creators,** not drafts waiting for review.
-7. **Brands have no bell on phones.** Notifications are only reachable from desktop/tablet.
-8. **Admin "Search Mira" box does nothing** (`src/components/layout/Sidebar.tsx:72`).
-9. **Placeholders:** admin Profile, Settings → General, and the brand drawer's Projects and Invoices tabs.
-10. **No way to suspend or reactivate a login, or remove a brand member.** Suspended can only be tested through "Reject" on a pending signup (or SQL).
-11. **Some dialogs close before the save finishes** (pending Approve, lead and application drawers). If the save fails, the edits are lost. Pending "Reject" has no confirm.
-12. **Delete without confirm:** deliverable file, creator sample, report "Delete draft" / "Unpublish", invoice "Delete draft", "Remove from campaign".
-13. **Application niches don't match creator niches.** "Lawn & pret" from the website is copied as is. Admin filters miss these creators, the checkboxes show unticked, and brands see the website label.
-14. **Service-page buttons go to WhatsApp, not `/brief?service=…`,** so no lead row is made (D-29).
-15. **The website has no "Log in" link.**
-16. **"Add member" is not prefilled from the lead,** and a converted brand starts as "Lead" until admin sets Active by hand.
-17. **PDFs are not re-encoded,** so their metadata (e.g. Author) can carry a creator's name to the brand.
-18. **The app can't check that a brand-facing Drive link is from Mira's own Drive** (D-14). It is up to the admin.
-19. **Free text the brand sees is not checked for creator names:** deliverable title/caption, report labels/summary, invoice descriptions, project title.
-20. **Admin deliverable Status dropdown allows any jump,** e.g. "Published" with no post link.
-21. **New projects are visible to the brand by default,** even while in Draft.
-22. **The public media kit can show exact engagement, a name and contact.** A brand could match it with the shortlist (allowed by D-40, but a bypass risk).
-23. **Two phone fields** (Profile "Phone" and Media kit Private "Phone") can confuse; payouts use the Private one.
-24. **Lead sources "Manual" and "WhatsApp" are in the filter, but there is no screen to add a lead by hand.**
-25. **Paused / Ended services show to the brand as locked "Request a quote" cards,** the same as never-bought services.
-26. **A creator can't add payout details until admin saves their Private card once.** Media kit shows "Mira has not added your private details yet." with no form, while Home links to it ("Add your payout details"). Accepting an application or approving a signup as a new profile creates the row; "Add creator" (and linking a signup to such a profile) does not.
-27. **Change password does not ask for the current password.** Anyone holding a logged-in phone can change it.
+1. **Today → "Creator payouts due" opened the wrong tab.** Fixed: Money reads its tab from the URL (`?tab=payouts`).
+2. **Today → "Deliverables past due" went to the full Campaigns list.** Fixed: it opens Projects filtered to "Late deliverables only" (`?overdue=1`, chip to clear).
+3. **"Profile & rates" had no rates.** Fixed: admin edits the rate card in the creator drawer (Reel, Story set, Post, UGC video); the creator sees "Your rates" read only (D-32).
+4. **Payout depended on admin clicking "Draft approved".** Fixed: one pending payout is made when the deliverable reaches Approved by brand **or** the post goes live (post link / Posted), whichever comes first, never twice (a cancelled payout is not remade). Existing rows were backfilled.
+5. **Brand "Request changes" showed "Changes needed" to the creator with no text.** Fixed: it goes back to "In review" (With Mira) and notifies admin only; the creator hears once Mira writes feedback and sets Changes requested.
+6. **Brand Approvals badge counted only creators.** Fixed: shortlist waiting + drafts to review.
+7. **Brands had no bell on phones.** Fixed: the bell sits next to the menu button.
+8. **Admin "Search Mira" box did nothing.** Fixed: removed.
+9. **Placeholders.** Fixed: admin Profile is the real profile page (name, phone, password, theme); Settings → General removed; the brand drawer's Projects and Invoices tabs list the brand's projects and invoices.
+10. **No way to suspend / reactivate / remove a member.** Fixed: "Suspend" / "Reactivate" on brand members and creator logins, "Remove" on members (no brand left = suspended). Suspending deletes the sessions, and every policy, RPC and storage rule used by brands and creators checks that the account is active, so a signed-in phone loses access at once. The SQL test proves a suspended brand member and creator get nothing from any table, RPC or file with their old session.
+11. **Dialogs closed before the save finished; "Reject" had no confirm.** Fixed: pending Approve, lead and application drawers close only on success; Reject asks to confirm.
+12. **Delete without confirm.** Fixed: deliverable file, creator sample, report "Delete draft" / "Unpublish", screenshots, invoice "Delete draft" and "Remove from campaign" all ask first.
+13. **Application niches did not match creator niches.** Fixed: website labels are mapped ("Lawn & pret" → lawn + pret, "Formal & bridal" → formal, "Modest fashion" → modest, "Other" dropped) on accept, and existing creators were cleaned.
+14. **Service-page buttons went to WhatsApp.** Fixed: "Send a brief" → `/brief?service=…` (WhatsApp is the second button).
+15. **No "Log in" link on the website.** Fixed: header, phone menu and footer.
+16. **"Add member" not prefilled; converted brand stayed "Lead".** Fixed: Add member is prefilled from the brand's lead, and the lead drawer offers "Set brand active".
+17. **PDF metadata could carry a creator's name.** Fixed: every uploaded PDF (deliverable files, creator drafts, message files, payment proofs) is rewritten in the browser with pdf-lib: no author / creator / title / producer / XMP, all set to "Mira Creators". Invoice and report PDFs are generated with the same neutral values. Images were already re-encoded on every upload path (checked).
+18. **The app can't check a Drive link is Mira's own (D-14).** Partly fixed: "Send to brand" needs the tick "This video link is from Mira's own Drive (D-14)" when a brand file is a Drive link. Google does not let the app check the owner without Drive API access, so the tick is the control.
+19. **Brand-facing text was not checked for creator names.** Fixed as a warning (not a block): deliverable title / caption, report title / summary / highlights / row labels and invoice lines are checked against the legal names, name parts and handles of the project's creators; a match shows "This text may name a creator" with "Edit the text" / "Save anyway". Project titles are set before any creator joins, so they are not checked.
+20. **Deliverable Status dropdown allowed any jump.** Fixed: only allowed next steps; "Published" needs the post link (also enforced in the database); database messages are shown.
+21. **New projects were visible to the brand by default.** Fixed: hidden by default; "Show to brand" switch in New project.
+22. **The public media kit can show exact engagement, a name and contact.** Won't fix: D-40 lets creators share their own media kit, and contact only shows if the creator types it. The shortlist never links to it.
+23. **Two phone fields.** Fixed: Profile "Phone" says "For your Mira login account."; the Media kit field is "WhatsApp number" (used for payouts and coordination).
+24. **No screen to add a lead by hand.** Fixed: "New lead" in Leads (source WhatsApp or Manual; the database accepts only those two from admin).
+25. **Paused / Ended services showed as locked cards.** Fixed: Paused shows under "With Mira" with a "Paused" badge; Ended stays a locked card.
+26. **A creator could not add payout details until admin saved the Private card.** Fixed: the private row is made automatically with every creator (Add creator, Accept application, new profile on signup approval); existing creators were backfilled.
+27. **Change password did not ask for the current password.** Fixed: current password is checked first ("Your current password is wrong.").

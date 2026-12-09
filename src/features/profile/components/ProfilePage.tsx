@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Moon, Sun } from "lucide-react";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -8,9 +9,9 @@ import { Field, FieldError } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/toast-context";
-import { useMe, useUpdatePassword } from "@/features/auth/api";
+import { useChangeOwnPassword, useMe, WrongCurrentPassword } from "@/features/auth/api";
 import { authErrorMessage } from "@/features/auth/errors";
-import { changePasswordSchema, type ChangePasswordValues } from "@/features/auth/schemas";
+import { profilePasswordSchema, type ProfilePasswordValues } from "@/features/auth/schemas";
 import { cn } from "@/lib/cn";
 import { useUiStore, type Theme } from "@/stores/ui";
 import { useSaveTheme, useUpdateProfile } from "../api";
@@ -19,7 +20,7 @@ import { profileSchema, type ProfileInput, type ProfileValues } from "../schemas
 const cardTitle = "font-sans text-base font-bold tracking-body";
 
 /** Profile for every role: name, phone, password, theme. */
-export function ProfilePage({ title = "Profile" }: { title?: string }) {
+export function ProfilePage({ title = "Profile", children }: { title?: string; children?: ReactNode }) {
   const me = useMe();
   return (
     <>
@@ -47,6 +48,7 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
             fullName={me.data.full_name ?? ""}
             phone={me.data.phone ?? ""}
           />
+          {children}
           <PasswordCard />
           <ThemeCard />
         </div>
@@ -79,7 +81,7 @@ function DetailsCard({ fullName, phone }: { fullName: string; phone: string }) {
         <Field label="Name" error={errors.full_name?.message}>
           {(c) => <Input {...c} {...register("full_name")} autoComplete="name" />}
         </Field>
-        <Field label="Phone" error={errors.phone?.message}>
+        <Field label="Phone" hint="For your Mira login account." error={errors.phone?.message}>
           {(c) => <Input {...c} {...register("phone")} type="tel" autoComplete="tel" />}
         </Field>
         <FieldError>{update.error && "Could not save. Try again."}</FieldError>
@@ -92,29 +94,34 @@ function DetailsCard({ fullName, phone }: { fullName: string; phone: string }) {
 }
 
 function PasswordCard() {
-  const update = useUpdatePassword();
+  const update = useChangeOwnPassword();
   const toast = useToast();
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ChangePasswordValues>({ resolver: zodResolver(changePasswordSchema) });
+  } = useForm<ProfilePasswordValues>({ resolver: zodResolver(profilePasswordSchema) });
   return (
     <Card variant="surface">
       <form
         noValidate
         className="space-y-4"
         onSubmit={handleSubmit((v) =>
-          update.mutate(v.password, {
+          update.mutate({ current: v.current, password: v.password }, {
             onSuccess: () => {
-              reset({ password: "", confirm: "" });
+              reset({ current: "", password: "", confirm: "" });
               toast("Password changed", "success");
             },
           }),
         )}
       >
         <h2 className={cardTitle}>Change password</h2>
+        <Field label="Current password" error={errors.current?.message}>
+          {(c) => (
+            <Input {...c} {...register("current")} type="password" autoComplete="current-password" />
+          )}
+        </Field>
         <Field label="New password" hint="At least 8 characters" error={errors.password?.message}>
           {(c) => (
             <Input {...c} {...register("password")} type="password" autoComplete="new-password" />
@@ -125,7 +132,12 @@ function PasswordCard() {
             <Input {...c} {...register("confirm")} type="password" autoComplete="new-password" />
           )}
         </Field>
-        <FieldError>{update.error && authErrorMessage(update.error, "password")}</FieldError>
+        <FieldError>
+          {update.error &&
+            (update.error instanceof WrongCurrentPassword
+              ? "Your current password is wrong."
+              : authErrorMessage(update.error, "password"))}
+        </FieldError>
         <Button type="submit" variant="solid" loading={update.isPending}>
           Change password
         </Button>

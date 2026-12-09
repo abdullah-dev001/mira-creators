@@ -130,7 +130,13 @@ function ReportDocument({
   const top = [...metrics].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 10);
   const max = Math.max(1, ...top.map((m) => m.views ?? 0));
   return (
-    <Document title={`${report.brand_name} — ${report.title}`} author="Mira Creators">
+    <Document
+      title="Mira Creators"
+      author="Mira Creators"
+      subject="Mira Creators"
+      creator="Mira Creators"
+      producer="Mira Creators"
+    >
       <Page size="A4" style={s.page}>
         <View style={s.header} fixed>
           <View>

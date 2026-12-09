@@ -42,8 +42,7 @@ export type RoleNav = {
   items: NavItem[];
   /** Heading of the "# project" list. Left out when the role has none. */
   channelsTitle?: string;
-  search?: boolean;
-  /** Phone layout: a "More" tab, or a menu button in the top bar instead of bell and avatar. */
+  /** Phone layout: a "More" tab, or a menu button (next to the bell) instead of the avatar. */
   moreTab?: boolean;
   menuButtonOnPhone?: boolean;
   /** Pages the phone avatar menu must offer because they have no tab. */
@@ -55,7 +54,6 @@ export const nav: Record<Role, RoleNav> = {
   admin: {
     roleLabel: "Admin",
     channelsTitle: "Active campaigns",
-    search: true,
     moreTab: true,
     items: [
       { label: "Home", path: "", icon: House, tab: "Home" },

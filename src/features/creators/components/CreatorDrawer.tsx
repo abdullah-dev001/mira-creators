@@ -16,8 +16,10 @@ import { Switch } from "@/components/ui/Switch";
 import { statusLabel } from "@/components/ui/status";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
+import { AccountStatusButton } from "@/features/accounts/components/AccountStatusButton";
 import { ResetPasswordButton } from "@/features/accounts/components/ResetPasswordButton";
 import { MessageButton } from "@/features/messages/components/MessageButton";
+import { RateCardForm } from "./RateCard";
 import {
   CREATOR_STATUSES,
   NICHES,
@@ -79,6 +81,11 @@ export function CreatorDrawer({ id, onClose }: Props) {
             creatorId={q.data.creator.id}
             priv={q.data.private}
           />
+          <RateCardForm
+            key={`rates-${q.data.private?.updated_at ?? "new"}`}
+            creatorId={q.data.creator.id}
+            rateCard={q.data.private?.rate_card ?? null}
+          />
           <AdminCard
             key={q.data.admin?.updated_at ?? "new-admin"}
             creatorId={q.data.creator.id}
@@ -100,6 +107,7 @@ function LoginRow({ creator, priv }: { creator: Creator; priv: CreatorPrivate | 
         <div className="flex flex-wrap gap-2">
           <MessageButton creatorId={creator.id} />
           <ResetPasswordButton userId={creator.user_id} who={creator.code} />
+          <AccountStatusButton userId={creator.user_id} who={creator.code} />
         </div>
       </div>
     );

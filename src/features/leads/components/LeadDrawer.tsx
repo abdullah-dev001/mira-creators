@@ -50,11 +50,14 @@ function LeadDetail({ lead, onSaved }: { lead: Lead; onSaved: () => void }) {
     update.mutate(
       { id: lead.id, patch },
       {
-        onSuccess: () => toast("Lead saved", "success"),
+        // Close only once saved: on an error the drawer stays open with the edits.
+        onSuccess: () => {
+          toast("Lead saved", "success");
+          onSaved();
+        },
         onError: () => toast("Could not save the lead. Try again.", "danger"),
       },
     );
-    onSaved();
   });
 
   const wa = whatsappHref(lead.phone);

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Badge } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -16,6 +17,7 @@ import { useToast } from "@/components/ui/toast-context";
 import { useCampaignCreators } from "@/features/campaigns/api";
 import { calcAgencyFee, COUNTS_FOR_MONEY } from "@/features/campaigns/format";
 import { useProjectInternal, type ProjectRow } from "@/features/projects/api";
+import { useIdentityGuard } from "@/features/projects/components/IdentityGuard";
 import {
   useBrandReportData,
   useDeleteMetric,
@@ -119,6 +121,7 @@ function HeaderCard({
   const creators = useCampaignCreators(project.id);
   const internal = useProjectInternal(project.id);
   const toast = useToast();
+  const identity = useIdentityGuard(project.id);
   const highlights = Array.isArray(report.highlights) ? (report.highlights as string[]) : [];
   const {
     register,
@@ -153,18 +156,21 @@ function HeaderCard({
   };
 
   const onSubmit = handleSubmit((v) =>
-    update.mutate(v, {
-      onSuccess: () => {
-        toast("Report saved", "success");
-        reset(undefined, { keepValues: true });
-      },
-      onError: () => toast("Could not save. Try again.", "danger"),
-    }),
+    identity.guard([v.title, v.summary, ...v.highlights], () =>
+      update.mutate(v, {
+        onSuccess: () => {
+          toast("Report saved", "success");
+          reset(undefined, { keepValues: true });
+        },
+        onError: () => toast("Could not save. Try again.", "danger"),
+      }),
+    ),
   );
 
   return (
     <Card variant="surface">
       <form noValidate onSubmit={onSubmit} className="space-y-4">
+        {identity.dialog}
         <h2 className={cardTitle}>Report</h2>
         <fieldset disabled={locked} className="space-y-4">
           <Field label="Title" error={errors.title?.message}>
@@ -424,6 +430,7 @@ function MetricsCard({
 
       <MetricDialog
         reportId={report.id}
+        projectId={report.project_id}
         row={editing}
         creators={creators}
         open={formOpen}
@@ -471,20 +478,22 @@ function PublishBar({ report, onDeleted }: { report: Report; onDeleted: () => vo
         )}
       </Dialog>
       {locked ? (
-        <Button
-          variant="outline"
-          fullWidth
-          className="sm:w-auto"
-          loading={unpublish.isPending}
-          onClick={() =>
-            unpublish.mutate(undefined, {
-              onSuccess: () => toast("Back to draft. The brand no longer sees it.", "success"),
-              onError: () => toast("Could not unpublish. Try again.", "danger"),
-            })
+        <ConfirmButton
+          trigger={
+            <Button variant="outline" fullWidth className="sm:w-auto">
+              <Undo2 aria-hidden="true" className="size-4" /> Unpublish
+            </Button>
           }
-        >
-          <Undo2 aria-hidden="true" className="size-4" /> Unpublish
-        </Button>
+          title="Unpublish this report?"
+          description="It goes back to draft and the brand no longer sees it."
+          confirmLabel="Unpublish"
+          errorText="Could not unpublish. Try again."
+          onConfirm={() =>
+            unpublish
+              .mutateAsync(undefined)
+              .then(() => toast("Back to draft. The brand no longer sees it.", "success"))
+          }
+        />
       ) : (
         <>
           <Dialog
@@ -520,23 +529,23 @@ function PublishBar({ report, onDeleted }: { report: Report; onDeleted: () => vo
               </Button>
             </div>
           </Dialog>
-          <Button
-            variant="danger"
-            fullWidth
-            className="sm:ml-auto sm:w-auto"
-            loading={remove.isPending}
-            onClick={() =>
-              remove.mutate(report, {
-                onSuccess: () => {
-                  toast("Draft deleted", "success");
-                  onDeleted();
-                },
-                onError: () => toast("Could not delete. Try again.", "danger"),
+          <ConfirmButton
+            trigger={
+              <Button variant="danger" fullWidth className="sm:ml-auto sm:w-auto">
+                <Trash2 aria-hidden="true" className="size-4" /> Delete draft
+              </Button>
+            }
+            title="Delete this draft report?"
+            description="The draft, its rows and screenshots are deleted for good."
+            confirmLabel="Delete draft"
+            errorText="Could not delete. Try again."
+            onConfirm={() =>
+              remove.mutateAsync(report).then(() => {
+                toast("Draft deleted", "success");
+                onDeleted();
               })
             }
-          >
-            <Trash2 aria-hidden="true" className="size-4" /> Delete draft
-          </Button>
+          />
         </>
       )}
     </Card>

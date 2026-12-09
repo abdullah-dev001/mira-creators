@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/Select";
 import { SERVICE_OPTIONS } from "@/features/website/forms/shared";
 import { serviceLabel, SOURCE_LABEL } from "../format";
 import { LeadDrawer } from "./LeadDrawer";
+import { NewLeadDialog } from "./NewLeadDialog";
 import { StatusFilter } from "./parts";
 
 export function LeadsPanel() {
@@ -78,6 +79,7 @@ export function LeadsPanel() {
             </option>
           ))}
         </Select>
+        <NewLeadDialog onCreated={(id) => setOpenId(id)} />
       </div>
       <Card variant="surface" className="p-0">
         <ResponsiveList

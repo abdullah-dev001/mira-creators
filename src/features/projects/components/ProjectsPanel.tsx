@@ -1,6 +1,6 @@
-import { Folder } from "lucide-react";
+import { Folder, X } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Card } from "@/components/ui/Card";
 import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -40,16 +40,19 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
   const [brandId, setBrandId] = useState("all");
   const [status, setStatus] = useState<ProjectStatus | "all">("all");
   const [stage, setStage] = useState("all");
+  const [params, setParams] = useSearchParams();
+  const overdue = params.get("overdue") === "1";
   const stagesOfService = useProjectStages(service === "all" ? undefined : service);
   const projects = useProjects({
     services: service === "all" ? services : [service],
     brandId,
     status,
     stage: service === "all" ? "all" : stage,
+    overdue,
   });
   const rows = flatRows(projects.data);
   const stageMap = useStageMap(rows.map((p) => p.service_key));
-  const filtered = brandId !== "all" || status !== "all" || stage !== "all";
+  const filtered = brandId !== "all" || status !== "all" || stage !== "all" || overdue;
 
   const columns: Column<ProjectRow>[] = [
     {
@@ -119,6 +122,16 @@ export function ProjectsPanel({ services, newLabel = "New project" }: Props) {
             onChange={setStage}
             options={(stagesOfService.data ?? []).map((s) => [s, statusLabel(s)])}
           />
+        )}
+        {overdue && (
+          <button
+            type="button"
+            onClick={() => setParams({}, { replace: true })}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start rounded-full bg-chip px-4 text-sm font-semibold text-chip-fg sm:min-h-9"
+          >
+            Late deliverables only
+            <X aria-label="Show all projects" className="size-4" />
+          </button>
         )}
         <div className="sm:ml-auto">
           <NewProjectDialog services={services} label={newLabel} />

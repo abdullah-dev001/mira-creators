@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/api";
-import { MAX_FILE_BYTES, readMime, stripImageMetadata } from "@/features/projects/files";
+import { MAX_FILE_BYTES, readMime, stripImageMetadata, stripPdf } from "@/features/projects/files";
 import type { Database } from "@/lib/database.types";
 import { keysetFilter, PAGE_SIZE, pageParams, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
@@ -323,7 +323,8 @@ async function uploadProof(folder: "payments" | "payouts", rowId: string, file: 
   if (file.size > MAX_FILE_BYTES) throw new Error("size");
   const mime = await readMime(file);
   if (!mime) throw new Error("type");
-  const body = mime === "application/pdf" ? file : await stripImageMetadata(file, "image/jpeg");
+  const body =
+    mime === "application/pdf" ? await stripPdf(file) : await stripImageMetadata(file, "image/jpeg");
   if (body.size > MAX_FILE_BYTES) throw new Error("size");
   const ext = mime === "application/pdf" ? "pdf" : "jpg";
   const path = `${folder}/${rowId}/${crypto.randomUUID()}.${ext}`;

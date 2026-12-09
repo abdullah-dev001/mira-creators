@@ -38,7 +38,10 @@ export function Topbar({ me, title, onMenu }: Props) {
         )}
         <div className="ml-auto flex items-center gap-1.5">
           {menuButtonOnPhone ? (
-            <span className="rounded-md bg-inset">{menuButton}</span>
+            <>
+              <NotificationsMenu className="bg-inset" />
+              <span className="rounded-md bg-inset">{menuButton}</span>
+            </>
           ) : (
             <>
               <NotificationsMenu className="bg-inset" />

@@ -4,6 +4,7 @@ import { keysetFilter, PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/p
 import { supabase } from "@/lib/supabase";
 import { brandKeys } from "@/features/brands/api";
 import { creatorKeys } from "@/features/creators/api";
+import type { NewLeadValues } from "./schemas";
 
 type Tables = Database["public"]["Tables"];
 export type Lead = Tables["leads"]["Row"];
@@ -94,6 +95,19 @@ export const useApplications = (status: ApplicationStatus | "all") =>
     queryFn: ({ pageParam }) => fetchApplications(status, pageParam as Cursor | null),
     ...pageParams,
   });
+
+/** Admin: a lead typed in by hand (WhatsApp / phone). Returns the new id. */
+export function useCreateLead() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: NewLeadValues) => {
+      const { data, error } = await supabase.from("leads").insert(values).select("id").single();
+      if (error) throw error;
+      return data.id;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: leadKeys.all }),
+  });
+}
 
 export function useUpdateLead() {
   const client = useQueryClient();

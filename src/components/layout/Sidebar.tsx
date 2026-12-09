@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 import { nav, navHref, type NavItem } from "@/app/nav";
@@ -13,7 +12,7 @@ type Props = { role: Role; onNavigate?: () => void; footer?: ReactNode };
 
 /** Used as the desktop column and as the contents of the drawer. */
 export function Sidebar({ role, onNavigate, footer }: Props) {
-  const { items, channelsTitle, search, roleLabel } = nav[role];
+  const { items, channelsTitle, roleLabel } = nav[role];
   const channels = useChannels();
   const badges = useBadges();
   const brandName = useBrandName();
@@ -63,21 +62,6 @@ export function Sidebar({ role, onNavigate, footer }: Props) {
         )}
       </div>
 
-      {search && (
-        <div className="relative mx-4 mb-3">
-          <Search
-            aria-hidden="true"
-            className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-sidebar-muted"
-          />
-          {/* Stub: search is not wired up yet. */}
-          <input
-            type="search"
-            aria-label="Search Mira"
-            placeholder="Search Mira"
-            className="h-[34px] w-full rounded-sm bg-sidebar-input pr-3 pl-8 text-base text-sidebar-fg placeholder:text-sidebar-muted lg:text-sm"
-          />
-        </div>
-      )}
 
       <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-4">
         <ul className="space-y-0.5">{items.filter((i) => !i.messages).map((i) => link(i))}</ul>

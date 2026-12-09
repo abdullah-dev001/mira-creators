@@ -1,6 +1,8 @@
 import { Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -14,7 +16,6 @@ import { useToast } from "@/components/ui/toast-context";
 import { PlainText } from "@/features/leads/components/parts";
 import {
   BRAND_FILE_KINDS,
-  DELIVERABLE_STATUSES,
   useDeleteFile,
   useUpdateDeliverable,
   type DeliverablePatch,
@@ -23,10 +24,11 @@ import {
   type FileKind,
   type ProjectRow,
 } from "../api";
-import { kindLabel, platformLabel } from "../format";
+import { adminNextStatuses, kindLabel, platformLabel } from "../format";
 import { AddFileForm } from "./AddFileForm";
 import { DeliverableForm } from "./DeliverableForm";
 import { FilePreview } from "./FilePreview";
+import { useIdentityGuard } from "./IdentityGuard";
 
 type Props = {
   project: ProjectRow;
@@ -51,6 +53,8 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
   const [tab, setTab] = useState("files");
   const update = useUpdateDeliverable(project.id);
   const toast = useToast();
+  const identity = useIdentityGuard(project.id);
+  const [driveOk, setDriveOk] = useState(false);
   const save = (patch: DeliverablePatch, done: string, after?: () => void) =>
     update.mutate(
       { id: d.id, patch },
@@ -59,10 +63,17 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
           toast(done, "success");
           after?.();
         },
-        onError: () => toast("Could not save. Try again.", "danger"),
+        // Database rules (e.g. "add the post link before marking it published") are shown as is.
+        onError: (e) =>
+          toast(
+            (e as { code?: string }).code === "P0001" ? e.message : "Could not save. Try again.",
+            "danger",
+          ),
       },
     );
-  const brandReady = d.deliverable_files.some((f) => BRAND_FILE_KINDS.includes(f.kind as FileKind));
+  const brandFiles = d.deliverable_files.filter((f) => BRAND_FILE_KINDS.includes(f.kind as FileKind));
+  const brandReady = brandFiles.length > 0;
+  const hasDriveLink = brandFiles.some((f) => Boolean(f.external_url));
   const sent = ["sent_to_brand", "approved_brand", "published"].includes(d.status);
 
   return (
@@ -93,7 +104,7 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
                 disabled={update.isPending}
                 onChange={(e) => save({ status: e.target.value }, "Status updated")}
               >
-                {DELIVERABLE_STATUSES.map((s) => (
+                {adminNextStatuses(d.status, Boolean(d.published_url)).map((s) => (
                   <option key={s} value={s}>
                     {statusLabel(s)}
                   </option>
@@ -105,7 +116,7 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
         {!sent && (
           <Button
             variant="solid"
-            disabled={!brandReady}
+            disabled={!brandReady || (hasDriveLink && !driveOk)}
             loading={update.isPending}
             onClick={() => save({ status: "sent_to_brand" }, "Sent to brand")}
           >
@@ -114,6 +125,14 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
           </Button>
         )}
       </div>
+      {!sent && hasDriveLink && (
+        <Checkbox
+          className="-mt-2"
+          label="This video link is from Mira's own Drive (D-14)"
+          checked={driveOk}
+          onChange={(e) => setDriveOk(e.target.checked)}
+        />
+      )}
       {!sent && !brandReady && (
         <p className="-mt-3 text-[13px] text-muted">
           Add a watermarked preview or final file (videos: a link from Mira's own Drive) before
@@ -136,7 +155,7 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
                 deliverable={d}
                 submitLabel="Save"
                 pending={update.isPending}
-                onSubmit={(v) => save(v, "Saved")}
+                onSubmit={(v) => identity.guard([v.title, v.caption], () => save(v, "Saved"))}
               />
             ),
           },
@@ -170,6 +189,7 @@ function Detail({ project, d }: { project: ProjectRow; d: DeliverableWithFiles }
           },
         ]}
       />
+      {identity.dialog}
     </div>
   );
 }
@@ -190,18 +210,20 @@ function FilesSection({ project, d }: { project: ProjectRow; d: DeliverableWithF
                 <FilePreview file={f} />
                 {f.note && <p className="mt-2 text-xs text-muted">{f.note}</p>}
               </div>
-              <IconButton
-                aria-label={`Delete v${f.version} ${kindLabel(f.kind)}`}
-                disabled={remove.isPending}
-                onClick={() =>
-                  remove.mutate(f, {
-                    onSuccess: () => toast("File removed", "success"),
-                    onError: () => toast("Could not remove the file.", "danger"),
-                  })
+              <ConfirmButton
+                trigger={
+                  <IconButton aria-label={`Delete v${f.version} ${kindLabel(f.kind)}`}>
+                    <Trash2 aria-hidden="true" className="size-4" />
+                  </IconButton>
                 }
-              >
-                <Trash2 aria-hidden="true" className="size-4" />
-              </IconButton>
+                title={`Delete v${f.version}?`}
+                description="The file is removed for good. If the brand could see it, they no longer can."
+                confirmLabel="Delete file"
+                errorText="Could not remove the file."
+                onConfirm={() =>
+                  remove.mutateAsync(f).then(() => toast("File removed", "success"))
+                }
+              />
             </li>
           ))}
         </ul>

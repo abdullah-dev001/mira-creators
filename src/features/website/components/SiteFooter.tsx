@@ -20,6 +20,7 @@ const COLUMNS = [
       { label: "How it works", href: "/#how" },
       { label: "For creators", href: "/#creators" },
       { label: "Dashboard", href: "/#platform" },
+      { label: "Log in", href: "/login" },
     ],
   },
   {

@@ -158,8 +158,8 @@ Empty when no profile: "Mira is still setting up your creator profile."
 | Optional fields | "Name on the page", "One line about you", "Contact" ("Only if you want brands to reach you directly, e.g. an email."). | Creator's own choice (D-40). |
 | "Show on the page" | City, Niches, Content styles, Platforms, Tier, Followers, Engagement, Audience. | |
 | "New link" | "Make a new link?" "The old link stops working at once…" → "Keep it" / make new. Toast "New link made. The old one no longer works." | |
-| "Private" | "Only you and Mira see this. Never brands." Instagram / TikTok / YouTube (read only; "Message Mira to change your handles."). Phone, Email, Payout method (Not set · JazzCash · Easypaisa · Bank · Payoneer), Account title, Account / wallet number, Bank (if bank transfer). "Save private details". | D-31: creator edits contact + payout only. |
-| Private empty | "Mira has not added your private details yet." (no form) | See Possible issues. |
+| "Private" | "Only you and Mira see this. Never brands." Instagram / TikTok / YouTube (read only; "Message Mira to change your handles."). WhatsApp number (Mira uses it for payouts and coordination), Email, Payout method (Not set · JazzCash · Easypaisa · Bank · Payoneer), Account title, Account / wallet number, Bank (if bank transfer). "Save private details". | D-31: creator edits contact + payout only. |
+| Private row | Made automatically with every creator profile, so the form is always there. | |
 
 The public page lives at `/kit/:token` (see website guide).
 
@@ -170,10 +170,10 @@ The public page lives at `/kit/:token` (see website guide).
 Route: `/app/creator/profile`. Title "Profile & rates".
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
-| "Your details" | Name, Phone. "Save" → "Profile saved". | |
-| "Change password" | New password ("At least 8 characters"), Repeat new password → "Password changed". | Rule 9. |
+| "Your details" | Name, Phone ("For your Mira login account."). "Save" → "Profile saved". | |
+| "Change password" | Current password, New password ("At least 8 characters"), Repeat new password → "Password changed". Wrong current password: "Your current password is wrong." | Rule 9. |
 | "Theme" | Dark / Light. | |
-| Rates | Nothing yet: no rate card on this page. | See Possible issues (D-32). |
+| "Your rates" | Read only: Reel, Story set, Post, UGC video in PKR (or "Not set"). "Message Mira to change your rates." | Mira sets the rate card (D-32). |
 
 ---
 

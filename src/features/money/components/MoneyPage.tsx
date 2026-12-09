@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
@@ -16,7 +17,10 @@ import { PayoutsPanel } from "./PayoutsPanel";
 
 /** Admin → Invoices & payouts. */
 export function MoneyPage() {
-  const [tab, setTab] = useState("invoices");
+  // The tab lives in the URL so links like Today → "Creator payouts due" open the right one.
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "payouts" ? "payouts" : "invoices";
+  const setTab = (v: string) => setParams({ tab: v }, { replace: true });
   return (
     <>
       <h1 className="mb-4 text-h2">Invoices & payouts</h1>

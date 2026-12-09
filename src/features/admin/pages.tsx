@@ -1,7 +1,3 @@
-import { Settings as SettingsIcon, Store, User } from "lucide-react";
-import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
-import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { AdminToday } from "@/features/notifications/components/AdminToday";
 import { AdminTabsPage } from "@/features/leads/components/AdminTabsPage";
 import { ApplicationsPanel } from "@/features/leads/components/ApplicationsPanel";
@@ -14,6 +10,7 @@ import { BillingSettings, MoneyPage } from "@/features/money/components/MoneyPag
 import { AdminProjectPage } from "@/features/projects/components/AdminProjectPage";
 import { AdminReportsPage } from "@/features/reports/components/ReportsTab";
 import { ProjectsPanel } from "@/features/projects/components/ProjectsPanel";
+import { ProfilePage } from "@/features/profile/components/ProfilePage";
 import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
 
 export const Home = AdminToday;
@@ -25,12 +22,6 @@ export const Projects = () => (
   </>
 );
 export const ProjectDetail = AdminProjectPage;
-const Placeholder = ({ icon, message }: { icon: typeof Store; message: string }) => (
-  <Card variant="surface">
-    <EmptyState icon={icon} title={message} />
-  </Card>
-);
-
 export const Brands = () => (
   <AdminTabsPage
     title="Brands & leads"
@@ -75,14 +66,7 @@ export const Settings = () => (
     tabs={[
       { value: "accounts", label: "Pending accounts", content: <PendingAccountsPanel /> },
       { value: "billing", label: "Billing", content: <BillingSettings /> },
-      {
-        value: "general",
-        label: "General",
-        content: <Placeholder icon={SettingsIcon} message="Settings will show here." />,
-      },
     ]}
   />
 );
-export const Profile = () => (
-  <PlaceholderPage title="Profile" icon={User} message="Your profile will show here." />
-);
+export const Profile = () => <ProfilePage />;

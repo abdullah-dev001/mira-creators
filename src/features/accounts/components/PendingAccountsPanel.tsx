@@ -8,7 +8,8 @@ import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { flatRows } from "@/lib/pagination";
-import { Field } from "@/components/ui/Field";
+import { Field, FieldError } from "@/components/ui/Field";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { ResponsiveList, type Column } from "@/components/ui/ResponsiveList";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toast-context";
@@ -45,18 +46,18 @@ export function PendingAccountsPanel() {
       header: "Actions",
       cell: (a) => (
         <span className="flex justify-end gap-2">
-          <Button
-            variant="quiet"
-            size="sm"
-            onClick={() =>
-              reject.mutate(a.id, {
-                onSuccess: () => toast("Account rejected", "default"),
-                onError: () => toast("Could not reject. Try again.", "danger"),
-              })
+          <ConfirmButton
+            title={`Reject ${a.full_name || a.email}?`}
+            description="Their account is suspended: they cannot use the app. You can reactivate it later from the brand or creator."
+            confirmLabel="Reject"
+            errorText="Could not reject. Try again."
+            onConfirm={() => reject.mutateAsync(a.id).then(() => toast("Account rejected", "default"))}
+            trigger={
+              <Button variant="quiet" size="sm">
+                Reject
+              </Button>
             }
-          >
-            Reject
-          </Button>
+          />
           <Button variant="solid" size="sm" onClick={() => setApproving(a)}>
             Approve
           </Button>
@@ -128,11 +129,14 @@ function ApproveForm({ account, onDone }: { account: PendingAccount; onDone: () 
         city: !isBrand && creatorId === "new" && city !== "other" ? city : undefined,
       },
       {
-        onSuccess: () => toast("Account approved", "success"),
-        onError: () => toast("Could not approve. Try again.", "danger"),
+        // Close only once it worked; on an error the choices stay for another try.
+        onSuccess: () => {
+          toast("Account approved", "success");
+          onDone();
+        },
+        onError: () => setError("Could not approve. Try again."),
       },
     );
-    onDone();
   };
 
   return (
@@ -175,6 +179,7 @@ function ApproveForm({ account, onDone }: { account: PendingAccount; onDone: () 
           )}
         </>
       )}
+      {!isBrand && error && <FieldError>{error}</FieldError>}
       <Button variant="solid" fullWidth loading={approve.isPending} onClick={submit}>
         Approve
       </Button>

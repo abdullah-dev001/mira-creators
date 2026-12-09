@@ -4,6 +4,8 @@
 -- Run:  npx supabase db query --remote -f supabase/tests/0015_notifications_activity.test.sql
 -- Passes when the result is "all tests passed"; any failure stops with "FAIL: ...". Rolled back.
 begin;
+-- These tests assume visible projects (the default before 0017).
+alter table public.projects alter column visible_to_brand set default true;
 set local role postgres;
 
 create function public.t_check(ok boolean, label text) returns void language plpgsql as $$

@@ -58,9 +58,13 @@ export function BrandServices({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  const activeKeys = new Set(
-    mine.data.services.filter((s) => s.status === "active").map((s) => s.service_key),
+  // Active and paused services are the brand's own; ended ones can be bought again (locked card).
+  const statusOf = new Map(
+    mine.data.services
+      .filter((s) => s.status === "active" || s.status === "paused")
+      .map((s) => [s.service_key, s.status]),
   );
+  const activeKeys = new Set(statusOf.keys());
   const teasers = new Map(mine.data.teasers.map((t) => [t.service_key, t]));
   const active = catalog.data.filter((s) => activeKeys.has(s.key));
   const locked: Locked[] = catalog.data
@@ -83,7 +87,7 @@ export function BrandServices({ compact = false }: { compact?: boolean }) {
     <div className="space-y-5">
       <section aria-labelledby="active-services" className="space-y-2">
         <h3 id="active-services" className="text-[13px] text-muted">
-          Active
+          With Mira
         </h3>
         {active.length === 0 ? (
           <p className="rounded-md bg-inset px-3 py-3 text-sm text-muted">
@@ -97,7 +101,11 @@ export function BrandServices({ compact = false }: { compact?: boolean }) {
                 className="flex min-h-11 items-center justify-between gap-3 rounded-md bg-inset px-3 py-2.5 text-sm"
               >
                 <span className="font-semibold">{s.name}</span>
-                <span className="text-xs font-bold text-success">Active</span>
+                {statusOf.get(s.key) === "paused" ? (
+                  <span className="text-xs font-bold text-muted">Paused</span>
+                ) : (
+                  <span className="text-xs font-bold text-success">Active</span>
+                )}
               </li>
             ))}
           </ul>

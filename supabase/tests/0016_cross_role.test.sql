@@ -6,6 +6,8 @@
 -- DEV (real data, nothing kept):  npx supabase db query --remote -f supabase/tests/0016_cross_role.test.sql
 --   → last result is "all tests passed"; a failure raises "FAIL: <test names>". Always rolled back.
 begin;
+-- These tests assume visible projects (the default before 0017).
+alter table public.projects alter column visible_to_brand set default true;
 set local role postgres;
 create extension if not exists pgtap with schema extensions;
 select * from no_plan();

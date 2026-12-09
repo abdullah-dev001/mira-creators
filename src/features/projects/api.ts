@@ -16,6 +16,7 @@ import {
   readMime,
   sanitizeFileName,
   stripImageMetadata,
+  stripPdf,
   watermarkImage,
 } from "./files";
 
@@ -124,6 +125,8 @@ export type ProjectFilters = {
   brandId: string | "all";
   status: ProjectStatus | "all";
   stage: string | "all";
+  /** Only projects with deliverables past their due date (admin Today link). */
+  overdue?: boolean;
 };
 
 const COLUMNS =
@@ -148,10 +151,18 @@ type ProjectCursor = { updated_at: string; id: string };
 
 /** Last updated first; every filter runs in the database. */
 async function fetchProjects(
-  { services, brandId, status, stage }: ProjectFilters,
+  { services, brandId, status, stage, overdue }: ProjectFilters,
   cursor: ProjectCursor | null,
   limit = PAGE_SIZE,
 ) {
+  let overdueIds: string[] | null = null;
+  if (overdue) {
+    // At most 100 ids, computed in the database with the same rule as admin Today.
+    const { data, error } = await supabase.rpc("admin_overdue_project_ids");
+    if (error) throw error;
+    overdueIds = (data ?? []) as string[];
+    if (overdueIds.length === 0) return toPage([] as ProjectRow[], limit, (r) => ({ updated_at: r.updated_at, id: r.id }));
+  }
   let q = supabase
     .from("projects")
     .select(`${COLUMNS}, brands(name)`)
@@ -171,6 +182,7 @@ async function fetchProjects(
   if (brandId !== "all") q = q.eq("brand_id", brandId);
   if (status !== "all") q = q.eq("status", status);
   if (stage !== "all") q = q.eq("stage", stage);
+  if (overdueIds) q = q.in("id", overdueIds);
   const { data, error } = await q;
   if (error) throw error;
   return toPage(data as ProjectRow[], limit, (r) => ({ updated_at: r.updated_at, id: r.id }));
@@ -421,7 +433,7 @@ export function useAddFile(projectId: string) {
       if (input.file.size > MAX_FILE_BYTES) throw new Error("size");
       let mime = await readMime(input.file);
       if (!mime) throw new Error("type");
-      let body: Blob = input.file;
+      let body: Blob;
       let fileName = sanitizeFileName(input.file.name);
       if (input.kind === "preview_watermarked" && mime !== "application/pdf") {
         body = await watermarkImage(input.file);
@@ -431,6 +443,10 @@ export function useAddFile(projectId: string) {
       } else if (mime !== "application/pdf") {
         // Finals reach brands: drop EXIF / GPS / camera data that could point to the creator.
         body = await stripImageMetadata(input.file, mime);
+        if (body.size > MAX_FILE_BYTES) throw new Error("size");
+      } else {
+        // PDFs too: no author / creator / title / XMP (a brand may download it).
+        body = await stripPdf(input.file);
         if (body.size > MAX_FILE_BYTES) throw new Error("size");
       }
       const path = `${projectId}/${input.deliverableId}/${input.version}-${crypto.randomUUID()}.${FILE_TYPES[mime]}`;
@@ -548,4 +564,14 @@ export function useReviewDeliverable() {
     onError: (_e, _v, context) => context?.rollback(),
     onSettled: () => client.invalidateQueries({ queryKey: key }),
   });
+}
+
+/** Admin: creator names / handles of this project found (whole word) in brand-facing text. */
+export async function fetchIdentityHits(projectId: string, texts: string[]) {
+  const { data, error } = await supabase.rpc("admin_identity_hits", {
+    p_project: projectId,
+    p_texts: texts,
+  });
+  if (error) throw error;
+  return data ?? [];
 }

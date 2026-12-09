@@ -27,6 +27,7 @@ export type MyPrivate = Pick<
   | "email"
   | "payout_method"
   | "payout_account"
+  | "rate_card"
 >;
 export type MediaKit = Tables["media_kits"]["Row"];
 type PublicRow = Database["public"]["Functions"]["public_media_kit"]["Returns"][number];
@@ -64,7 +65,7 @@ export const useMyPrivate = () =>
       const { data, error } = await supabase
         .from("creator_private")
         .select(
-          "instagram_handle, tiktok_handle, youtube_url, phone, email, payout_method, payout_account",
+          "instagram_handle, tiktok_handle, youtube_url, phone, email, payout_method, payout_account, rate_card",
         )
         .maybeSingle();
       if (error) throw error;

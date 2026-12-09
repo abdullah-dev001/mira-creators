@@ -77,6 +77,13 @@ export function MobileMenu() {
           </a>
         ))}
         <a
+          href="/login"
+          onClick={close}
+          className="flex min-h-11 items-center rounded-md px-3.5 text-base font-medium text-aubergine transition-colors duration-200 hover:bg-blush/40"
+        >
+          Log in
+        </a>
+        <a
           href="/creators/apply"
           onClick={close}
           className={buttonClasses({ variant: "secondary", className: "mt-1.5" })}

@@ -2093,6 +2093,10 @@ export type Database = {
           status: string
         }[]
       }
+      admin_identity_hits: {
+        Args: { p_project: string; p_texts: string[] }
+        Returns: string[]
+      }
       admin_invite_approved: { Args: { p_project: string }; Returns: number }
       admin_invoice_creator_lines: {
         Args: { p_invoice: string; p_single?: boolean }
@@ -2109,6 +2113,10 @@ export type Database = {
       admin_open_thread: {
         Args: { p_brand?: string; p_creator?: string; p_project?: string }
         Returns: string
+      }
+      admin_overdue_project_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       admin_payout_totals: {
         Args: Record<PropertyKey, never>
@@ -2156,7 +2164,18 @@ export type Database = {
           ratio: number
         }[]
       }
+      admin_remove_brand_member: {
+        Args: { p_brand: string; p_user: string }
+        Returns: undefined
+      }
       admin_replace_invoice: { Args: { p_invoice: string }; Returns: string }
+      admin_set_account_status: {
+        Args: {
+          p_status: Database["public"]["Enums"]["account_status"]
+          p_user: string
+        }
+        Returns: undefined
+      }
       admin_set_cc_status: {
         Args: { p_cc: string; p_to: Database["public"]["Enums"]["cc_status"] }
         Returns: Database["public"]["Enums"]["cc_status"]

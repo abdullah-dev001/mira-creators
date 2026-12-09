@@ -34,8 +34,7 @@ Things every list has (not repeated below):
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
 | Rail (desktop ≥1024px, far left) | "M." tile, Home icon, Messages icon (→ Inbox), bell, avatar menu. | Slack-like layout (D-13, D-28). |
-| Sidebar | Mira logo + "ADMIN" badge, "Search Mira" box, menu, "Active campaigns" list (`# slug` of active projects, or "None yet"). | |
-| Search Mira box | Does nothing yet (stub). | Placeholder (see Possible issues). |
+| Sidebar | Mira logo + "ADMIN" badge, menu, "Active campaigns" list (`# slug` of active projects, or "None yet"). | |
 | Menu | Home · Inbox (unread badge) · Campaigns · Brands & leads · Creators · Social media · UGC orders · Tech projects · Reports · Invoices & payouts · Settings. | `src/app/nav.ts`. |
 | Top bar | Page title + theme toggle (sun/moon). | D-28: no duplicate controls on desktop. |
 | Bell | Unread count. Opens Notifications drawer (see below). Polls every 60 s while the tab is visible. | D-10, D-46. |
@@ -62,7 +61,7 @@ Purpose: what needs the team now (P13).
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
 | "New for you" card | Up to 12 unread notifications. Click → mark read + open link. Empty: "You're all caught up." | Daily start point. |
-| "Overdue and due" card | Only rows with a count > 0: Deliverables past due (→ Campaigns), Invoices overdue (→ Invoices & payouts), Lead follow-ups due (→ Leads tab), Creator payouts due (→ Invoices & payouts). Empty: "Nothing overdue." | Dates use Pakistan time. |
+| "Overdue and due" card | Only rows with a count > 0: Deliverables past due (→ Projects filtered to "Late deliverables only"), Invoices overdue (→ Invoices & payouts), Lead follow-ups due (→ Leads tab), Creator payouts due (→ Money, Payouts tab). Empty: "Nothing overdue." | Dates use Pakistan time. |
 
 Counts mean:
 - Deliverables past due: due date before today and not approved by brand / published / cancelled.
@@ -186,9 +185,9 @@ Campaign creator drawer (click a row):
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
 | Header line | Status + city · niches · followers · ER. | Admin sees exact ER; brands see a band (D-37). |
-| Next step box | Depends on status: Suggested → "Hidden from the brand…" + "Remove from campaign". Shortlisted → "The brand is deciding." + "Take back from brand". Brand approved → "Use 'Invite approved'…". Invited → "Waiting for the creator to answer." Accepted → "Agreement signed on" date (not in the future) + "Mark contracted" → toast "Contracted · N deliverables created". Later statuses → buttons for allowed moves (e.g. Draft submitted → "Draft approved" / "Changes requested"). Any error: "That move is not allowed now." | Status only moves through RPCs and allowed steps (D-38). |
+| Next step box | Depends on status: Suggested → "Hidden from the brand…" + "Remove from campaign" (confirm). Shortlisted → "The brand is deciding." + "Take back from brand". Brand approved → "Use 'Invite approved'…". Invited → "Waiting for the creator to answer." Accepted → "Agreement signed on" date (not in the future) + "Mark contracted" → toast "Contracted · N deliverables created". Later statuses → buttons for allowed moves (e.g. Draft submitted → "Draft approved" / "Changes requested"). Any error: "That move is not allowed now." | Status only moves through RPCs and allowed steps (D-38). |
 | "Drop creator" | Asks "Drop this creator? It is logged." → Drop / Cancel. Not after Posted. | Dispute log (D-38). |
-| Samples for the brand | Up to 3 images. "Images only, no face before contract. Metadata is removed and 'Mira.' is added on upload." Trash icon deletes. Errors: "Images up to 10 MB.", "Use a JPG, PNG or WebP image." | Anti-bypass watermark + no EXIF (D-37). |
+| Samples for the brand | Up to 3 images. "Images only, no face before contract. Metadata is removed and 'Mira.' is added on upload." Trash icon deletes (confirm). Errors: "Images up to 10 MB.", "Use a JPG, PNG or WebP image." | Anti-bypass watermark + no EXIF (D-37). |
 | Terms form | Creator fee (PKR), Post by, Deliverables (e.g. "1 reel + 3 stories" — deliverables are made from this on contract), Promo code (A–Z, 0–9, -), Brief for this creator (shown with the invite), Mira only notes. Save. | |
 | Dates | Brand decided, Invited, Answered, Agreement signed. | Audit. |
 
@@ -197,7 +196,7 @@ Campaign creator drawer (click a row):
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
 | Brief card | The wizard's brief fields (read only). Empty: "No brief details yet." | |
-| Project card | Status dropdown (Draft · Active · On hold · Completed · Cancelled), "Visible to brand" switch (toasts "Brand can see this project" / "Hidden from brand"), Owner, Start, Due, Channel `# slug`. | Brand sees only visible projects. |
+| Project card | Status dropdown (Draft · Active · On hold · Completed · Cancelled), "Visible to brand" switch (off for new projects unless "Show to brand" was ticked in New project) (toasts "Brand can see this project" / "Hidden from brand"), Owner, Start, Due, Channel `# slug`. | Brand sees only visible projects. |
 | "Mira only" card | Creator fee budget (PKR), Agency fee % (0–100), Minimum fee (PKR), Internal notes. "Brands never see these fields." | Fees + notes are not readable by brands (D-35). |
 
 ### Deliverables tab
@@ -226,11 +225,11 @@ Deliverable drawer:
 |---|---|---|
 | Header | Status, kind · platform · version. | |
 | Brand feedback | What the brand wrote on "Request changes". | Mira relays it (D-46). |
-| Status dropdown | Any status above. Toast "Status updated". | Manual control. |
-| "Send to brand" | Only enabled when a "Watermarked preview" or "Final" file exists. Hint: "Add a watermarked preview or final file (videos: a link from Mira's own Drive) before sending." | Brands only see preview/final files (D-35); videos from Mira's Drive only (D-14). |
+| Status dropdown | Only the allowed next steps (e.g. Pending → Submitted / In review / Approved by Mira / Cancelled). "Published" only once the post link is saved; "Sent to brand" only through its button. Database errors are shown as is ("add the post link before marking it published"). Toast "Status updated". | No jumps (D-38). |
+| "Send to brand" | Only enabled when a "Watermarked preview" or "Final" file exists. If one of them is a Drive link, the tick "This video link is from Mira's own Drive (D-14)" is required. Hint: "Add a watermarked preview or final file (videos: a link from Mira's own Drive) before sending." | Brands only see preview/final files (D-35); videos from Mira's Drive only (D-14). |
 | Files tab | Add file form + versions list. | |
-| Add file form | Source: "Drive link" or "Image / PDF". Drive link must be https drive.google.com / docs.google.com ("Paste a Google Drive link (https://drive.google.com/…)."). File: JPG/PNG/WebP/PDF ≤10 MB ("Files must be 10 MB or less.", "Only JPG, PNG, WebP or PDF. Videos go on Google Drive."). Kind: Draft · Final · Watermarked preview · Thumbnail. Version number. Note. "Add file". | D-14, Rule 10. Type is read from the file bytes, not the name. Images are re-encoded (no EXIF); watermarked previews get "MIRA PREVIEW" stamped. |
-| File list | "v1 · Draft · file name", image preview / "Open PDF" / Drive "Preview" + "Open in Drive". Trash icon removes (no confirm). | |
+| Add file form | Source: "Drive link" or "Image / PDF". Drive link must be https drive.google.com / docs.google.com ("Paste a Google Drive link (https://drive.google.com/…)."). File: JPG/PNG/WebP/PDF ≤10 MB ("Files must be 10 MB or less.", "Only JPG, PNG, WebP or PDF. Videos go on Google Drive."). Kind: Draft · Final · Watermarked preview · Thumbnail. Version number. Note. "Add file". | D-14, Rule 10. Type is read from the file bytes, not the name. Images are re-encoded (no EXIF); watermarked previews get "MIRA PREVIEW" stamped. PDFs are rewritten without author / creator / title / XMP metadata ("Mira Creators"). Title / caption naming a creator of the project → warning "This text may name a creator" → "Edit the text" / "Save anyway". |
+| File list | "v1 · Draft · file name", image preview / "Open PDF" / Drive "Preview" + "Open in Drive". Trash icon removes (confirm). | |
 | Details tab | Same form as Add deliverable. Save. | |
 | Feedback tab | "Feedback for the creator" (creator sees it on their task; brands never) — only on creator deliverables. "Internal feedback" (Mira only). | D-39. |
 
@@ -250,8 +249,8 @@ All files of all deliverables, as cards with the deliverable title. Empty: "No f
 | Brand sees / Mira only | Left: Cost per view, ROAS, Cost per creator, Total views (billed). Right: Internal cost, Internal CPV, Internal ROAS, Billed − internal. | D-43. |
 | Row dialog | Creator (code; "Brands see the code, never a name."), Label (when no creator), Platform, counts (views, reach, likes …), Promo revenue (PKR), Internal cost (PKR, Mira only), Notes. | |
 | CSV import | "Choose a CSV file (max 2 MB)". Columns must match the template. Preview with row errors; nothing saved until every row is valid. Errors "The file is larger than 2 MB.", "Choose a .csv file." | Safe import (formula-safe export). |
-| Screenshots | Upload JPEGs with captions (re-encoded, no EXIF). Delete icon. | |
-| Publish bar | "Preview" (exact brand view in a drawer), "Publish" → "Publish this report? A PDF is made from exactly what the brand will see and stored…" → Publish. "Delete draft" (no confirm). "Unpublish" (published only, no confirm). | The DB refuses to publish without the PDF. |
+| Screenshots | Upload JPEGs with captions (re-encoded, no EXIF). Delete icon (confirm). | |
+| Publish bar | "Preview" (exact brand view in a drawer), "Publish" → "Publish this report? A PDF is made from exactly what the brand will see and stored…" → Publish. "Delete draft" (confirm). "Unpublish" (published only, confirm). Title, summary, highlights and row labels naming a creator of the project show the "This text may name a creator" warning before saving. | The DB refuses to publish without the PDF. |
 
 ### Activity tab
 
@@ -281,6 +280,7 @@ Purpose: the sales pipeline. Leads come from `/brief`, from locked-service reque
 | Status filter | All · New · Contacted · Demo booked · Proposal sent · Won · Lost. | Pipeline. |
 | Source filter | Any · Website brief · Locked service · Creator referral · WhatsApp · Manual. | |
 | Service filter | Any · the 7 services. | |
+| "New lead" | Drawer: Source (WhatsApp · Manual), Name, Company, Phone / WhatsApp, Email (one of the two is required), City, Service, What they asked for, Next follow-up → "Add lead". Toast "Lead added"; the lead opens. | For leads that came by WhatsApp or phone. |
 | Columns | Lead (brand or name + name), Service, Status, Follow-up, Received. | |
 | Empty | "No leads yet." / "No leads match these filters." | |
 
@@ -290,11 +290,11 @@ Lead drawer:
 | Header | Status · source · "2 hours ago". | |
 | Details | Name, Brand, WhatsApp (wa.me link), Email (mailto), City, Service, Budget, Launch, Page (URL it came from), UTM. | |
 | Message | What they wrote, as plain text. | |
-| "Convert to brand" | Creates a brand from the lead (status "Lead") and links it. Toast `Brand "X" created`. After: "Linked to a brand. Open it under the Brands tab." | D-33. One brand per lead. |
+| "Convert to brand" | Creates a brand from the lead (status "Lead") and links it. Toast `Brand "X" created`. After: "Linked to a brand (Lead). Open it under the Brands tab." + "Set brand active". | D-33. One brand per lead. |
 | Status | The 7 statuses above. | |
 | Next follow-up | Date. Shows on Home when due. | |
 | Notes | Up to 4,000 chars. | |
-| Save | Only when something changed. Toast "Lead saved". The drawer closes at once. | Admin can change only status / follow-up / notes, never what they submitted (D-29). |
+| Save | Only when something changed. Toast "Lead saved". The drawer closes once saved (stays open with the edits on an error). | Admin can change only status / follow-up / notes, never what they submitted (D-29). |
 
 Lead statuses: New (just in) · Contacted · Demo booked · Proposal sent · Won (became a client; set automatically when a requested service turns Active, D-34) · Lost.
 
@@ -314,10 +314,10 @@ Brand drawer:
 |---|---|---|
 | Logo row | Logo, status, industry · city. "Upload logo" (PNG/JPG/WebP, under 2 MB: "Logo must be under 2 MB."). "Message" → Inbox thread. | |
 | Profile tab | Brand name, Industry (— · Lawn · Pret · Skincare · Other), City, Website (https), Instagram (https), Status. Save. | |
-| Members tab | "Add member" → Full name, Login email, Role in the brand (Member · Owner) → "Create login" → temp password dialog. List: name, status, email · Owner/Member · "has not changed temp password", "Reset password". | Admin creates logins (D-11, D-31). Brand Team page is read only. |
+| Members tab | "Add member" (prefilled from the brand's lead when there are no members yet) → Full name, Login email, Role in the brand (Member · Owner) → "Create login" → temp password dialog. List: name, status, email · Owner/Member · "has not changed temp password", "Reset password", "Suspend" / "Reactivate", "Remove" (confirm; a member left with no brand is suspended). | Admin creates logins (D-11, D-31). Brand Team page is read only. |
 | Notes tab | Internal notes (8,000). "Admin only. Brands never see these." | D-31. |
-| Projects tab | Placeholder "Projects will show here." | Not built. |
-| Invoices tab | Placeholder "Invoices will show here." | Not built. |
+| Projects tab | This brand's projects (paged), each opens the project. | |
+| Invoices tab | This brand's invoices, same list as Money → Invoices. | |
 | Services tab | One row per service with a status dropdown: Locked (no row) · Active · Paused · Ended. For non-active services: teaser text + "Edit teaser". | D-07 locked upsell cards. Active closes open demo leads as Won (D-34). |
 | Teaser dialog | Headline (80), Body (240), "Show this teaser to the brand" switch, "Save teaser". Empty = default copy. | Personal upsell text. No prices (Rule 11). |
 
@@ -330,7 +330,7 @@ Temp password dialog (after Create login / Reset password):
 
 "Reset password" (members and creators): "Reset password? X can no longer log in with the old password…" → Cancel / Reset → new temp password dialog. Error: "Could not reset the password. Try again."
 
-Not possible here: suspend or remove a member (see Possible issues).
+"Suspend" (members here, creators in the creator drawer): confirm → the login is cut at once, even on a phone already signed in (sessions are deleted and every table / RPC / file checks the account is active). "Reactivate" works only on a suspended account.
 
 Mobile (390px): tabs at top; drawers become bottom sheets (90% height).
 
@@ -372,7 +372,7 @@ Creator drawer (title "Creator LH-07"):
 |---|---|---|
 | Login row | No login: "Create login" (name + email prefilled from Private). Has login: "Has a login", "Message", "Reset password". | D-11. |
 | "Visible to brands" card | City ("Changing it does not change the code."), Status, Niches, Platforms, Tier, Follower range, Engagement rate (%), Audience women (%), Audience top cities, Content styles, "Vetted by Mira" switch. Note: "Shown to a brand only when this creator is on their shortlist. No name, handle or contact here." | D-37. Brands see ER only as a band. |
-| "Private — admin only" card | Legal name, Phone / WhatsApp, Email, Instagram handle, TikTok handle, YouTube link, IG / TikTok / YouTube followers, Payout method (— · JazzCash · Easypaisa · Bank · Payoneer), Account title, Account / IBAN / number, Bank, CNIC last 4. "Not saved yet" chip if empty. | Never shown to brands (Rule 1). The creator can read it and edit only contact + payout (D-31). |
+| "Private — admin only" card | Legal name, Phone / WhatsApp, Email, Instagram handle, TikTok handle, YouTube link, IG / TikTok / YouTube followers, Payout method (— · JazzCash · Easypaisa · Bank · Payoneer), Account title, Account / IBAN / number, Bank, CNIC last 4. The row is made with every new creator. Below it, "Rate card": Reel, Story set, Post, UGC video (PKR); the creator sees it read only. Login row: "Suspend" / "Reactivate". | Never shown to brands (Rule 1). The creator can read it and edit only contact + payout (D-31). |
 | "Mira only" card | Rating 1–5, Admin notes. "Never shown to brands or to the creator." | D-32. |
 
 ---
@@ -420,7 +420,7 @@ Invoice drawer — Draft:
 | Override reason (Mira only) | Required with an override: "Give a reason for the Mira fee override." | D-45. |
 | Notes on the invoice | "The brand sees these." | |
 | Internal notes | Mira only. | |
-| Save · Issue · Delete draft | Issue opens: Issue date, Due date (default +7 days), "Total X (creator fees Y + Mira fee Z)", "Issue invoice". Toast "Issued MIRA-2026-0001" or "…The PDF failed: use 'Create PDF'." Delete has no confirm. | Gap-free number, locked after issue (D-45). |
+| Save · Issue · Delete draft | Issue opens: Issue date, Due date (default +7 days), "Total X (creator fees Y + Mira fee Z)", "Issue invoice". Toast "Issued MIRA-2026-0001" or "…The PDF failed: use 'Create PDF'." Delete asks to confirm. A line description naming a creator of the project shows the "This text may name a creator" warning. | Gap-free number, locked after issue (D-45). |
 
 Mira fee examples (20%, min 20,000, D-04):
 - Creator fees 1,00,000 → Mira fee 20,000 → total 1,20,000.
@@ -454,7 +454,7 @@ Payout statuses: Pending · Scheduled · Paid · Failed · Cancelled.
 
 ## Settings
 
-Route: `/app/admin/settings?tab=accounts|billing|general`.
+Route: `/app/admin/settings?tab=accounts|billing`.
 
 ### Pending accounts
 
@@ -462,7 +462,7 @@ People who signed up themselves (`/signup`).
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
 | Columns | Account (name + email), Role (Brand / Creator), Phone, Signed up, Actions. | |
-| "Reject" | Sets the account to suspended (no confirm). Toast "Account rejected". | They see "Account suspended". |
+| "Reject" | Confirm, then sets the account to suspended. Toast "Account rejected". Approve and Reject close only once saved; errors show in the dialog. | They see "Account suspended". |
 | "Approve" | Brand: pick the brand ("No brand yet? Create it under Brands & leads first."; error "Pick the brand this person belongs to."). Creator: pick an unlinked creator profile or "Create a new creator profile" + City ("Sets the creator code."). Toast "Account approved". | Links the login to a brand / creator (Rule 1). |
 | Empty | "No accounts waiting." | |
 
@@ -471,15 +471,11 @@ People who signed up themselves (`/signup`).
 Bank, Account title, Account number, IBAN, JazzCash number, JazzCash account name, EasyPaisa number, Payment note ("e.g. 50% advance before creators are confirmed."). Save → "Billing details saved".
 Copied onto each invoice when issued ("Each invoice keeps the details it was issued with.") (D-45).
 
-### General
-
-Placeholder "Settings will show here."
-
 ---
 
 ## Profile
 
-Route: `/app/admin/profile`. Placeholder "Your profile will show here." (admin can't change name/password in the app yet).
+Route: `/app/admin/profile`. Same page as brands and creators: Your details (Name, Phone), Change password (asks the current password), Theme.
 
 ---
 

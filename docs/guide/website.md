@@ -42,7 +42,7 @@ The website never loads app code or a service worker (D-47).
 | "© 2026 Mira Creators" | Copyright line. | |
 
 Not on the website:
-- No "Log in" link. A user must type `/login` (see Possible issues in flows.md).
+- "Log in" link in the header, the phone menu and the footer (→ `/login`).
 - No prices, packages or the Mira fee % (Rule 11, D-15, D-21).
 - No real brand logos or creator names (D-20).
 
@@ -83,7 +83,7 @@ Purpose: one page per service, for SEO and for brands who want detail.
 | Breadcrumb | Home / Services / service name. | Navigation, SEO. |
 | Chip | "Core service" or "Also available for our brands". | D-02. |
 | Title + lead | Service name and one paragraph. | |
-| "Start on WhatsApp" button | Opens WhatsApp with "Hi Mira, I'm interested in <service>…" prefilled. | WhatsApp fallback. Note: it does not go to `/brief` (see Possible issues). |
+| "Send a brief" button | → `/brief?service=<service>` (service preselected). "Start on WhatsApp" is the secondary button. | Every enquiry becomes a lead row (D-29). |
 | "See how it works" button | Scrolls to the Process section. | |
 | Facts card | 3 facts, e.g. Timeline / Creators / You approve. | Quick answers, no prices (Rule 11). |
 | What we handle for you | Cards with what is included. | |
@@ -92,7 +92,7 @@ Purpose: one page per service, for SEO and for brands who want detail.
 | Built for lawn and skincare | 3 niche cards. | D-03. |
 | Results | What the report shows. | D-08 (manual reports). |
 | Pairs well with | Links to 3 other services. | Upsell (D-02). |
-| CTA band | Service-specific title + "Start on WhatsApp" + "WhatsApp us". | |
+| CTA band | Service-specific title + "Send a brief" + "WhatsApp us". | |
 
 Mobile (390px): one column; buttons full width.
 
@@ -261,7 +261,7 @@ Route: `/reset-password` (opened from the reset email).
 
 Shown instead of any app page when the account status is "suspended".
 "Account suspended · Your account has been suspended. Message us if you think this is a mistake." + "Log out".
-How an account gets suspended today: admin presses "Reject" on a pending signup. There is no button to suspend an active user (see Possible issues).
+How an account gets suspended: admin presses "Reject" on a pending signup, "Suspend" on a brand member or creator login, or removes a member from their last brand. Access stops at once, even on a device already signed in.
 
 ## Account error
 

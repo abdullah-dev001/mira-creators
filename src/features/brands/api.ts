@@ -135,6 +135,23 @@ export const useBrandMembers = (id: string) =>
     },
   });
 
+/** Admin: the newest lead linked to this brand, to prefill "Add member". */
+export const useBrandLead = (id: string) =>
+  useQuery({
+    queryKey: [...brandKeys.detail(id), "lead"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("leads")
+        .select("name, email")
+        .eq("brand_id", id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export function useCreateBrand() {
   const client = useQueryClient();
   return useMutation({

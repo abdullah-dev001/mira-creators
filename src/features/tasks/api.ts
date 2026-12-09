@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { campaignKeys } from "@/features/campaigns/api";
-import { FILE_TYPES, MAX_FILE_BYTES, readMime, stripImageMetadata } from "@/features/projects/files";
+import { FILE_TYPES, MAX_FILE_BYTES, readMime, stripImageMetadata, stripPdf } from "@/features/projects/files";
 import type { Database } from "@/lib/database.types";
 import { PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
@@ -94,7 +94,9 @@ export function useSubmitDraft() {
       const mime = await readMime(input.file);
       if (!mime) throw new Error("type");
       const body: Blob =
-        mime === "application/pdf" ? input.file : await stripImageMetadata(input.file, mime);
+        mime === "application/pdf"
+          ? await stripPdf(input.file)
+          : await stripImageMetadata(input.file, mime);
       if (body.size > MAX_FILE_BYTES) throw new Error("size");
       if (!input.task.upload_folder) throw new Error("closed");
       const version = input.task.current_version + 1;

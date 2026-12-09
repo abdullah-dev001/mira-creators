@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/lib/database.types";
 import { PAGE_SIZE, pageParams, patchPages, toPage } from "@/lib/pagination";
 import { supabase } from "@/lib/supabase";
@@ -107,18 +107,16 @@ export function useApproveAccount() {
   });
 }
 
-/** Reject = suspend. The profile trigger stops an admin from suspending themself. */
+/** Reject = suspend (also ends any session). Admins cannot suspend themselves. */
 export function useRejectAccount() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (userId: string) => {
-      const { error, count } = await supabase
-        .from("profiles")
-        .update({ status: "suspended" }, { count: "exact" })
-        .eq("id", userId)
-        .eq("status", "pending");
+      const { error } = await supabase.rpc("admin_set_account_status", {
+        p_user: userId,
+        p_status: "suspended",
+      });
       if (error) throw error;
-      if (count === 0) throw new Error("not-pending");
     },
     onMutate: async (userId) => removePending(client, userId),
     onError: (_e, _v, ctx) => ctx?.rollback(),
@@ -133,4 +131,59 @@ async function removePending(client: ReturnType<typeof useQueryClient>, userId: 
       r.id === userId ? null : r,
     ),
   };
+}
+
+export type AccountStatus = Database["public"]["Enums"]["account_status"];
+
+/** Admin: one login's status (suspended or not), for the Suspend / Reactivate buttons. */
+export const useAccountStatus = (userId: string | null) =>
+  useQuery({
+    queryKey: ["account-status", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("status")
+        .eq("id", userId as string)
+        .single();
+      if (error) throw error;
+      return data.status as AccountStatus;
+    },
+  });
+
+/**
+ * Admin: suspend (cuts access at once: RLS checks the status on every request and the sessions
+ * are ended) or reactivate a suspended login.
+ */
+export function useSetAccountStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ userId, status }: { userId: string; status: "active" | "suspended" }) => {
+      const { error } = await supabase.rpc("admin_set_account_status", {
+        p_user: userId,
+        p_status: status,
+      });
+      if (error) throw error;
+    },
+    onSettled: (_d, _e, { userId }) => {
+      client.invalidateQueries({ queryKey: ["account-status", userId] });
+      // Brand member lists show each member's status.
+      client.invalidateQueries({ queryKey: ["brand"] });
+    },
+  });
+}
+
+/** Admin: take someone off a brand (their login is suspended if no brand is left). */
+export function useRemoveBrandMember(brandId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase.rpc("admin_remove_brand_member", {
+        p_brand: brandId,
+        p_user: userId,
+      });
+      if (error) throw error;
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: brandKeys.members(brandId) }),
+  });
 }

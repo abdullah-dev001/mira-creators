@@ -31,6 +31,7 @@ const EMPTY_BADGES: Badges = {
 /** Every nav count + unread notifications in one call. */
 export function useMyBadges() {
   const signedIn = Boolean(useMe().data);
+  const client = useQueryClient();
   return useQuery({
     queryKey: notificationKeys.badges,
     enabled: signedIn,
@@ -39,6 +40,9 @@ export function useMyBadges() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("my_badges");
       if (error) throw error;
+      // No row = the account is no longer active (suspended while signed in): reload the
+      // profile so the app shows the suspended screen instead of empty pages.
+      if (data.length === 0) void client.invalidateQueries({ queryKey: ["me"] });
       return data[0] ?? EMPTY_BADGES;
     },
   });

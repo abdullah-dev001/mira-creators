@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { useIdentityGuard } from "@/features/projects/components/IdentityGuard";
 import { useToast } from "@/components/ui/toast-context";
 import { useSaveMetric, type AdminMetric } from "../api";
 import { COUNT_COLUMNS, CSV_PLATFORMS, MONEY_COLUMNS, type MetricValues } from "../csv";
@@ -32,12 +33,14 @@ const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 /** Add or edit one row. Creators come from this project's campaign creators (bounded list). */
 export function MetricDialog({
   reportId,
+  projectId,
   row,
   creators,
   open,
   onOpenChange,
 }: {
   reportId: string;
+  projectId: string;
   row: AdminMetric | null;
   creators: CreatorChoice[];
   open: boolean;
@@ -54,6 +57,7 @@ export function MetricDialog({
         <MetricForm
           key={row?.id ?? "new"}
           reportId={reportId}
+          projectId={projectId}
           row={row}
           creators={creators}
           onDone={() => onOpenChange(false)}
@@ -65,17 +69,20 @@ export function MetricDialog({
 
 function MetricForm({
   reportId,
+  projectId,
   row,
   creators,
   onDone,
 }: {
   reportId: string;
+  projectId: string;
   row: AdminMetric | null;
   creators: CreatorChoice[];
   onDone: () => void;
 }) {
   const save = useSaveMetric(reportId);
   const toast = useToast();
+  const identity = useIdentityGuard(projectId);
   const defaults: Form = {
     campaign_creator_id: str(row?.campaign_creator_id),
     label: str(row?.label),
@@ -93,7 +100,8 @@ function MetricForm({
   const err = (k: string) => errors[k]?.message as string | undefined;
 
   const onSubmit = handleSubmit((values) =>
-    save.mutate(
+    identity.guard([values.label as string | undefined], () =>
+      save.mutate(
       { id: row?.id ?? undefined, values: values as unknown as MetricValues },
       {
         onSuccess: () => {
@@ -102,11 +110,13 @@ function MetricForm({
         },
         onError: () => toast("Could not save the row. Try again.", "danger"),
       },
+      ),
     ),
   );
 
   return (
     <form noValidate onSubmit={onSubmit} className="space-y-4">
+      {identity.dialog}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Creator" hint="Brands see the code, never a name.">
           {(c) => (

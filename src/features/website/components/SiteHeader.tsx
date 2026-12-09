@@ -28,6 +28,13 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2.5">
+          {/* A plain link: the app loads as its own bundle. */}
+          <a
+            href="/login"
+            className="hidden min-h-11 items-center px-1 text-[15px] font-medium text-aubergine hover:text-charcoal sm:flex"
+          >
+            Log in
+          </a>
           <ButtonLink
             href="/creators/apply"
             variant="secondary"

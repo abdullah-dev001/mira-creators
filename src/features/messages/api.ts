@@ -13,6 +13,7 @@ import {
   readMime,
   sanitizeFileName,
   stripImageMetadata,
+  stripPdf,
 } from "@/features/projects/files";
 import type { Database } from "@/lib/database.types";
 import { PAGE_SIZE, pageParams, patchPages, toPage, type Pages } from "@/lib/pagination";
@@ -280,7 +281,8 @@ export function useSendMessage() {
         if (file.size > MAX_FILE_BYTES) throw new Error("size");
         const mime = await readMime(file);
         if (!mime) throw new Error("type");
-        const blob = mime === "application/pdf" ? file : await stripImageMetadata(file, mime);
+        const blob =
+          mime === "application/pdf" ? await stripPdf(file) : await stripImageMetadata(file, mime);
         if (blob.size > MAX_FILE_BYTES) throw new Error("size");
         const path = `${threadId}/${crypto.randomUUID()}.${FILE_TYPES[mime]}`;
         const { error } = await supabase.storage

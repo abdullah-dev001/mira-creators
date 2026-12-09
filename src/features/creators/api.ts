@@ -21,7 +21,20 @@ export const CREATOR_STATUSES = ["applicant", "active", "paused", "blocked"] as 
 export type CreatorStatus = (typeof CREATOR_STATUSES)[number];
 export const TIERS = ["nano", "micro", "macro"] as const;
 export const PLATFORMS: Platform[] = ["instagram", "tiktok", "youtube", "facebook", "other"];
-export const NICHES = ["lawn", "pret", "skincare", "makeup", "grwm", "ugc", "lifestyle", "food"];
+// Website application labels map onto these in the database (private.niche_keys, 0017).
+export const NICHES = [
+  "lawn",
+  "pret",
+  "formal",
+  "modest",
+  "skincare",
+  "makeup",
+  "fragrance",
+  "grwm",
+  "ugc",
+  "lifestyle",
+  "food",
+];
 export const CITIES = ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad"];
 export const PAYOUT_METHODS = ["jazzcash", "easypaisa", "bank", "payoneer"] as const;
 
@@ -140,10 +153,18 @@ export function useSaveCreatorPrivate(id: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (patch: CreatorPrivatePatch) => {
-      const { error } = await supabase
+      // The row is made with the creator (0017). Update, so emptied fields are cleared; insert
+      // only for a creator created before that.
+      const { data, error } = await supabase
         .from("creator_private")
-        .upsert({ ...patch, creator_id: id }, { onConflict: "creator_id" });
+        .update(patch)
+        .eq("creator_id", id)
+        .select("creator_id");
       if (error) throw error;
+      if (data.length === 0) {
+        const insert = await supabase.from("creator_private").insert({ ...patch, creator_id: id });
+        if (insert.error) throw insert.error;
+      }
     },
     onSuccess: () => client.invalidateQueries({ queryKey: creatorKeys.detail(id) }),
   });

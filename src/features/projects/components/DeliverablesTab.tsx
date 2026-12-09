@@ -22,6 +22,7 @@ import { kindLabel, platformLabel } from "../format";
 import { DeliverableCalendar } from "./DeliverableCalendar";
 import { DeliverableDrawer } from "./DeliverableDrawer";
 import { DeliverableForm } from "./DeliverableForm";
+import { useIdentityGuard } from "./IdentityGuard";
 
 export function DeliverablesTab({ project }: { project: ProjectRow }) {
   const [view, setView] = useState<"list" | "calendar">(
@@ -132,6 +133,7 @@ function NewDeliverableDialog({ projectId }: { projectId: string }) {
   const [open, setOpen] = useState(false);
   const create = useCreateDeliverable(projectId);
   const toast = useToast();
+  const identity = useIdentityGuard(projectId);
   return (
     <Dialog
       title="Add deliverable"
@@ -148,15 +150,18 @@ function NewDeliverableDialog({ projectId }: { projectId: string }) {
         submitLabel="Add deliverable"
         pending={create.isPending}
         onSubmit={(values) =>
-          create.mutate(values, {
-            onSuccess: () => {
-              toast("Deliverable added", "success");
-              setOpen(false);
-            },
-            onError: () => toast("Could not add the deliverable. Try again.", "danger"),
-          })
+          identity.guard([values.title, values.caption], () =>
+            create.mutate(values, {
+              onSuccess: () => {
+                toast("Deliverable added", "success");
+                setOpen(false);
+              },
+              onError: () => toast("Could not add the deliverable. Try again.", "danger"),
+            }),
+          )
         }
       />
+      {identity.dialog}
     </Dialog>
   );
 }

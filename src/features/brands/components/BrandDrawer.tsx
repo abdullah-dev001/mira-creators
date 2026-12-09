@@ -1,8 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Folder, ImageUp, UserPlus, Users } from "lucide-react";
+import { Folder, ImageUp, UserMinus, UserPlus, Users } from "lucide-react";
+import { Link } from "react-router";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -12,11 +15,18 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/toast-context";
 import { CreateLoginDialog } from "@/features/accounts/components/CreateLoginDialog";
+import { useRemoveBrandMember } from "@/features/accounts/api";
+import { AccountStatusButton } from "@/features/accounts/components/AccountStatusButton";
 import { ResetPasswordButton } from "@/features/accounts/components/ResetPasswordButton";
+import { InvoicesPanel } from "@/features/money/components/InvoicesPanel";
+import { useProjects } from "@/features/projects/api";
+import { serviceName } from "@/features/projects/format";
+import { flatRows } from "@/lib/pagination";
 import { MessageButton } from "@/features/messages/components/MessageButton";
 import { AdminBrandServices } from "@/features/services/components/AdminBrandServices";
 import {
   useBrand,
+  useBrandLead,
   useBrandMembers,
   useBrandNotes,
   useUpdateBrand,
@@ -73,16 +83,8 @@ function BrandDetail({ brand }: { brand: Brand }) {
           { value: "profile", label: "Profile", content: <ProfileTab brand={brand} /> },
           { value: "members", label: "Members", content: <MembersTab brand={brand} /> },
           { value: "notes", label: "Notes", content: <NotesTab id={brand.id} /> },
-          {
-            value: "projects",
-            label: "Projects",
-            content: <EmptyState icon={Folder} title="Projects will show here." />,
-          },
-          {
-            value: "invoices",
-            label: "Invoices",
-            content: <EmptyState icon={FileText} title="Invoices will show here." />,
-          },
+          { value: "projects", label: "Projects", content: <ProjectsTab brandId={brand.id} /> },
+          { value: "invoices", label: "Invoices", content: <InvoicesPanel brandId={brand.id} /> },
           {
             value: "services",
             label: "Services",
@@ -166,11 +168,61 @@ function ProfileTab({ brand }: { brand: Brand }) {
   );
 }
 
+/** The brand's projects (newest activity first), linking to each project page. */
+function ProjectsTab({ brandId }: { brandId: string }) {
+  const projects = useProjects({ services: "all", brandId, status: "all", stage: "all" });
+  const rows = flatRows(projects.data);
+  if (projects.isPending) return <Skeleton className="h-24" />;
+  if (projects.isError) {
+    return (
+      <EmptyState
+        title="Could not load projects."
+        action={
+          <Button variant="outline" size="sm" onClick={() => projects.refetch()}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  }
+  if (rows.length === 0) return <EmptyState icon={Folder} title="No projects for this brand yet." />;
+  return (
+    <ul className="divide-y divide-border rounded-md border border-border">
+      {rows.map((p) => (
+        <li key={p.id}>
+          <Link
+            to={`/app/admin/projects/${p.id}`}
+            className="flex min-h-12 items-center justify-between gap-3 p-3 text-sm hover:bg-inset"
+          >
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{p.title}</span>
+              <span className="block text-xs text-muted">{serviceName(p.service_key)}</span>
+            </span>
+            <StatusBadge status={p.status} />
+          </Link>
+        </li>
+      ))}
+      <li>
+        <LoadMore {...projects} />
+      </li>
+    </ul>
+  );
+}
+
 function MembersTab({ brand }: { brand: Brand }) {
   const members = useBrandMembers(brand.id);
+  const lead = useBrandLead(brand.id);
+  const remove = useRemoveBrandMember(brand.id);
+  const toast = useToast();
   return (
     <div className="space-y-4">
       <CreateLoginDialog
+        // First member: prefilled from the lead this brand was converted from.
+        defaults={
+          members.data?.length === 0 && lead.data
+            ? { full_name: lead.data.name, email: lead.data.email ?? "" }
+            : undefined
+        }
         target={{ role: "brand", brandId: brand.id, brandName: brand.name }}
         trigger={
           <Button variant="outline" fullWidth>
@@ -207,7 +259,28 @@ function MembersTab({ brand }: { brand: Brand }) {
                 {m.email} · {m.member_role === "owner" ? "Owner" : "Member"}
                 {m.must_change_password ? " · has not changed temp password" : ""}
               </p>
-              <ResetPasswordButton userId={m.user_id} who={m.full_name ?? m.email} />
+              <div className="flex flex-wrap items-center gap-1">
+                <ResetPasswordButton userId={m.user_id} who={m.full_name ?? m.email} />
+                <AccountStatusButton
+                  userId={m.user_id}
+                  who={m.full_name ?? m.email}
+                  status={m.status}
+                />
+                <ConfirmButton
+                  title={`Remove ${m.full_name ?? m.email} from ${brand.name}?`}
+                  description="They no longer see this brand. If they have no other brand, their login is suspended at once."
+                  confirmLabel="Remove"
+                  onConfirm={() =>
+                    remove.mutateAsync(m.user_id).then(() => toast("Member removed", "success"))
+                  }
+                  trigger={
+                    <Button variant="quiet" size="sm" aria-label={`Remove ${m.full_name ?? m.email}`}>
+                      <UserMinus aria-hidden="true" className="size-4" />
+                      Remove
+                    </Button>
+                  }
+                />
+              </div>
             </li>
           ))}
         </ul>

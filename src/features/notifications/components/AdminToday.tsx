@@ -10,7 +10,7 @@ import { useAdminToday, useMarkRead, useNotifications } from "../api";
 import { safeLink } from "../format";
 
 const DUE_ITEMS = [
-  { key: "overdue_deliverables", label: "Deliverables past due", href: "/app/admin/projects" },
+  { key: "overdue_deliverables", label: "Deliverables past due", href: "/app/admin/projects?overdue=1" },
   { key: "overdue_invoices", label: "Invoices overdue", href: "/app/admin/money" },
   { key: "follow_ups_due", label: "Lead follow-ups due", href: "/app/admin/brands?tab=leads" },
   { key: "payouts_due", label: "Creator payouts due", href: "/app/admin/money?tab=payouts" },

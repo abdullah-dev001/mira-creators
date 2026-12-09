@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/toast-context";
 import { BrandPicker } from "@/features/brands/components/BrandPicker";
 import type { ServiceKey } from "@/features/services/api";
@@ -50,6 +51,7 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
   const [step, setStep] = useState(0);
   const [brief, setBrief] = useState<BriefDraft>({});
   const [briefErrors, setBriefErrors] = useState<Record<string, string>>({});
+  const [visible, setVisible] = useState(false);
   const create = useCreateProject();
   const toast = useToast();
   const navigate = useNavigate();
@@ -88,6 +90,7 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
         ...basics,
         brief: parsed.brief as never,
         budget_creator_fees: typeof budget === "number" ? budget : null,
+        visible_to_brand: visible,
       },
       {
         onSuccess: (id) => {
@@ -171,6 +174,14 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
           value={brief}
           errors={briefErrors}
           onChange={setBrief}
+        />
+      )}
+
+      {step === STEPS.length - 1 && (
+        <Switch
+          label="Show to brand"
+          checked={visible}
+          onCheckedChange={setVisible}
         />
       )}
 

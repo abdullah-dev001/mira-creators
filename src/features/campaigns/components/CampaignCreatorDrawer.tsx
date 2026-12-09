@@ -4,6 +4,7 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { IconButton } from "@/components/ui/IconButton";
@@ -126,22 +127,23 @@ function Actions({
           <p className="text-sm text-muted">
             Hidden from the brand. Share it from the Creators tab.
           </p>
-          <Button
-            variant="danger"
-            size="sm"
-            loading={remove.isPending}
-            onClick={() =>
-              remove.mutate(row, {
-                onSuccess: () => {
-                  toast("Removed", "success");
-                  onClose();
-                },
-                onError: () => toast("Could not remove. Try again.", "danger"),
+          <ConfirmButton
+            trigger={
+              <Button variant="danger" size="sm">
+                Remove from campaign
+              </Button>
+            }
+            title="Remove from this campaign?"
+            description="The creator and their samples leave this campaign."
+            confirmLabel="Remove"
+            errorText="Could not remove. Try again."
+            onConfirm={() =>
+              remove.mutateAsync(row).then(() => {
+                toast("Removed", "success");
+                onClose();
               })
             }
-          >
-            Remove from campaign
-          </Button>
+          />
         </>
       )}
       {row.status === "shortlisted" && (
@@ -270,18 +272,21 @@ function Samples({ projectId, row }: { projectId: string; row: CampaignCreator }
         {samples.map((s, i) => (
           <div key={s.id} className="relative">
             <SampleImage path={s.storage_path} label={`Sample ${i + 1}`} className="aspect-[4/5]" />
-            <IconButton
-              aria-label={`Delete sample ${i + 1}`}
-              className="absolute top-1 right-1 bg-surface/90"
-              disabled={remove.isPending}
-              onClick={() =>
-                remove.mutate(s, {
-                  onError: () => toast("Could not delete. Try again.", "danger"),
-                })
+            <ConfirmButton
+              trigger={
+                <IconButton
+                  aria-label={`Delete sample ${i + 1}`}
+                  className="absolute top-1 right-1 bg-surface/90"
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                </IconButton>
               }
-            >
-              <Trash2 aria-hidden="true" className="size-4" />
-            </IconButton>
+              title={`Delete sample ${i + 1}?`}
+              description="The image is deleted for good."
+              confirmLabel="Delete"
+              errorText="Could not delete. Try again."
+              onConfirm={() => remove.mutateAsync(s)}
+            />
           </div>
         ))}
         {samples.length < MAX_SAMPLES && (

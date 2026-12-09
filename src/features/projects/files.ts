@@ -125,3 +125,9 @@ export async function watermarkImage(file: Blob): Promise<Blob> {
   }
   return toBlob(canvas, "image/jpeg");
 }
+
+/** PDF without author / creator / XMP metadata (pdf-lib loads only when a PDF is uploaded). */
+export async function stripPdf(file: Blob): Promise<Blob> {
+  const { stripPdfMetadata } = await import("./pdfMeta");
+  return stripPdfMetadata(file);
+}

@@ -106,7 +106,13 @@ function InvoiceDocument({ data }: { data: BrandInvoiceData }) {
   const bank = billingLines(i.billing as Billing | null);
   const note = (i.billing as Billing | null)?.payment_note;
   return (
-    <Document title={`Invoice ${i.number ?? ""} — ${i.brand_name}`} author="Mira Creators">
+    <Document
+      title="Mira Creators"
+      author="Mira Creators"
+      subject="Mira Creators"
+      creator="Mira Creators"
+      producer="Mira Creators"
+    >
       <Page size="A4" style={s.page}>
         {i.status === "void" && <Text style={s.void}>VOID</Text>}
         <View style={s.header}>

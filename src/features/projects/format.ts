@@ -37,3 +37,27 @@ export function toLocalInput(iso: string | null) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/**
+ * Statuses admin may pick next in the deliverable drawer (current status always included).
+ * "Sent to brand" only comes from its button (it needs a brand file); "Published" needs the
+ * live post link (the database refuses it otherwise).
+ */
+const ADMIN_DELIVERABLE_NEXT: Record<string, string[]> = {
+  pending: ["submitted", "in_review", "approved_internal", "cancelled"],
+  submitted: ["in_review", "changes_requested", "approved_internal", "cancelled"],
+  in_review: ["changes_requested", "approved_internal", "cancelled"],
+  changes_requested: ["submitted", "in_review", "approved_internal", "cancelled"],
+  approved_internal: ["in_review", "changes_requested", "cancelled"],
+  sent_to_brand: ["in_review", "approved_brand", "cancelled"],
+  approved_brand: ["sent_to_brand", "published", "cancelled"],
+  published: ["approved_brand"],
+  cancelled: ["pending"],
+};
+
+export function adminNextStatuses(current: string, hasPostLink: boolean): string[] {
+  const next = (ADMIN_DELIVERABLE_NEXT[current] ?? []).filter(
+    (s) => s !== "published" || hasPostLink,
+  );
+  return [current, ...next];
+}

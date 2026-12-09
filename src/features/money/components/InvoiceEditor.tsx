@@ -2,6 +2,7 @@ import { FileText, Plus, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -10,6 +11,7 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/toast-context";
+import { useIdentityGuard } from "@/features/projects/components/IdentityGuard";
 import { formatDate } from "@/lib/format";
 import {
   useCreateInvoicePdf,
@@ -180,14 +182,15 @@ function Lines({ invoice, items }: { invoice: Invoice; items: InvoiceItem[] }) {
           ))}
         </ul>
       )}
-      {draft && <AddLine invoiceId={invoice.id} />}
+      {draft && <AddLine invoiceId={invoice.id} projectId={invoice.project_id} />}
     </Card>
   );
 }
 
-function AddLine({ invoiceId }: { invoiceId: string }) {
+function AddLine({ invoiceId, projectId }: { invoiceId: string; projectId: string | null }) {
   const save = useSaveItem(invoiceId);
   const toast = useToast();
+  const identity = useIdentityGuard(projectId);
   const [kind, setKind] = useState<ItemInput["kind"]>("service");
   const [description, setDescription] = useState("");
   const [qty, setQty] = useState("1");
@@ -201,20 +204,23 @@ function AddLine({ invoiceId }: { invoiceId: string }) {
     if (!(count > 0) || !/^\d{1,6}(\.\d{1,2})?$/.test(qty.trim()))
       return setError("Quantity must be above 0.");
     setError(null);
-    save.mutate(
-      { values: { kind, description: description.trim(), qty: count, unit_price: unit } },
-      {
-        onSuccess: () => {
-          setDescription("");
-          setPrice("");
-          setQty("1");
+    identity.guard([description], () =>
+      save.mutate(
+        { values: { kind, description: description.trim(), qty: count, unit_price: unit } },
+        {
+          onSuccess: () => {
+            setDescription("");
+            setPrice("");
+            setQty("1");
+          },
+          onError: () => toast("Could not add the line.", "danger"),
         },
-        onError: () => toast("Could not add the line.", "danger"),
-      },
+      ),
     );
   };
   return (
     <div className="space-y-2 rounded-md border border-dashed border-border p-3">
+      {identity.dialog}
       <div className="grid gap-2 sm:grid-cols-[140px_minmax(0,1fr)_72px_140px]">
         <Select
           aria-label="Kind"
@@ -412,22 +418,23 @@ function DraftSettings({ invoice, onDeleted }: { invoice: Invoice; onDeleted: ()
           Save
         </Button>
         <IssueDialog invoice={invoice} />
-        <Button
-          variant="danger"
-          className="sm:ml-auto"
-          loading={remove.isPending}
-          onClick={() =>
-            remove.mutate(invoice.id, {
-              onSuccess: () => {
-                toast("Draft deleted", "success");
-                onDeleted();
-              },
-              onError: () => toast("Could not delete the draft.", "danger"),
+        <ConfirmButton
+          trigger={
+            <Button variant="danger" className="sm:ml-auto">
+              <Trash2 aria-hidden="true" className="size-4" /> Delete draft
+            </Button>
+          }
+          title="Delete this draft invoice?"
+          description="The draft and its lines are deleted for good."
+          confirmLabel="Delete draft"
+          errorText="Could not delete the draft."
+          onConfirm={() =>
+            remove.mutateAsync(invoice.id).then(() => {
+              toast("Draft deleted", "success");
+              onDeleted();
             })
           }
-        >
-          <Trash2 aria-hidden="true" className="size-4" /> Delete draft
-        </Button>
+        />
       </div>
     </Card>
   );

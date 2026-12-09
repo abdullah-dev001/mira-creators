@@ -1,6 +1,7 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
@@ -96,7 +97,6 @@ export function ScreenshotsCard({ reportId, locked }: { reportId: string; locked
 function Shot({ file, reportId, locked }: { file: ReportFile; reportId: string; locked: boolean }) {
   const url = useReportFileUrl(file.storage_path);
   const remove = useDeleteScreenshot(reportId);
-  const toast = useToast();
   return (
     <li className="space-y-1">
       {url.data ? (
@@ -112,19 +112,18 @@ function Shot({ file, reportId, locked }: { file: ReportFile; reportId: string; 
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 truncate text-xs text-muted">{file.caption ?? "—"}</p>
         {!locked && (
-          <Button
-            variant="quiet"
-            size="sm"
-            aria-label="Delete screenshot"
-            loading={remove.isPending}
-            onClick={() =>
-              remove.mutate(file, {
-                onError: () => toast("Could not delete. Try again.", "danger"),
-              })
+          <ConfirmButton
+            trigger={
+              <Button variant="quiet" size="sm" aria-label="Delete screenshot">
+                <Trash2 aria-hidden="true" className="size-4" />
+              </Button>
             }
-          >
-            <Trash2 aria-hidden="true" className="size-4" />
-          </Button>
+            title="Delete this screenshot?"
+            description="The image is deleted for good."
+            confirmLabel="Delete"
+            errorText="Could not delete. Try again."
+            onConfirm={() => remove.mutateAsync(file)}
+          />
         )}
       </div>
     </li>

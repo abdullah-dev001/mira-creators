@@ -64,11 +64,14 @@ function ApplicationDetail({
     update.mutate(
       { id: a.id, patch },
       {
-        onSuccess: () => toast("Application saved", "success"),
+        // Close only once saved: on an error the drawer stays open with the edits.
+        onSuccess: () => {
+          toast("Application saved", "success");
+          onSaved();
+        },
         onError: () => toast("Could not save the application. Try again.", "danger"),
       },
     );
-    onSaved();
   });
 
   const wa = whatsappHref(a.phone);

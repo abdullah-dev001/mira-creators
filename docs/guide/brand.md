@@ -33,7 +33,7 @@ Every list has a loading skeleton, an error card with "Try again", and "Load mor
 |---|---|---|
 | Rail (≥1024px) | "M." tile, Home, Messages icon (unread badge), bell, avatar menu. | Same layout as admin (D-28). |
 | Sidebar menu | Home · Approvals (badge) · Campaigns · Reports · Content library · Invoices · Services · Team · Messages. | `src/app/nav.ts`. |
-| Approvals badge | Number of creators waiting for your yes / no. | Counts the shortlist only, not drafts (see Possible issues). |
+| Approvals badge | Creators waiting for your yes / no plus drafts waiting for your review. | |
 | Bell | Notifications drawer, checks every 60 s. "Mark all read". Empty: "You're all caught up." | D-10, D-46. |
 | Avatar menu | Name + "Brand", Profile, Install app (Chrome/Edge), Log out. | |
 | Notifications a brand gets | "N creators need your approval" · "Content ready for your review" · "New report: …" · "New invoice MIRA-…" · "New message from Mira team". | No creator names in any text (D-46). |
@@ -42,8 +42,7 @@ Every list has a loading skeleton, an error card with "Try again", and "Load mor
 Tablet (640–1023px): a menu button opens the sidebar as a drawer.
 Mobile (390px):
 - Bottom tabs: Home · Approvals · Reports · Invoices · Messages.
-- Top bar: only a menu button. The drawer holds the full menu, the account menu and the theme toggle.
-- **No bell on phones** (see Possible issues).
+- Top bar: the bell and a menu button. The drawer holds the full menu, the account menu and the theme toggle.
 
 ---
 
@@ -120,7 +119,7 @@ Heading "Drafts to review". Only content Mira sent to you ("Sent to brand").
 | Campaign name | Small line above each card. | |
 | Review card | Title (e.g. "LH-07 · Reel"), kind · platform · scheduled date, status badge, newest file: image, PDF, or Drive "Watch" link. Caption. | Only preview / final files (D-35). Videos from Mira's Drive (D-14). |
 | "Approve" | Toast "Approved". Card leaves the list. Mira is notified. | |
-| "Request changes" | Dialog "Request changes" → "What should change?" (required, 2,000 chars) → "Send to Mira". Toast "Sent to the Mira team". Errors "Could not approve. Try again." / "Could not send. Try again." | Mira relays to the creator (D-39). |
+| "Request changes" | Dialog "Request changes" → "What should change?" (required, 2,000 chars) → "Send to Mira". Toast "Sent to the Mira team". The draft goes back to "With Mira" and Mira is notified; the creator is not told until Mira writes feedback. Errors "Could not approve. Try again." / "Could not send. Try again." | Mira relays to the creator (D-39). |
 | Empty | "No drafts waiting. Mira sends them here when they are ready." | |
 
 ### Approved tab
@@ -227,14 +226,14 @@ Hidden: override reason, internal notes, payment notes and proofs, payouts to cr
 Route: `/app/brand/services`. Title "Services".
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
-| "Active" | Services with status Active. Empty: "No active services yet." | |
+| "With Mira" | Services with status Active, and Paused ones with a "Paused" badge. Empty: "No active services yet." | |
 | "Available for you" | Every other service as a dashed "locked" card: headline + body (Mira's teaser, or default copy), button "Request a quote" ("See a demo" for AI automation). Cards with a custom teaser come first. | D-07 upsell. No prices (Rule 11). |
 | Request dialog | Title = service name. "Mira will message you on WhatsApp to show you how it works. No commitment." Field "Anything we should know? (optional)", 1,000 chars ("Keep it under 1000 characters"). "Send request". | Creates a lead, source Locked service (D-34). |
 | After sending | Toast "We'll message you within a day." Card: "Requested ✓ · We'll message you within a day". | |
 | Sending again | Toast "Already requested. We'll message you within a day." No second lead. | One open request per service. |
 | Error | "Could not send the request. Try again." | |
 
-Note: Paused or Ended services show as locked cards too (only Active counts as active).
+Note: Ended services show as locked cards again ("Request a quote").
 
 ---
 
@@ -269,8 +268,8 @@ Mobile (390px): full-screen conversation; composer sits above the keyboard.
 Route: `/app/brand/profile`.
 | What it is | What it shows / does | Why it exists |
 |---|---|---|
-| "Your details" | Name ("Enter your name"), Phone. "Save" (only after a change). Toast "Profile saved". | |
-| "Change password" | New password ("At least 8 characters"), Repeat new password. Toast "Password changed". No current password asked. | Rule 9. |
+| "Your details" | Name ("Enter your name"), Phone ("For your Mira login account."). "Save" (only after a change). Toast "Profile saved". | |
+| "Change password" | Current password, New password ("At least 8 characters"), Repeat new password. Wrong current password: "Your current password is wrong." Toast "Password changed". | Rule 9. |
 | "Theme" | Dark / Light. Saved to your account. | D-28. |
 
 ---

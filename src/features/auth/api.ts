@@ -60,6 +60,18 @@ async function updatePassword(password: string) {
   if (error) throw error;
 }
 
+export class WrongCurrentPassword extends Error {}
+
+/** Profile: checks the current password by signing in again, then sets the new one. */
+async function changeOwnPassword({ email, current, password }: { email: string; current: string; password: string }) {
+  const check = await supabase.auth.signInWithPassword({ email, password: current });
+  if (check.error) {
+    if (check.error.status === 400) throw new WrongCurrentPassword("wrong current password");
+    throw check.error;
+  }
+  await updatePassword(password);
+}
+
 /**
  * Sends the reset email. Unknown addresses are not an error for the caller: the page shows the
  * same message either way, so nobody can learn whether an email has an account.
@@ -89,6 +101,16 @@ export function useSignOut() {
       queryClient.clear();
       await clearRuntimeCaches();
     },
+  });
+}
+
+export function useChangeOwnPassword() {
+  const queryClient = useQueryClient();
+  const session = useSession();
+  return useMutation({
+    mutationFn: (v: { current: string; password: string }) =>
+      changeOwnPassword({ email: session?.user.email ?? "", ...v }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me(session?.user.id) }),
   });
 }
 

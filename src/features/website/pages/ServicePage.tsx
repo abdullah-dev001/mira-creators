@@ -68,20 +68,21 @@ function Hero({ service, page }: { service: Service; page: ServicePageContent })
               {page.lead}
             </Reveal>
             <Reveal delay={240} className="mt-8 flex flex-wrap gap-3">
+              {/* The brief makes a lead row (D-29); WhatsApp stays as the fallback. */}
               <ButtonLink
-                href={serviceWhatsappUrl(service.title)}
+                href={`/brief?service=${service.slug}`}
                 size="lg"
                 className="flex-1 sm:flex-none"
               >
-                Start on WhatsApp
+                Send a brief
               </ButtonLink>
               <ButtonLink
-                href="#process"
+                href={serviceWhatsappUrl(service.title)}
                 variant="secondary"
                 size="lg"
                 className="flex-1 sm:flex-none"
               >
-                See how it works
+                Start on WhatsApp
               </ButtonLink>
             </Reveal>
           </div>
@@ -307,8 +308,8 @@ export function Component() {
       <PairsWith page={page} />
       <CtaBand
         title={page.ctaTitle}
-        primaryLabel="Start on WhatsApp"
-        primaryUrl={serviceWhatsappUrl(service.title)}
+        primaryLabel="Send a brief"
+        primaryUrl={`/brief?service=${service.slug}`}
       />
     </>
   );

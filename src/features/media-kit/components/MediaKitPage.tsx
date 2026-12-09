@@ -470,7 +470,7 @@ function PrivateForm({ creatorId, priv }: { creatorId: string; priv: MyPrivate }
           <p className="text-[13px] text-muted">Message Mira to change your handles.</p>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Phone" error={errors.phone?.message}>
+          <Field label="WhatsApp number" hint="Mira uses this to reach you about campaigns and payments." error={errors.phone?.message}>
             {(c) => <Input {...c} {...register("phone")} type="tel" autoComplete="tel" />}
           </Field>
           <Field label="Email" error={errors.email?.message}>

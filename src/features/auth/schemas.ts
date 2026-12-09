@@ -23,9 +23,22 @@ export const changePasswordSchema = z
     message: "The passwords don't match",
   });
 
+/** Profile → Change password: the current password is checked first (not on the forced first change). */
+export const profilePasswordSchema = z
+  .object({
+    current: z.string().min(1, "Enter your current password"),
+    password: newPassword,
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "The passwords don't match",
+  });
+
 export const forgotPasswordSchema = z.object({ email });
 
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type SignupValues = z.infer<typeof signupSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+export type ProfilePasswordValues = z.infer<typeof profilePasswordSchema>;

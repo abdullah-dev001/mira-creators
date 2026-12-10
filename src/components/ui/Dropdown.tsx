@@ -2,7 +2,14 @@ import * as Radix from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Item = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
+type Item = {
+  label: string;
+  onSelect: () => void;
+  danger?: boolean;
+  disabled?: boolean;
+  /** Unread count shown at the end of the row. */
+  count?: number;
+};
 type Props = { trigger: ReactNode; items: Item[]; header?: ReactNode };
 
 export function Dropdown({ trigger, items, header }: Props) {
@@ -31,6 +38,12 @@ export function Dropdown({ trigger, items, header }: Props) {
               )}
             >
               {item.label}
+              {item.count ? (
+                <span className="ml-auto inline-grid h-[18px] min-w-6 place-items-center rounded-full bg-badge pr-1.5 pl-1.5 text-xs font-bold text-badge-fg">
+                  <span aria-hidden="true">{item.count > 99 ? "99+" : item.count}</span>
+                  <span className="sr-only">, {item.count} unread</span>
+                </span>
+              ) : null}
             </Radix.Item>
           ))}
         </Radix.Content>

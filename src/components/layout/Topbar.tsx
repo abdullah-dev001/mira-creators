@@ -5,13 +5,15 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { Profile } from "@/features/auth/redirect";
 import { NotificationsMenu, UserMenu } from "./AccountMenus";
 import { BrandMark, ManagedByMira } from "./BrandMark";
-import { useBrandName } from "./useShellData";
+import { CountBadge } from "./CountBadge";
+import { useBrandName, useMenuBadgeCount } from "./useShellData";
 
 type Props = { me: Profile; title: string; onMenu: () => void };
 
 export function Topbar({ me, title, onMenu }: Props) {
   const brandName = useBrandName();
   const { roleLabel, menuButtonOnPhone } = nav[me.role];
+  const menuCount = useMenuBadgeCount(me.role);
 
   const menuButton = (
     <IconButton aria-label="Open menu" aria-haspopup="dialog" onClick={onMenu}>
@@ -40,7 +42,19 @@ export function Topbar({ me, title, onMenu }: Props) {
           {menuButtonOnPhone ? (
             <>
               <NotificationsMenu className="bg-inset" />
-              <span className="rounded-md bg-inset">{menuButton}</span>
+              <span className="relative rounded-md bg-inset">
+                <IconButton
+                  aria-label={menuCount ? `Open menu, ${menuCount} unread` : "Open menu"}
+                  aria-haspopup="dialog"
+                  onClick={onMenu}
+                >
+                  <Menu aria-hidden="true" className="size-5" />
+                </IconButton>
+                <CountBadge
+                  count={menuCount}
+                  className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-4 px-1 text-[10px]"
+                />
+              </span>
             </>
           ) : (
             <>

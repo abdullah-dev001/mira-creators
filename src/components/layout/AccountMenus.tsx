@@ -7,6 +7,8 @@ import type { Profile } from "@/features/auth/redirect";
 import { useInstallPrompt } from "@/features/pwa/install";
 import { cn } from "@/lib/cn";
 import { useUiStore } from "@/stores/ui";
+import { CountBadge } from "./CountBadge";
+import { useBadges } from "./useShellData";
 
 export { NotificationsMenu } from "@/features/notifications/components/NotificationsMenu";
 
@@ -30,6 +32,9 @@ export function UserMenu({ me, shape = "circle", phone = false, className }: Pro
   const go = (path: string) => () => navigate(navHref(me.role, path));
 
   const pages = phone && phoneMenu ? items.filter((i) => phoneMenu.includes(i.path)) : [];
+  const badges = useBadges();
+  const countOf = (i: (typeof items)[number]) => (i.badge ? (badges[i.badge] ?? 0) : 0);
+  const menuCount = pages.reduce((sum, i) => sum + countOf(i), 0);
 
   return (
     <Dropdown
@@ -42,15 +47,22 @@ export function UserMenu({ me, shape = "circle", phone = false, className }: Pro
       trigger={
         <button
           type="button"
-          aria-label="Account menu"
-          className={cn("grid size-11 shrink-0 cursor-pointer place-items-center", className)}
+          aria-label={menuCount ? `Account menu, ${menuCount} unread` : "Account menu"}
+          className={cn(
+            "relative grid size-11 shrink-0 cursor-pointer place-items-center",
+            className,
+          )}
         >
           <Avatar name={name} shape={shape} />
+          <CountBadge
+            count={menuCount}
+            className="pointer-events-none absolute top-0 right-0 h-3.5 min-w-4 px-1 text-[10px]"
+          />
         </button>
       }
       items={[
         ...(pages.length
-          ? pages.map((i) => ({ label: i.label, onSelect: go(i.path) }))
+          ? pages.map((i) => ({ label: i.label, onSelect: go(i.path), count: countOf(i) }))
           : [{ label: "Profile", onSelect: go("profile") }]),
         ...(phone
           ? [

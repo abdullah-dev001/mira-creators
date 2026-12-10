@@ -1,4 +1,5 @@
-import type { BadgeKey } from "@/app/nav";
+import { nav, type BadgeKey } from "@/app/nav";
+import type { Role } from "@/features/auth/redirect";
 import { useMe } from "@/features/auth/api";
 import { useMyBrandName } from "@/features/brands/api";
 import { useMyBadges } from "@/features/notifications/api";
@@ -31,4 +32,17 @@ export function useBadges(): Partial<Record<BadgeKey, number>> {
 /** The signed-in brand's name (only queried for brand users). */
 export function useBrandName(): string | null {
   return useMyBrandName().data ?? null;
+}
+
+/**
+ * Phones: unread counts of menu items that have no tab of their own (admin "More", brand menu
+ * button, creator avatar menu), summed for the dot on that button. Same my_badges() call.
+ */
+export function useMenuBadgeCount(role: Role): number {
+  const badges = useBadges();
+  const { items, phoneMenu } = nav[role];
+  const hidden = phoneMenu
+    ? items.filter((i) => phoneMenu.includes(i.path))
+    : items.filter((i) => !i.tab);
+  return hidden.reduce((sum, i) => sum + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
 }

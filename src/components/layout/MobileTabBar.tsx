@@ -4,7 +4,7 @@ import { nav, navHref } from "@/app/nav";
 import type { Role } from "@/features/auth/redirect";
 import { cn } from "@/lib/cn";
 import { CountBadge } from "./CountBadge";
-import { useBadges } from "./useShellData";
+import { useBadges, useMenuBadgeCount } from "./useShellData";
 
 const tabClasses =
   "relative flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 text-[11px] text-muted";
@@ -14,6 +14,7 @@ const activeClasses = "font-bold text-accent";
 export function MobileTabBar({ role, onMore }: { role: Role; onMore: () => void }) {
   const { items, moreTab } = nav[role];
   const badges = useBadges();
+  const menuCount = useMenuBadgeCount(role);
   const { pathname } = useLocation();
   const tabs = items.filter((i) => i.tab);
   // "More" is highlighted while the open page has no tab of its own.
@@ -45,10 +46,17 @@ export function MobileTabBar({ role, onMore }: { role: Role; onMore: () => void 
         <button
           type="button"
           aria-haspopup="dialog"
+          aria-label={menuCount ? `More, ${menuCount} unread` : "More"}
           onClick={onMore}
           className={cn(tabClasses, inMore && activeClasses)}
         >
-          <Ellipsis aria-hidden="true" className="size-[22px]" />
+          <span className="relative">
+            <Ellipsis aria-hidden="true" className="size-[22px]" />
+            <CountBadge
+              count={menuCount}
+              className="absolute -top-1.5 left-3 h-3.5 min-w-4 px-1 text-[10px]"
+            />
+          </span>
           More
         </button>
       )}

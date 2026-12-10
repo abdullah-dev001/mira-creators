@@ -62,7 +62,6 @@ export function Sidebar({ role, onNavigate, footer }: Props) {
         )}
       </div>
 
-
       <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-4">
         <ul className="space-y-0.5">{items.filter((i) => !i.messages).map((i) => link(i))}</ul>
 

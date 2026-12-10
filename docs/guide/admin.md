@@ -8,6 +8,7 @@ Contents
 - [The shell (menus, bell, account)](#shell)
 - [Home — Today](#home)
 - [Inbox](#inbox)
+- [Announcements](#announcements)
 - [Campaigns (all projects)](#campaigns)
 - [Project page](#project-page)
   - [Creators tab](#creators-tab) · [Overview](#overview-tab) · [Deliverables](#deliverables-tab) · [Files](#files-tab) · [Reports](#reports-tab) · [Activity](#activity-tab) · [Money](#money-tab)
@@ -95,6 +96,29 @@ Purpose: all conversations with brands and creators. There are no brand↔creato
 
 Freshness: an open thread checks every 15 s; list and badge every 60 s, only while the tab is visible (Rule 5, D-10).
 Mobile (390px): list first; tapping a thread opens it full screen with a back arrow; composer stays above the keyboard and the home bar.
+
+---
+
+## Announcements
+
+Route: `/app/admin/announcements`, `/app/admin/announcements/:id` and `?user=<id>` (one person's thread; notification links open it).
+Purpose: post news to creators, brands or everyone and answer each person privately (D-51).
+
+| What it is | What it shows / does | Why it exists |
+|---|---|---|
+| List | Every post, newest first, with status (Draft / Published / Unpublished / Expired), audience, "Seen by N", conversations and unread count. Filter: All · Published · Drafts · Unpublished · Expired. | |
+| New / Edit | Text (≤2,000, plain), link (https only), image (JPG/PNG/WebP, re-saved as JPEG without location/camera data, ≤5 MB, private, shown through 10-minute links), audience (Everyone · All creators · All brands), creator filters by city and niche (none = every creator), "Pin to the top", "Hide after" (expiry). Buttons: Save draft · Publish. | |
+| Publish | The first publish notifies every active person in the audience. Publishing again after Unpublish does not notify again. | |
+| "Notify again" | Only when editing a published post, off by default: sends a new notification ("Updated announcement from Mira") to the audience. Without it, edits are silent and the post shows "edited". | |
+| Unpublish | Confirm dialog. Brands/creators stop seeing the post and their threads. | |
+| Copy for WhatsApp | Post text + link as plain text. | Share in groups. |
+| Seen X / Y | Y = active people in the audience now (worked out at read time), X = how many of them opened it. | |
+| Replies tab | One row per person (name · brand, or code · name, and Brand/Creator), last reply, unread dot. All · Unread. Opens that person's thread. | |
+| Thread | Their replies + yours. Masked replies show "Contact details were hidden · show original". "Hide reply" hides it from them too. Your reply goes only to that person. | |
+| Seen by tab | Seen (who + when) · Not seen yet. Admin only. | |
+| Home | "N announcement replies waiting" card. | |
+
+Badge: "Announcements" = threads with an unread reply.
 
 ---
 

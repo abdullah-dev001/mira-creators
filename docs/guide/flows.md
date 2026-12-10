@@ -14,6 +14,7 @@ Contents
 - [B. Brand journey](#b-brand-journey)
 - [C. Admin daily work](#c-admin-daily-work)
 - [D. Edge and negative cases](#d-edge-and-negative-cases)
+- [E. Announcements](#e-announcements)
 - [Possible issues](#possible-issues)
 
 ---
@@ -440,6 +441,33 @@ Contents
   Expected: same offline page (website is not cached).
 - [ ] Send a message offline.
   Expected: "Couldn't send. Check your connection and try again." Text and files stay.
+
+---
+
+## E. Announcements
+
+👤 Admin
+- [ ] **Announcements → New announcement**: text with a link, an image (a phone photo), audience "All creators", city Lahore. **Save draft**.
+  Expected: Draft in the list; nobody is notified; no creator sees it.
+- [ ] **Publish**. Expected: Lahore creators get "New announcement from Mira"; Karachi creators and brands get nothing.
+- [ ] **Copy for WhatsApp** and paste. Expected: the text, an empty line, the link.
+👤 Creator (Lahore)
+- [ ] Bell → the post opens. Home shows the "New announcement" card. The image loads; download it: no location data.
+- [ ] Reply "call me 0300 1234567". Expected: "[hidden by Mira]".
+👤 Creator (Karachi)
+- [ ] Open `/app/creator/announcements/<id of that post>` by hand. Expected: "This announcement is no longer available."
+👤 Admin
+- [ ] Replies tab shows the Lahore creator (unread dot); open, "show original" shows the number; reply.
+- [ ] Seen by: the Lahore creator with a time; Not seen yet: the other Lahore creators.
+👤 Second Lahore creator
+- [ ] Open the post. Expected: no replies from anyone else, no counts, empty conversation.
+👤 Admin
+- [ ] Post to "Everyone", reply to a brand and to a creator under it. Expected: each sees only their own thread.
+- [ ] Edit the post without "Notify again" → no new notification; with it → "Updated announcement from Mira".
+- [ ] Set "Hide after" to a past time / Unpublish. Expected: gone from feeds, home cards and badges.
+- [ ] Suspend a creator. Expected: they get nothing (no feed, no notification).
+- [ ] At 390px: the composer stays at the bottom above the tab bar; long words wrap.
+- [ ] Send 21 replies in a minute. Expected: "You're sending too fast, wait a minute."
 
 ---
 

@@ -1,3 +1,7 @@
+import {
+  AdminAnnouncementPage,
+  AdminAnnouncementsPage,
+} from "@/features/announcements/components/AdminPages";
 import { AdminToday } from "@/features/notifications/components/AdminToday";
 import { AdminTabsPage } from "@/features/leads/components/AdminTabsPage";
 import { ApplicationsPanel } from "@/features/leads/components/ApplicationsPanel";
@@ -15,6 +19,8 @@ import { SERVICE_KEYS, TECH_SERVICES } from "@/features/projects/format";
 
 export const Home = AdminToday;
 export const Inbox = MessagesPage;
+export const Announcements = AdminAnnouncementsPage;
+export const AnnouncementDetail = AdminAnnouncementPage;
 export const Projects = () => (
   <>
     <h1 className="mb-4 text-h2 sm:sr-only">Campaigns</h1>

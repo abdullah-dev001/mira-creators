@@ -88,6 +88,249 @@ export type Database = {
           },
         ]
       }
+      announcement_audience: {
+        Row: {
+          announcement_id: string
+          kind: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          kind: string
+          value: string
+        }
+        Update: {
+          announcement_id?: string
+          kind?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_audience_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcement_replies: {
+        Row: {
+          announcement_id: string
+          author_id: string | null
+          body: string
+          created_at: string
+          hidden_at: string | null
+          id: string
+          participant_id: string
+          was_masked: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          author_id?: string | null
+          body: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          participant_id: string
+          was_masked?: boolean
+        }
+        Update: {
+          announcement_id?: string
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          participant_id?: string
+          was_masked?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_replies_announcement_id_participant_id_fkey"
+            columns: ["announcement_id", "participant_id"]
+            isOneToOne: false
+            referencedRelation: "announcement_threads"
+            referencedColumns: ["announcement_id", "participant_id"]
+          },
+          {
+            foreignKeyName: "announcement_replies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcement_reply_originals: {
+        Row: {
+          original_body: string
+          reply_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          original_body: string
+          reply_id: string
+        }
+        Update: {
+          original_body?: string
+          reply_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_reply_originals_reply_id_fkey"
+            columns: ["reply_id"]
+            isOneToOne: true
+            referencedRelation: "announcement_replies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcement_seen: {
+        Row: {
+          announcement_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_seen_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcement_threads: {
+        Row: {
+          admin_read_at: string | null
+          announcement_id: string
+          created_at: string
+          last_admin_reply_at: string | null
+          last_reply_at: string
+          last_user_reply_at: string | null
+          participant_id: string
+          user_read_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_read_at?: string | null
+          announcement_id: string
+          created_at?: string
+          last_admin_reply_at?: string | null
+          last_reply_at?: string
+          last_user_reply_at?: string | null
+          participant_id: string
+          user_read_at?: string | null
+        }
+        Update: {
+          admin_read_at?: string | null
+          announcement_id?: string
+          created_at?: string
+          last_admin_reply_at?: string | null
+          last_reply_at?: string
+          last_user_reply_at?: string | null
+          participant_id?: string
+          user_read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_threads_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_threads_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          audience: string
+          body: string
+          created_at: string
+          created_by: string | null
+          edited_at: string | null
+          expires_at: string | null
+          id: string
+          image_path: string | null
+          link_url: string | null
+          pinned: boolean
+          published_at: string | null
+          sort_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          body: string
+          created_at?: string
+          created_by?: string | null
+          edited_at?: string | null
+          expires_at?: string | null
+          id?: string
+          image_path?: string | null
+          link_url?: string | null
+          pinned?: boolean
+          published_at?: string | null
+          sort_at?: never
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          edited_at?: string | null
+          expires_at?: string | null
+          id?: string
+          image_path?: string | null
+          link_url?: string | null
+          pinned?: boolean
+          published_at?: string | null
+          sort_at?: never
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           created_at: string
@@ -2052,6 +2295,143 @@ export type Database = {
         Args: { p_application: string; p_city?: string }
         Returns: string
       }
+      admin_announcement: {
+        Args: { p_id: string }
+        Returns: {
+          audience: string
+          body: string
+          cities: string[]
+          created_at: string
+          edited_at: string
+          expires_at: string
+          id: string
+          image_path: string
+          link_url: string
+          niches: string[]
+          pinned: boolean
+          published_at: string
+          seen_count: number
+          sort_at: string
+          status: string
+          thread_count: number
+          unread_threads: number
+        }[]
+      }
+      admin_announcement_hide_reply: {
+        Args: { p_hidden?: boolean; p_reply: string }
+        Returns: undefined
+      }
+      admin_announcement_mark_read: {
+        Args: { p_ann: string; p_participant: string }
+        Returns: undefined
+      }
+      admin_announcement_reply: {
+        Args: { p_ann: string; p_body: string; p_participant: string }
+        Returns: {
+          created_at: string
+          id: string
+        }[]
+      }
+      admin_announcement_save: {
+        Args: {
+          p_audience?: string
+          p_body: string
+          p_cities?: string[]
+          p_expires_at?: string
+          p_id: string
+          p_image_path?: string
+          p_link_url?: string
+          p_niches?: string[]
+          p_notify_again?: boolean
+          p_pinned?: boolean
+        }
+        Returns: string
+      }
+      admin_announcement_seen_page: {
+        Args: {
+          p_ann: string
+          p_cursor?: Json
+          p_filter?: string
+          p_limit?: number
+        }
+        Returns: {
+          label: string
+          role: string
+          seen_at: string
+          user_id: string
+        }[]
+      }
+      admin_announcement_set_status: {
+        Args: { p_ann: string; p_status: string }
+        Returns: undefined
+      }
+      admin_announcement_stats: {
+        Args: { p_ann: string }
+        Returns: {
+          audience: number
+          seen: number
+          threads: number
+          unread_threads: number
+        }[]
+      }
+      admin_announcement_thread_page: {
+        Args: {
+          p_ann: string
+          p_cursor?: Json
+          p_limit?: number
+          p_participant: string
+        }
+        Returns: {
+          author_label: string
+          body: string
+          created_at: string
+          from_admin: boolean
+          hidden: boolean
+          id: string
+          original_body: string
+          was_masked: boolean
+        }[]
+      }
+      admin_announcement_threads_page: {
+        Args: {
+          p_ann: string
+          p_cursor?: Json
+          p_filter?: string
+          p_limit?: number
+        }
+        Returns: {
+          label: string
+          last_body: string
+          last_from_admin: boolean
+          last_reply_at: string
+          participant_id: string
+          reply_count: number
+          role: string
+          unread: boolean
+        }[]
+      }
+      admin_announcements_page: {
+        Args: { p_cursor?: Json; p_limit?: number; p_status?: string }
+        Returns: {
+          audience: string
+          body: string
+          cities: string[]
+          created_at: string
+          edited_at: string
+          expires_at: string
+          id: string
+          image_path: string
+          link_url: string
+          niches: string[]
+          pinned: boolean
+          published_at: string
+          seen_count: number
+          sort_at: string
+          status: string
+          thread_count: number
+          unread_threads: number
+        }[]
+      }
       admin_approve_account: {
         Args: {
           p_brand_id?: string
@@ -2195,6 +2575,74 @@ export type Database = {
           overdue_deliverables: number
           overdue_invoices: number
           payouts_due: number
+        }[]
+      }
+      announcement_feed_page: {
+        Args: { p_cursor?: Json; p_limit?: number }
+        Returns: {
+          body: string
+          edited_at: string
+          expires_at: string
+          has_thread: boolean
+          id: string
+          image_path: string
+          link_url: string
+          pinned: boolean
+          published_at: string
+          seen: boolean
+          unread_replies: number
+        }[]
+      }
+      announcement_get: {
+        Args: { p_id: string }
+        Returns: {
+          body: string
+          edited_at: string
+          expires_at: string
+          has_thread: boolean
+          id: string
+          image_path: string
+          link_url: string
+          pinned: boolean
+          published_at: string
+          seen: boolean
+          unread_replies: number
+        }[]
+      }
+      announcement_home_card: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          edited_at: string
+          expires_at: string
+          has_thread: boolean
+          id: string
+          image_path: string
+          link_url: string
+          pinned: boolean
+          published_at: string
+          seen: boolean
+          unread_replies: number
+        }[]
+      }
+      announcement_mark_read: { Args: { p_ann: string }; Returns: undefined }
+      announcement_mark_seen: { Args: { p_ids: string[] }; Returns: number }
+      announcement_my_thread_page: {
+        Args: { p_ann: string; p_cursor?: Json; p_limit?: number }
+        Returns: {
+          body: string
+          created_at: string
+          from_me: boolean
+          id: string
+        }[]
+      }
+      announcement_reply: {
+        Args: { p_ann: string; p_body: string }
+        Returns: {
+          body: string
+          created_at: string
+          from_me: boolean
+          id: string
         }[]
       }
       brand_decide_creator: {
@@ -2555,6 +3003,7 @@ export type Database = {
         Returns: {
           approvals: number
           invites: number
+          unread_announcements: number
           unread_messages: number
           unread_notifications: number
         }[]

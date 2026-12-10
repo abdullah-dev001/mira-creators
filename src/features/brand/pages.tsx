@@ -1,3 +1,4 @@
+import { FeedPage, PostPage } from "@/features/announcements/components/UserPages";
 import { Card } from "@/components/ui/Card";
 import { BrandHome } from "@/features/brand-portal/components/BrandHome";
 import { TeamPage } from "@/features/brand-portal/components/TeamPage";
@@ -33,3 +34,5 @@ export const Services = () => (
 export const Team = TeamPage;
 export const Messages = MessagesPage;
 export const Profile = () => <ProfilePage />;
+export const Announcements = FeedPage;
+export const AnnouncementDetail = PostPage;

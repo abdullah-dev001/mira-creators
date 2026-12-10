@@ -20,6 +20,7 @@ Contents
 - [Services](#services)
 - [Team](#team)
 - [Messages](#messages)
+- [Announcements](#announcements)
 - [Profile](#profile)
 - [What a brand can never see](#never)
 
@@ -243,6 +244,27 @@ Route: `/app/brand/team`. Title "Team".
 Read-only list: avatar, name ("(you)" for yourself), "Since <date>", Owner / Member badge.
 Text: "To add or remove someone, message the Mira team with their name and email."
 Empty: "No team members yet." Only admin creates logins (D-11, D-31).
+
+---
+
+## Announcements
+
+Route: `/app/brand/announcements` and `/app/brand/announcements/:id`. In the menu on desktop; on phones in the menu.
+Purpose: news from Mira (Twitter-style feed). Every reply is a private conversation with Mira.
+
+| What it is | What it shows / does | Why it exists |
+|---|---|---|
+| Feed | Posts from "Mira team": pinned first ("Pinned"), then newest. Text, optional image, optional link card. "New" on posts you had not seen; opening the feed marks the loaded posts as seen. | One place for Mira news (D-51). |
+| Who sees a post | Only posts for your audience (all brands or everyone). Drafts, unpublished and expired posts never show. The database decides, not the screen. | D-51. |
+| "Reply privately to Mira" | Opens the post with your own conversation under it. | |
+| Your conversation | Only your replies and Mira's replies to you. You never see other people's replies, how many people replied, who replied, likes or names. | Rule 1, D-51. |
+| Composer (sticky at the bottom) | 1,000 characters, shared 20-a-minute limit with Messages. Contact details (phones, emails, @handles, links) become "[hidden by Mira]". Errors: "You're sending too fast, wait a minute." · "That reply is too long (max 1,000 characters)." · "This announcement is no longer available." | Anti-bypass (D-41). |
+| Links | Clickable only in Mira's post text and link card (open in a new tab, no referrer). Your own text is plain. | |
+| Badge | "Announcements" count = unseen posts + Mira replies you have not read (60 s, only while the tab is visible). | Rule 5. |
+| Home card | The newest unseen post or unread Mira reply, else the pinned post. Hidden when there is none. | |
+
+Freshness: an open post checks for new replies every 15 s.
+Mobile (390px): one column, composer sticks above the tab bar.
 
 ---
 

@@ -9,6 +9,7 @@ import {
   Mail,
   Megaphone,
   MessageSquare,
+  Newspaper,
   ChartNoAxesColumn,
   Settings,
   Share2,
@@ -23,7 +24,7 @@ import {
 } from "lucide-react";
 import type { Role } from "@/features/auth/redirect";
 
-export type BadgeKey = "inbox" | "approvals" | "invites" | "messages";
+export type BadgeKey = "inbox" | "approvals" | "invites" | "messages" | "announcements";
 
 export type NavItem = {
   label: string;
@@ -58,6 +59,7 @@ export const nav: Record<Role, RoleNav> = {
     items: [
       { label: "Home", path: "", icon: House, tab: "Home" },
       { label: "Inbox", path: "inbox", icon: MessageSquare, badge: "inbox" },
+      { label: "Announcements", path: "announcements", icon: Newspaper, badge: "announcements" },
       { label: "Campaigns", path: "projects", icon: Folder, tab: "Projects" },
       { label: "Brands & leads", path: "brands", icon: Store },
       { label: "Creators", path: "creators", icon: Users, tab: "Creators" },
@@ -88,6 +90,7 @@ export const nav: Record<Role, RoleNav> = {
       { label: "Invoices", path: "invoices", icon: FileText, tab: "Invoices" },
       { label: "Services", path: "services", icon: Sparkles },
       { label: "Team", path: "team", icon: Users },
+      { label: "Announcements", path: "announcements", icon: Newspaper, badge: "announcements" },
       {
         label: "Messages",
         path: "messages",
@@ -100,13 +103,14 @@ export const nav: Record<Role, RoleNav> = {
   },
   creator: {
     roleLabel: "Creator",
-    phoneMenu: ["media-kit", "profile"],
+    phoneMenu: ["announcements", "media-kit", "profile"],
     items: [
       { label: "My work", path: "", icon: House, tab: "Home" },
       { label: "Tasks", path: "tasks", icon: CheckSquare, tab: "Tasks" },
       { label: "Invites", path: "invites", icon: Mail, badge: "invites", tab: "Invites" },
       { label: "Payments", path: "payments", icon: CreditCard, tab: "Payments" },
       { label: "Media kit", path: "media-kit", icon: IdCard },
+      { label: "Announcements", path: "announcements", icon: Newspaper, badge: "announcements" },
       { label: "Profile & rates", path: "profile", icon: User },
       {
         label: "Messages",

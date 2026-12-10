@@ -6,11 +6,16 @@ import { DateText } from "@/components/ui/DateText";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { flatRows } from "@/lib/pagination";
-import { useAdminToday, useMarkRead, useNotifications } from "../api";
+import { AdminRepliesCard } from "@/features/announcements/components/UserPages";
+import { useAdminToday, useMarkRead, useMyBadges, useNotifications } from "../api";
 import { safeLink } from "../format";
 
 const DUE_ITEMS = [
-  { key: "overdue_deliverables", label: "Deliverables past due", href: "/app/admin/projects?overdue=1" },
+  {
+    key: "overdue_deliverables",
+    label: "Deliverables past due",
+    href: "/app/admin/projects?overdue=1",
+  },
   { key: "overdue_invoices", label: "Invoices overdue", href: "/app/admin/money" },
   { key: "follow_ups_due", label: "Lead follow-ups due", href: "/app/admin/brands?tab=leads" },
   { key: "payouts_due", label: "Creator payouts due", href: "/app/admin/money?tab=payouts" },
@@ -18,9 +23,13 @@ const DUE_ITEMS = [
 
 /** Admin Home: unread notifications + what is overdue today. */
 export function AdminToday() {
+  const badges = useMyBadges();
   return (
     <>
       <h1 className="mb-4 text-h2">Today</h1>
+      <div className="mb-4 empty:hidden">
+        <AdminRepliesCard count={badges.data?.unread_announcements ?? 0} />
+      </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <UnreadCard />
         <DueCard />

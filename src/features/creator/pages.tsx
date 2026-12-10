@@ -1,3 +1,4 @@
+import { FeedPage, PostPage } from "@/features/announcements/components/UserPages";
 import { InvitesPage } from "@/features/campaigns/components/InvitesPage";
 import { MediaKitPage } from "@/features/media-kit/components/MediaKitPage";
 import { MessagesPage } from "@/features/messages/components/MessagesPage";
@@ -23,3 +24,5 @@ export const Profile = () => (
   </ProfilePage>
 );
 export const Messages = MessagesPage;
+export const Announcements = FeedPage;
+export const AnnouncementDetail = PostPage;

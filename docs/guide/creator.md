@@ -18,6 +18,7 @@ Contents
 - [Media kit](#media-kit)
 - [Profile & rates](#profile)
 - [Messages](#messages)
+- [Announcements](#announcements)
 - [What a creator can never see](#never)
 
 Every list has a loading skeleton, an error card with "Try again", and "Load more" (30 a page; on phones it loads by itself) (Rule 13).
@@ -174,6 +175,27 @@ Route: `/app/creator/profile`. Title "Profile & rates".
 | "Change password" | Current password, New password ("At least 8 characters"), Repeat new password → "Password changed". Wrong current password: "Your current password is wrong." | Rule 9. |
 | "Theme" | Dark / Light. | |
 | "Your rates" | Read only: Reel, Story set, Post, UGC video in PKR (or "Not set"). "Message Mira to change your rates." | Mira sets the rate card (D-32). |
+
+---
+
+## Announcements
+
+Route: `/app/creator/announcements` and `/app/creator/announcements/:id`. In the menu on desktop; on phones in the avatar menu.
+Purpose: news from Mira (Twitter-style feed). Every reply is a private conversation with Mira.
+
+| What it is | What it shows / does | Why it exists |
+|---|---|---|
+| Feed | Posts from "Mira team": pinned first ("Pinned"), then newest. Text, optional image, optional link card. "New" on posts you had not seen; opening the feed marks the loaded posts as seen. | One place for Mira news (D-51). |
+| Who sees a post | Only posts for your audience (all creators or everyone, optionally only some cities / niches). Drafts, unpublished and expired posts never show. The database decides, not the screen. | D-51. |
+| "Reply privately to Mira" | Opens the post with your own conversation under it. | |
+| Your conversation | Only your replies and Mira's replies to you. You never see other people's replies, how many people replied, who replied, likes or names. | Rule 1, D-51. |
+| Composer (sticky at the bottom) | 1,000 characters, shared 20-a-minute limit with Messages. Contact details (phones, emails, @handles, links) become "[hidden by Mira]". Errors: "You're sending too fast, wait a minute." · "That reply is too long (max 1,000 characters)." · "This announcement is no longer available." | Anti-bypass (D-41). |
+| Links | Clickable only in Mira's post text and link card (open in a new tab, no referrer). Your own text is plain. | |
+| Badge | "Announcements" count = unseen posts + Mira replies you have not read (60 s, only while the tab is visible). | Rule 5. |
+| Home card | The newest unseen post or unread Mira reply, else the pinned post. Hidden when there is none. | |
+
+Freshness: an open post checks for new replies every 15 s.
+Mobile (390px): one column, composer sticks above the tab bar.
 
 ---
 

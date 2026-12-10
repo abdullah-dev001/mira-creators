@@ -24,6 +24,7 @@ export function useBadges(): Partial<Record<BadgeKey, number>> {
     invites: b?.invites ?? 0,
     inbox: unread,
     messages: unread,
+    announcements: b?.unread_announcements ?? 0,
   };
 }
 

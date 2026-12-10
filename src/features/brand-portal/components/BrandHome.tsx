@@ -1,3 +1,4 @@
+import { HomeAnnouncementCard } from "@/features/announcements/components/UserPages";
 import { CheckSquare, ChevronRight, Folder } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
@@ -43,6 +44,7 @@ export function BrandHome() {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
           <InstallCard />
+          <HomeAnnouncementCard />
           <NeedsAction />
           <ActiveProjects />
           <div className="grid gap-4 sm:grid-cols-2">

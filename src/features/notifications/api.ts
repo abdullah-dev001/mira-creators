@@ -26,6 +26,7 @@ const EMPTY_BADGES: Badges = {
   invites: 0,
   unread_messages: 0,
   unread_notifications: 0,
+  unread_announcements: 0,
 };
 
 /** Every nav count + unread notifications in one call. */

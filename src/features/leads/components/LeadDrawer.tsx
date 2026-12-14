@@ -122,7 +122,13 @@ function LeadDetail({ lead, onSaved }: { lead: Lead; onSaved: () => void }) {
         <Field label="Notes" error={errors.notes?.message}>
           {(c) => <Textarea {...c} {...register("notes")} rows={5} maxLength={4000} />}
         </Field>
-        <Button type="submit" variant="solid" fullWidth disabled={!isDirty}>
+        <Button
+          type="submit"
+          variant="solid"
+          fullWidth
+          disabled={!isDirty}
+          loading={update.isPending}
+        >
           Save
         </Button>
       </form>

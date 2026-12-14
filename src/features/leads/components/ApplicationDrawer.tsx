@@ -147,7 +147,13 @@ function ApplicationDetail({
         <Field label="Notes" error={errors.notes?.message}>
           {(c) => <Textarea {...c} {...register("notes")} rows={4} maxLength={4000} />}
         </Field>
-        <Button type="submit" variant="solid" fullWidth disabled={!isDirty}>
+        <Button
+          type="submit"
+          variant="solid"
+          fullWidth
+          disabled={!isDirty}
+          loading={update.isPending}
+        >
           Save
         </Button>
       </form>

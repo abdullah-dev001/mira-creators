@@ -154,8 +154,14 @@ select public.t_check(
   = (select split_part(number, '-', 3)::int from public.invoices where id = '00000000-0000-4000-c914-0000000000a1') + 1
   and (select number from public.invoices where id = '00000000-0000-4000-c914-0000000000a1') ~ '^[A-Z]+-2026-[0-9]{4,}$',
   'issue: consecutive numbers PREFIX-2026-NNNN');
-select public.t_raises($$select public.admin_issue_invoice('00000000-0000-4000-c914-0000000000a1')$$,
-  'P0001', 'issue twice refused');
+-- A repeated call (double-click, retry) returns the same invoice and takes no new number.
+select public.t_check(
+  public.admin_issue_invoice('00000000-0000-4000-c914-0000000000a1')
+  = (select number from public.invoices where id = '00000000-0000-4000-c914-0000000000a1')
+  and (select issue_date from public.invoices where id = '00000000-0000-4000-c914-0000000000a1') = '2026-12-09'
+  and (select split_part(number, '-', 3)::int from public.invoices where id = '00000000-0000-4000-c914-0000000000a2')
+    = (select split_part(number, '-', 3)::int from public.invoices where id = '00000000-0000-4000-c914-0000000000a1') + 1,
+  'issue twice: same number, nothing changes');
 
 -- Locked after issue.
 select public.t_raises($$update public.invoices set discount = 100

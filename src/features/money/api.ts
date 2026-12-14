@@ -261,6 +261,7 @@ async function fetchBrandInvoice(id: string): Promise<BrandInvoiceData | null> {
 async function storeInvoicePdf(id: string) {
   const data = await fetchBrandInvoice(id);
   if (!data) throw new Error("missing");
+  if (data.invoice.has_pdf) return;
   const { renderInvoicePdf } = await import("./pdf/render");
   const blob = await renderInvoicePdf(data);
   if (blob.size > MAX_FILE_BYTES) throw new Error("size");
@@ -287,7 +288,9 @@ export function useIssueInvoice(id: string) {
       try {
         await storeInvoicePdf(id);
       } catch {
-        return { number: data, pdf: false };
+        // A repeated issue call may have stored the PDF first ("set once"): that is not a failure.
+        const now = await fetchBrandInvoice(id).catch(() => null);
+        return { number: data, pdf: Boolean(now?.invoice.has_pdf) };
       }
       return { number: data, pdf: true };
     },
@@ -452,7 +455,9 @@ export const useCreatorPayoutDetails = (creatorId: string, enabled: boolean) =>
 
 function useInvalidatePayouts() {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: moneyKeys.payouts });
+  // Not returned: waiting for the refetch would drop the row (and its form) from the list before
+  // the caller's success callback runs, so its toast would never show.
+  return () => void client.invalidateQueries({ queryKey: moneyKeys.payouts });
 }
 
 export function useCreatePayout() {

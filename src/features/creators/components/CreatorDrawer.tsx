@@ -75,9 +75,9 @@ export function CreatorDrawer({ id, onClose }: Props) {
       ) : (
         <div key={q.data.creator.id} className="space-y-5">
           <LoginRow creator={q.data.creator} priv={q.data.private} />
-          <PublicCard key={q.data.creator.updated_at} creator={q.data.creator} />
+          <PublicCard key={`public-${q.data.creator.updated_at}`} creator={q.data.creator} />
           <PrivateCard
-            key={q.data.private?.updated_at ?? "new"}
+            key={`private-${q.data.private?.updated_at ?? "new"}`}
             creatorId={q.data.creator.id}
             priv={q.data.private}
           />
@@ -87,7 +87,7 @@ export function CreatorDrawer({ id, onClose }: Props) {
             rateCard={q.data.private?.rate_card ?? null}
           />
           <AdminCard
-            key={q.data.admin?.updated_at ?? "new-admin"}
+            key={`admin-${q.data.admin?.updated_at ?? "new"}`}
             creatorId={q.data.creator.id}
             admin={q.data.admin}
           />

@@ -30,6 +30,7 @@ export function Button({
   fullWidth,
   disabled,
   children,
+  onClick,
   ...props
 }: ButtonProps) {
   return (
@@ -38,6 +39,12 @@ export function Button({
       className={buttonClasses({ variant, size, className: cn(fullWidth && "w-full", className) })}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      onClick={(e) => {
+        // Action buttons (those with a pending state) ignore the 2nd click of a double-click: it
+        // can arrive before the pending state has re-rendered and disabled the button.
+        if (loading !== undefined && e.detail > 1) return e.preventDefault();
+        onClick?.(e);
+      }}
       {...props}
     >
       {loading && <Spinner className="size-4" />}

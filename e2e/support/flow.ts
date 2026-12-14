@@ -15,6 +15,8 @@ export const NEW_PASSWORD = `E2e-${RUN}-Pass!9`;
 const STOP_ON_FAIL = process.env.E2E_STOP_ON_FAIL === "1";
 /** Dev only: with a fixed E2E_RUN, steps that already passed in that run are not repeated. */
 const RESUME = process.env.E2E_RESUME === "1";
+/** Re-run part of the edge flow, e.g. E2E_ONLY=D2: other D steps are not run or recorded. */
+const ONLY = process.env.E2E_ONLY;
 
 /** "E2E-<run>-d" / "E2E-<run>-m": the prefix of every name the tests create. */
 export function tagFor(info: TestInfo) {
@@ -80,6 +82,7 @@ export class Flow {
 
   async step(step: string, fn: () => Promise<void>, opts: StepOpts = {}) {
     this.n++;
+    if (ONLY && this.flow === "D" && !step.startsWith(ONLY)) return;
     const base = { run: RUN, project: this.project, flow: this.flow, step };
     const missing = (opts.needs ?? []).filter((k) => !this.state[k]);
     if (missing.length) {
@@ -328,7 +331,7 @@ export async function takeTempPassword(page: Page): Promise<{ email: string; pas
   const password = (await d.locator("span.font-mono").innerText()).trim();
   const email = (await d.locator("dd").first().innerText()).trim();
   await d.getByRole("button", { name: /Copy login details/ }).click();
-  await expect(d.getByRole("button", { name: "Copied" })).toBeVisible();
+  await expect(d.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
   await d.getByRole("button", { name: "I've copied it" }).click();
   await expect(d).toBeHidden();
   return { email, password };

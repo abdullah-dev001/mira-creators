@@ -60,7 +60,7 @@ export function BrandReviewCard({ deliverable: d }: { deliverable: BrandDelivera
           <Button
             variant="solid"
             fullWidth
-            disabled={review.isPending}
+            loading={review.isPending}
             onClick={() =>
               // mutateAsync: the card unmounts optimistically, so mutate() callbacks would not run.
               review.mutateAsync({ id: d.id, decision: "approved_brand" }).then(

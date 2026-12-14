@@ -288,6 +288,7 @@ function EditorForm({ post, onDone }: { post?: AdminPost | null; onDone: () => v
               type="submit"
               variant="outline"
               loading={save.isPending && !save.variables?.publish}
+              disabled={save.isPending}
             >
               Save draft
             </Button>

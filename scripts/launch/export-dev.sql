@@ -4,7 +4,8 @@
 --
 -- What goes to PROD: all leads, all creator applications, app settings, and ONLY the brands and
 -- creators whose ids you paste below (+ their services, private details and admin notes).
--- Never: logins, projects, campaigns, messages, files, invoices, test accounts.
+-- Never: logins, projects, campaigns, messages, files, invoices, test accounts, and nothing made by
+-- the automated e2e tests (names starting "E2E-", logins/emails e2e-*@mira.dev).
 \set ON_ERROR_STOP on
 \pset pager off
 
@@ -24,7 +25,7 @@ do $$
 declare bad text;
 begin
   select string_agg(name, ', ') into bad from x_brands b
-  where b.name ilike 'test%'
+  where b.name ilike 'test%' or b.name ilike 'e2e-%'
      or exists (select 1 from public.brand_members m join auth.users u on u.id = m.user_id
                 where m.brand_id = b.id and u.email ilike '%@mira.dev')
      or exists (select 1 from public.projects p where p.brand_id = b.id and p.title ilike 'test%');
@@ -32,7 +33,8 @@ begin
   select string_agg(c.code, ', ') into bad from x_creators c
   left join auth.users u on u.id = c.user_id
   left join public.creator_private p on p.creator_id = c.id
-  where u.email ilike '%@mira.dev' or coalesce(p.legal_name, '') ilike 'test%';
+  where u.email ilike '%@mira.dev' or coalesce(p.legal_name, '') ilike 'test%'
+     or coalesce(p.legal_name, '') ilike 'e2e-%' or coalesce(p.email, '') ilike 'e2e-%';
   if bad is not null then raise exception 'These creators look like test data: %', bad; end if;
 end;
 $$;
@@ -42,11 +44,16 @@ update x_creators set user_id = null;
 -- Logos live in DEV storage: upload them again on PROD (Brands → logo).
 update x_brands set logo_url = null;
 
-create temp table x_leads as select * from public.leads;
+-- e2e test rows (E2E-… names, e2e-…@mira.dev emails) never leave DEV.
+create temp table x_leads as select * from public.leads l
+  where not (l.name ilike 'e2e-%' or coalesce(l.company, '') ilike 'e2e-%'
+             or coalesce(l.email, '') ilike 'e2e-%@mira.dev');
 update x_leads set assigned_to = null;
 update x_leads set brand_id = null where brand_id is not null and brand_id not in (select id from x_brands);
 
-create temp table x_applications as select * from public.creator_applications;
+create temp table x_applications as select * from public.creator_applications a
+  where not (a.full_name ilike 'e2e-%' or coalesce(a.email, '') ilike 'e2e-%@mira.dev'
+             or coalesce(a.instagram_handle, '') ilike '%e2e\_%');
 update x_applications set creator_id = null
   where creator_id is not null and creator_id not in (select id from x_creators);
 

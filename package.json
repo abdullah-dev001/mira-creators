@@ -13,7 +13,8 @@
     "db:new": "supabase migration new",
     "db:push": "supabase db push --remote",
     "db:reset": "supabase db reset --remote",
-    "db:types": "supabase gen types typescript --remote > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --remote > src/lib/database.types.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
@@ -43,6 +44,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/papaparse": "^5.5.2",

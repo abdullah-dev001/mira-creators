@@ -11,3 +11,10 @@ supabase/.branches
 # Launch: real data copied from DEV and database backups (personal data, never commit)
 launch-data/
 backups/
+
+# E2E (Playwright): admin login, results, screenshots
+.env.e2e
+e2e/screenshots/
+e2e/.results/
+test-results/
+playwright-report/

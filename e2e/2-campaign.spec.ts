@@ -13,6 +13,7 @@ import {
   emailFor,
   expectNoLeak,
   Flow,
+  findRow,
   rowOf,
   Sessions,
   toast,
@@ -261,7 +262,8 @@ test("A6–A13 + B6–B12: campaign, drafts, money", async ({ browser }, info) =
   await f.step("A7 creator A home: New invites with fee and deliverables", async () => {
     const p = await S.as("a");
     await p.goto("/app/creator");
-    await expect(p.getByText("New invites")).toBeVisible();
+    // The heading: the empty task card also says "New invites show below."
+    await expect(p.getByRole("heading", { name: "New invites" })).toBeVisible();
     await expect(p.getByText(/PKR 50,000/).filter({ visible: true }).first()).toBeVisible();
     await expect(p.getByText(/1 reel/).filter({ visible: true }).first()).toBeVisible();
     await expect(p.getByText(f.need("project_title")).filter({ visible: true }).first()).toBeVisible();
@@ -580,7 +582,9 @@ test("A6–A13 + B6–B12: campaign, drafts, money", async ({ browser }, info) =
     const p = await S.as("a");
     await p.goto("/app/creator/tasks");
     await expect(p.getByRole("heading", { name: /^Done/ })).toBeVisible();
-    await expect(p.getByRole("heading", { name: /^Active · 0|^Active$/ }).or(p.getByText("No task right now")).filter({ visible: true }).first()).toBeVisible();
+    // The Active section is left out when empty; it must not list this campaign.
+    await expect(p.getByRole("heading", { name: /^Active · [1-9]/ })).toHaveCount(0);
+    await expect(p.getByText(/^Posted$/).filter({ visible: true }).first()).toBeVisible();
   }, {
     needs: ["live"],
     cause:
@@ -731,9 +735,11 @@ test("A6–A13 + B6–B12: campaign, drafts, money", async ({ browser }, info) =
     await button(inv, "Record payment", true).click();
     await toast(admin, "Payment recorded");
     await expect(inv.getByText("Paid", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    // This invoice only: other E2E invoices of the brand (e.g. D2's) may still be unpaid.
     const brand = await brandPage();
-    await brand.goto("/app/brand");
-    await expect(brand.getByText("No unpaid invoices.")).toBeVisible();
+    await brand.goto("/app/brand/invoices");
+    const row = await findRow(brand, f.need("invoice_no"));
+    await expect(row.getByText("Paid", { exact: true })).toBeVisible();
   }, { needs: ["part_paid"] });
 
   // ---------------- A13 payout ----------------
@@ -741,7 +747,8 @@ test("A6–A13 + B6–B12: campaign, drafts, money", async ({ browser }, info) =
   await f.step("A13 Mark paid: Send to · Mira only shows JazzCash; paid", async () => {
     const admin = await S.as("admin");
     await admin.goto("/app/admin/money?tab=payouts");
-    const row = admin.locator("tr, li").filter({ hasText: code("a") }).first();
+    // Visible row only: at 390px the desktop <tr> is hidden and the card is an <li>.
+    const row = await findRow(admin, code("a"));
     await row.getByRole("button", { name: "Mark paid" }).click();
     const d = dialog(admin, new RegExp(`^Pay ${code("a")}`));
     await expect(d.getByText("Send to · Mira only")).toBeVisible();

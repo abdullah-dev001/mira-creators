@@ -173,6 +173,7 @@ test("E: announcements", async ({ browser }, info) => {
     await expect(admin.getByText("Sending…")).toHaveCount(0, { timeout: 60_000 });
     await admin.reload();
     await expect(admin.getByText(`${tag} admin reply to A`).filter({ visible: true }).first()).toBeVisible();
+    f.set("admin_reply_a", "1");
   }, { needs: ["ann_id"] });
   await f.step("E5 Seen by: Lahore creator A with a time; B under Not seen yet", async () => {
     const admin = await adminPost();
@@ -214,7 +215,10 @@ test("E: announcements", async ({ browser }, info) => {
     await admin.reload();
     await expect(admin.getByText(`${tag} admin reply to B`).filter({ visible: true }).first()).toBeVisible();
     const a = await creatorPost("a");
-    await expect(a.getByText(`${tag} admin reply to A`).filter({ visible: true }).first()).toBeVisible();
+    // A's own thread is checked only if E5 saved the admin's reply to A.
+    if (f.state.admin_reply_a)
+      await expect(a.getByText(`${tag} admin reply to A`).filter({ visible: true }).first()).toBeVisible();
+    await expect(a.getByText(`${tag} Shoot day update`).filter({ visible: true }).first()).toBeVisible();
     await expect(a.getByText(/reply B|admin reply to B/)).toHaveCount(0);
     await b.reload();
     await expect(b.getByText(`${tag} admin reply to B`).filter({ visible: true }).first()).toBeVisible();

@@ -15,6 +15,7 @@ import {
   login,
   NEW_PASSWORD,
   RUN,
+  findRow,
   rowOf,
   Sessions,
   toast,
@@ -95,7 +96,7 @@ test("D: edge and negative cases", async ({ browser }, info) => {
     await signup("2");
     const admin = await S.as("admin");
     await admin.goto("/app/admin/settings?tab=accounts");
-    const row = rowOf(admin, emailFor(info, "signup2")).first();
+    const row = await findRow(admin, emailFor(info, "signup2"));
     await row.getByRole("button", { name: "Approve" }).click();
     const d = dialog(admin);
     await button(d, "Approve", true).click();
@@ -105,7 +106,8 @@ test("D: edge and negative cases", async ({ browser }, info) => {
   await f.step("D1 reject pending account (confirm) → that person sees Account suspended", async () => {
     const admin = await S.as("admin");
     await admin.goto("/app/admin/settings?tab=accounts");
-    await rowOf(admin, emailFor(info, "signup1")).getByRole("button", { name: "Reject", exact: true }).click();
+    const row = await findRow(admin, emailFor(info, "signup1"));
+    await row.getByRole("button", { name: "Reject", exact: true }).click();
     await button(dialog(admin, /^Reject /), "Reject", true).click();
     await toast(admin, "Account rejected");
     const p = await S.raw("signup-1");

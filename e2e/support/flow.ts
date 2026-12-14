@@ -360,6 +360,22 @@ export async function expectNoLeak(page: Page, forbidden: string[], where: strin
   expect(hits, `${where}: page shows ${hits.join(", ")}`).toEqual([]);
 }
 
+/**
+ * The visible row/card containing `text`, clicking "Load more" until it shows: lists are paged and
+ * E2E rows from earlier runs can push this run's row off the first page.
+ */
+export async function findRow(page: Page, text: string | RegExp, tries = 10): Promise<Locator> {
+  const row = rowOf(page, text).first();
+  for (let i = 0; i < tries; i++) {
+    if (await row.isVisible().catch(() => false)) break;
+    const more = page.getByRole("button", { name: /^Load more/ }).filter({ visible: true }).first();
+    if (await more.isVisible().catch(() => false)) await more.click();
+    await page.waitForTimeout(1_000);
+  }
+  await expect(row).toBeVisible();
+  return row;
+}
+
 /** A table row (desktop) or its list-card (390px) containing `text`; only the visible one. */
 export const rowOf = (scope: Page | Locator, text: string | RegExp) =>
   scope.locator("tr, li").filter({ hasText: text }).filter({ visible: true });

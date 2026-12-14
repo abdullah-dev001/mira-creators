@@ -252,8 +252,14 @@ test("A + B: creator and brand journeys (setup part)", async ({ browser }, info)
     const sw = p.getByRole("switch", { name: "Public link on" });
     if ((await sw.getAttribute("aria-checked")) !== "true") await sw.click();
     const share = p.locator("section, form").filter({ has: sw }).last();
-    await share.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(p.getByText("Share link is on")).toBeVisible();
+    // Already saved (e.g. a re-run): Save stays disabled with nothing to save.
+    const save = share.getByRole("button", { name: "Save", exact: true });
+    if (await save.isEnabled()) {
+      await save.click();
+      await expect(p.getByText("Share link is on")).toBeVisible();
+    }
+    await p.reload();
+    await expect(p.getByRole("switch", { name: "Public link on" })).toHaveAttribute("aria-checked", "true");
     const href = await p.getByRole("link", { name: "Preview" }).getAttribute("href");
     const url = href!.match(/\/kit\/[A-Za-z0-9_-]+/)![0];
     f.set("kit_url", url);
@@ -276,7 +282,7 @@ test("A + B: creator and brand journeys (setup part)", async ({ browser }, info)
     const pub = await S.anon();
     f.current = pub;
     await pub.goto(f.need("kit_url"));
-    await expect(pub.getByText(/not found/i).filter({ visible: true }).first()).toBeVisible();
+    await expect(pub.getByText("This media kit link is not available.", { exact: false })).toBeVisible();
   }, { needs: ["kit_url"] });
 
   // ================= B1–B5 =================

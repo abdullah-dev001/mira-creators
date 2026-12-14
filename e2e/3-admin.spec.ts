@@ -166,14 +166,25 @@ test("C: admin daily work", async ({ browser }, info) => {
     await expect(admin).toHaveURL(/\/app\/admin$/);
     await admin.getByRole("button", { name: /^Notifications/ }).filter({ visible: true }).first().click();
     const menu = admin.getByRole("dialog", { name: /Notifications/ });
-    const item = menu.getByRole("button").filter({ hasText: new RegExp(`${tag}|${s.code_a}`) }).first();
-    await expect(item).toBeVisible();
-    const before = await item.innerText();
-    await item.click();
+    // Several notifications can share a title: count this run's unread ones instead.
+    const ours = menu.getByRole("button").filter({ hasText: new RegExp(`${tag}|${s.code_a}`) });
+    const first = ours.filter({ hasText: "unread" }).first();
+    await expect(first).toBeVisible();
+    // The line naming this run's code/tag identifies the item (titles repeat, the list can grow).
+    const lines = (await first.innerText()).split("\n").filter((l) => l.trim() && !/unread/i.test(l));
+    const key = lines.find((l) => l.includes(tag) || l.includes(s.code_a)) ?? lines[0];
+    const unread = ours.filter({ hasText: key }).filter({ hasText: "unread" });
+    const before = await unread.count();
+    await first.click();
     await expect(admin).not.toHaveURL(/\/app\/admin$/);
-    await admin.getByRole("button", { name: "Notifications" }).filter({ visible: true }).first().click();
-    const again = menu.getByRole("button").filter({ hasText: before.split("\n")[0] }).first();
-    await expect(again).not.toContainText("unread");
+    // At 390px the opened item (e.g. a thread) is full screen and covers the header: go back
+    // in history (no reload, so the mark-read request is not cut off).
+    await admin.goBack();
+    await expect(admin).toHaveURL(/\/app\/admin$/);
+    await admin.getByRole("button", { name: /^Notifications/ }).filter({ visible: true }).first().click();
+    await expect(ours.first()).toBeVisible();
+    await expect(unread).toHaveCount(before - 1);
+    await expect(ours.filter({ hasText: key }).first()).toBeVisible();
     await admin.keyboard.press("Escape");
   }, { needs: ["tag"] });
   f.skip("C4 Mark all read clears the count", "not run: it would also mark the admin's real DEV notifications read (rule: touch only E2E rows)");
@@ -287,9 +298,15 @@ test("C: admin daily work", async ({ browser }, info) => {
     await expect(button(inv, "Void + new draft")).toBeDisabled();
   }, { needs: ["overdue_invoice"] });
   await f.step("C6 void the payment, then Void + new draft → old Void, new draft opens", async () => {
+    // Opens the invoice itself (no reliance on the previous step's open drawer).
     const admin = await S.as("admin");
+    await admin.goto("/app/admin/money?tab=invoices");
+    await admin.getByText(f.need("overdue_invoice")).filter({ visible: true }).first().click();
     const inv = dialog(admin, "Invoice");
-    await inv.getByRole("listitem").filter({ hasText: /PKR 1,000/ }).getByRole("button", { name: "Void" }).click();
+    // `has` is matched inside each list item, so it must not start from the dialog.
+    const voidBtn = admin.getByRole("button", { name: "Void", exact: true });
+    await inv.getByRole("listitem").filter({ hasText: /PKR 1,000/ }).filter({ has: voidBtn })
+      .filter({ visible: true }).first().getByRole("button", { name: "Void", exact: true }).click();
     const r = dialog(admin, "Void this payment?");
     await r.getByLabel("Reason").fill("E2E test void");
     await button(r, /Void/).last().click();

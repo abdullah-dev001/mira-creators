@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run --dir src",
     "db:new": "supabase migration new",
     "db:push": "supabase db push --remote",
     "db:reset": "supabase db reset --remote",

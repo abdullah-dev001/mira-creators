@@ -1,6 +1,7 @@
 import { Badge } from "./Chip";
 import { STATUS_TONES, statusLabel, type Status } from "./status";
 
-export function StatusBadge({ status }: { status: Status }) {
-  return <Badge tone={STATUS_TONES[status]}>{statusLabel(status)}</Badge>;
+/** `label` overrides the default text (e.g. brand-facing wording). */
+export function StatusBadge({ status, label }: { status: Status; label?: string }) {
+  return <Badge tone={STATUS_TONES[status]}>{label ?? statusLabel(status)}</Badge>;
 }

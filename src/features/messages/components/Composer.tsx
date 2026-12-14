@@ -37,6 +37,11 @@ export function Composer({ threadId, fullScreen }: Props) {
       if (reason !== "empty") setError(sendErrorText(new Error(reason)));
       return;
     }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      // Keep the text and files where they are.
+      setError(sendErrorText(new Error("offline")));
+      return;
+    }
     const sentFiles = files;
     setText("");
     setFiles([]);
@@ -64,9 +69,7 @@ export function Composer({ threadId, fullScreen }: Props) {
   function addFiles(list: FileList | null) {
     if (!list) return;
     const picked = Array.from(list);
-    const bad = picked.find(
-      (f) => f.size > MAX_FILE_BYTES || (f.type && !(f.type in FILE_TYPES)),
-    );
+    const bad = picked.find((f) => f.size > MAX_FILE_BYTES || (f.type && !(f.type in FILE_TYPES)));
     if (bad) {
       setError(sendErrorText(new Error(bad.size > MAX_FILE_BYTES ? "size" : "type")));
       return;
@@ -150,7 +153,9 @@ export function Composer({ threadId, fullScreen }: Props) {
           aria-label="Send"
           onClick={submit}
           disabled={!canSend}
-          className={cn(canSend && "bg-primary text-primary-fg hover:bg-primary hover:text-primary-fg")}
+          className={cn(
+            canSend && "bg-primary text-primary-fg hover:bg-primary hover:text-primary-fg",
+          )}
         >
           <SendHorizontal aria-hidden="true" className="size-5" />
         </IconButton>
@@ -158,7 +163,11 @@ export function Composer({ threadId, fullScreen }: Props) {
 
       <div className="flex min-h-0 items-start justify-between gap-3">
         {error ? (
-          <p id={`composer-error-${threadId}`} role="alert" className="pt-1.5 text-[13px] text-danger">
+          <p
+            id={`composer-error-${threadId}`}
+            role="alert"
+            className="pt-1.5 text-[13px] text-danger"
+          >
             {error}
           </p>
         ) : (

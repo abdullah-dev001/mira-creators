@@ -111,13 +111,12 @@ function InviteRow({ campaign: c }: { campaign: MyCampaign }) {
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
   const answer = (a: "accept" | "decline") =>
-    respond.mutate(
-      { ccId: c.cc_id, answer: a },
-      {
-        onSuccess: () =>
-          toast(a === "accept" ? "Accepted. Mira will send the agreement." : "Declined", "success"),
-        onError: () => toast("Could not save your answer. Try again.", "danger"),
-      },
+    // mutateAsync, not mutate callbacks: the card leaves the list optimistically and unmounts,
+    // and callbacks passed to mutate() don't run after that.
+    respond.mutateAsync({ ccId: c.cc_id, answer: a }).then(
+      () =>
+        toast(a === "accept" ? "Accepted. Mira will send the agreement." : "Declined", "success"),
+      () => toast("Could not save your answer. Try again.", "danger"),
     );
   return (
     <Card variant="surface" className="space-y-3">

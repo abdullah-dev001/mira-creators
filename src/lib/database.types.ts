@@ -1367,6 +1367,30 @@ export type Database = {
           },
         ]
       }
+      message_file_names: {
+        Row: {
+          message_id: string
+          names: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          message_id: string
+          names: NonNullable<Json>
+        }
+        Update: {
+          message_id?: string
+          names?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_file_names_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_originals: {
         Row: {
           message_id: string

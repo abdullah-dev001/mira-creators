@@ -104,7 +104,19 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} className="space-y-5">
+    <form
+      noValidate
+      onSubmit={(e) => {
+        // Only the last step saves; Enter (or a stale click) on an earlier step goes to the next.
+        if (step < STEPS.length - 1) {
+          e.preventDefault();
+          void next();
+          return;
+        }
+        void onSubmit(e);
+      }}
+      className="space-y-5"
+    >
       <ol aria-label="Steps" className="flex gap-1.5 text-xs font-bold">
         {STEPS.map((s, i) => (
           <li
@@ -128,7 +140,13 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
               control={control}
               name="brand_id"
               render={({ field }) => (
-                <BrandPicker {...c} inline hideEnded value={field.value} onChange={field.onChange} />
+                <BrandPicker
+                  {...c}
+                  inline
+                  hideEnded
+                  value={field.value}
+                  onChange={field.onChange}
+                />
               )}
             />
           )}
@@ -154,7 +172,12 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
         <div className="space-y-4">
           <Field label="Title" error={errors.title?.message}>
             {(c) => (
-              <Input {...c} {...register("title")} maxLength={160} placeholder="Summer Lawn Launch" />
+              <Input
+                {...c}
+                {...register("title")}
+                maxLength={160}
+                placeholder="Summer Lawn Launch"
+              />
             )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -178,11 +201,7 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
       )}
 
       {step === STEPS.length - 1 && (
-        <Switch
-          label="Show to brand"
-          checked={visible}
-          onCheckedChange={setVisible}
-        />
+        <Switch label="Show to brand" checked={visible} onCheckedChange={setVisible} />
       )}
 
       <div className="flex gap-3">
@@ -192,11 +211,11 @@ function Wizard({ services, onDone }: { services: ServiceKey[]; onDone: () => vo
           </Button>
         )}
         {step < STEPS.length - 1 ? (
-          <Button variant="solid" fullWidth onClick={next}>
+          <Button key="next" variant="solid" fullWidth onClick={next}>
             Next
           </Button>
         ) : (
-          <Button type="submit" variant="solid" fullWidth loading={create.isPending}>
+          <Button key="create" type="submit" variant="solid" fullWidth loading={create.isPending}>
             Create project
           </Button>
         )}

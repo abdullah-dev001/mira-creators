@@ -161,7 +161,8 @@ async function fetchProjects(
     const { data, error } = await supabase.rpc("admin_overdue_project_ids");
     if (error) throw error;
     overdueIds = (data ?? []) as string[];
-    if (overdueIds.length === 0) return toPage([] as ProjectRow[], limit, (r) => ({ updated_at: r.updated_at, id: r.id }));
+    if (overdueIds.length === 0)
+      return toPage([] as ProjectRow[], limit, (r) => ({ updated_at: r.updated_at, id: r.id }));
   }
   let q = supabase
     .from("projects")
@@ -381,8 +382,7 @@ export function useCreateDeliverable(projectId: string) {
         .insert({ ...values, project_id: projectId });
       if (error) throw error;
     },
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
   });
 }
 
@@ -393,8 +393,7 @@ export function useUpdateDeliverable(projectId: string) {
       const { error } = await supabase.from("deliverables").update(patch).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
   });
 }
 
@@ -461,8 +460,7 @@ export function useAddFile(projectId: string) {
         throw error;
       }
     },
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
   });
 }
 
@@ -472,10 +470,10 @@ export function useDeleteFile(projectId: string) {
     mutationFn: async (file: DeliverableFile) => {
       const { error } = await supabase.from("deliverable_files").delete().eq("id", file.id);
       if (error) throw error;
-      if (file.storage_path) await supabase.storage.from("deliverables").remove([file.storage_path]);
+      if (file.storage_path)
+        await supabase.storage.from("deliverables").remove([file.storage_path]);
     },
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: projectKeys.deliverables(projectId) }),
   });
 }
 
@@ -557,7 +555,9 @@ export function useReviewDeliverable() {
     onMutate: async (v) => {
       await client.cancelQueries({ queryKey: key });
       const rollback = patchPages<BrandDeliverable>(client, key, (d) =>
-        d.id === v.id ? { ...d, status: v.decision, brand_feedback: v.feedback?.trim() || null } : d,
+        d.id === v.id
+          ? { ...d, status: v.decision, brand_feedback: v.feedback?.trim() || d.brand_feedback }
+          : d,
       );
       return { rollback };
     },

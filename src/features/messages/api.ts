@@ -273,6 +273,9 @@ export function useSendMessage() {
   const client = useQueryClient();
   const isAdmin = useMe().data?.role === "admin";
   return useMutation({
+    // Run (and fail) while offline instead of pausing: the composer gives the text back with an
+    // error, rather than leaving the message on "Sending…" to go out later.
+    networkMode: "always",
     mutationFn: async ({ threadId, body, files, id }: SendInput & { id: string }) => {
       if (body.length > MESSAGE_MAX) throw new Error("too-long");
       if (files.length > MAX_ATTACHMENTS) throw new Error("too-many");

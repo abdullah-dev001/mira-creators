@@ -14,6 +14,12 @@ import { kindLabel, platformLabel } from "../format";
 import { reviewFeedbackSchema } from "../schemas";
 import { FilePreview } from "./FilePreview";
 
+const BRAND_LABELS: Partial<Record<DeliverableStatus, string>> = {
+  sent_to_brand: "Waiting for you",
+  approved_brand: "Approved",
+  published: "Live",
+};
+
 /** One deliverable sent to the brand: preview + Approve / Request changes while it waits. */
 export function BrandReviewCard({ deliverable: d }: { deliverable: BrandDeliverable }) {
   const review = useReviewDeliverable();
@@ -36,7 +42,10 @@ export function BrandReviewCard({ deliverable: d }: { deliverable: BrandDelivera
             )}
           </p>
         </div>
-        <StatusBadge status={d.status as DeliverableStatus} />
+        <StatusBadge
+          status={d.status as DeliverableStatus}
+          label={BRAND_LABELS[d.status as DeliverableStatus]}
+        />
       </div>
       {latest && <FilePreview file={latest} brand />}
       {d.caption && <PlainText>{d.caption}</PlainText>}
@@ -53,12 +62,10 @@ export function BrandReviewCard({ deliverable: d }: { deliverable: BrandDelivera
             fullWidth
             disabled={review.isPending}
             onClick={() =>
-              review.mutate(
-                { id: d.id, decision: "approved_brand" },
-                {
-                  onSuccess: () => toast("Approved", "success"),
-                  onError: () => toast("Could not approve. Try again.", "danger"),
-                },
+              // mutateAsync: the card unmounts optimistically, so mutate() callbacks would not run.
+              review.mutateAsync({ id: d.id, decision: "approved_brand" }).then(
+                () => toast("Approved", "success"),
+                () => toast("Could not approve. Try again.", "danger"),
               )
             }
           >
@@ -68,15 +75,12 @@ export function BrandReviewCard({ deliverable: d }: { deliverable: BrandDelivera
           <RequestChanges
             pending={review.isPending}
             onSend={(feedback, done) =>
-              review.mutate(
-                { id: d.id, decision: "changes_requested", feedback },
-                {
-                  onSuccess: () => {
-                    toast("Sent to the Mira team", "success");
-                    done();
-                  },
-                  onError: () => toast("Could not send. Try again.", "danger"),
+              review.mutateAsync({ id: d.id, decision: "changes_requested", feedback }).then(
+                () => {
+                  toast("Sent to the Mira team", "success");
+                  done();
                 },
+                () => toast("Could not send. Try again.", "danger"),
               )
             }
           />

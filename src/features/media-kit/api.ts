@@ -49,10 +49,7 @@ export const useMyCreator = () =>
   useQuery({
     queryKey: kitKeys.creator,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("creators")
-        .select(CREATOR_COLUMNS)
-        .maybeSingle();
+      const { data, error } = await supabase.from("creators").select(CREATOR_COLUMNS).maybeSingle();
       if (error) throw error;
       return data as MyCreator | null;
     },
@@ -123,10 +120,19 @@ export function useSaveMediaKit(creatorId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (v: KitValues) => {
-      const { error } = await supabase
+      // No upsert: ON CONFLICT DO UPDATE would also write creator_id, which is not granted
+      // for UPDATE. Update the row if it exists, else insert it.
+      const { data, error } = await supabase
         .from("media_kits")
-        .upsert({ creator_id: creatorId, ...v }, { onConflict: "creator_id" });
+        .update(v)
+        .eq("creator_id", creatorId)
+        .select("creator_id");
       if (error) throw error;
+      if (data.length) return;
+      const { error: insertError } = await supabase
+        .from("media_kits")
+        .insert({ creator_id: creatorId, ...v });
+      if (insertError) throw insertError;
     },
     onSuccess: () => client.invalidateQueries({ queryKey: kitKeys.kit }),
   });

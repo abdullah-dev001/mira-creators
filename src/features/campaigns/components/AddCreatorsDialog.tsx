@@ -29,7 +29,9 @@ type Props = { project: ProjectRow; existing: string[]; trigger: ReactNode };
 export function AddCreatorsDialog({ project, existing, trigger }: Props) {
   const [open, setOpen] = useState(false);
   const [filters, setFilters] = useState<CreatorFilters>({ ...NO_FILTERS, status: "active" });
-  const [picked, setPicked] = useState<string[]>([]);
+  // id → code, so picks made under an earlier search or page are kept.
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const pickedCount = Object.keys(picked).length;
   const [search, setSearch] = useState("");
   const creators = useCreators({ ...filters, search: useDebouncedValue(search) });
   const add = useAddCampaignCreators(project.id);
@@ -40,16 +42,16 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
     setFilters((f) => ({ ...f, [key]: e.target.value }));
 
   const submit = () => {
-    const chosen = loaded.filter((c) => picked.includes(c.id));
+    const chosen = Object.entries(picked).filter(([id]) => !existing.includes(id));
     add.mutate(
-      chosen.map((c) => ({
-        creator_id: c.id,
-        promo_code: project.brands ? promoCode(project.brands.name, c.code) : null,
+      chosen.map(([id, code]) => ({
+        creator_id: id,
+        promo_code: project.brands ? promoCode(project.brands.name, code) : null,
       })),
       {
         onSuccess: () => {
           toast(`${chosen.length} added as suggested`, "success");
-          setPicked([]);
+          setPicked({});
           setOpen(false);
         },
         onError: () => toast("Could not add creators. Try again.", "danger"),
@@ -118,9 +120,13 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
                 ]
                   .filter(Boolean)
                   .join(" · ")}
-                checked={picked.includes(c.id)}
+                checked={c.id in picked}
                 onChange={(e) =>
-                  setPicked((p) => (e.target.checked ? [...p, c.id] : p.filter((x) => x !== c.id)))
+                  setPicked((p) => {
+                    const rest = { ...p };
+                    delete rest[c.id];
+                    return e.target.checked ? { ...rest, [c.id]: c.code } : rest;
+                  })
                 }
               />
             ))}
@@ -132,11 +138,11 @@ export function AddCreatorsDialog({ project, existing, trigger }: Props) {
         variant="solid"
         fullWidth
         className="mt-4"
-        disabled={picked.length === 0}
+        disabled={pickedCount === 0}
         loading={add.isPending}
         onClick={submit}
       >
-        Add {picked.length || ""}
+        Add {pickedCount || ""}
       </Button>
     </Dialog>
   );
